@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-14 — three-reviewer pass done; skip-count and full-passive weapon fix published (57 engine checks); run 46c6a610 Cleared. NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
+**Status**: OPEN 2026-12-14 — three-reviewer pass done; skip-count and full-passive weapon fix published (59 engine checks); run 46c6a610 Cleared; Christine run ddba995e in progress. NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -81,7 +81,7 @@ builds, strategies and tips.
 - Run 46c6a610 (Gallo Tower, Poppea) ended Cleared 2026-12-14. Pentagram reached level 8 at
   12:29, so Christine may be unlocked: ask Vini, then he ticks "Christine unlocked" in My setup.
   Its 16:47 and 18:08 Skips came from the pre-fix engine; both screens are now tests.
-- Vini unlocked Concetta (2026-12-14). START does not know her starting weapon yet: add it from
+- Vini unlocked Christine and Concetta (2026-12-14). Christine = Pentagram (seen on her 00:00 screen, run ddba995e). Concetta still unknown: add her weapon from
   her first logged level-up screen, never from memory.
 - Known limits: the engine knows only RECS recipes, EXTRA_W and the RANK passive list;
   no Arcana, chest or merchant logic (falls back to Claude's own pick); START main weapons only
