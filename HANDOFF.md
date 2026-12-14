@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-14 — three-reviewer pass done; Arcana chips and start suggestion on the run log; tiers and Arcana synergy (88 engine checks); Concetta runs 3a1930ff (Quit, game restarted) and 329c4d84 (Died near 30:00); runs 46c6a610 and ddba995e (Christine, Inlaid Library, 31:00, level 145+) Cleared. NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
+**Status**: OPEN 2026-12-14 — quick guide live (artifact version 1797288206-0d37, 88 engine checks): pick engine, run log, Arcana chips, tiers. NEXT: unlock plan (characters and Arcanas) · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -89,7 +89,32 @@ builds, strategies and tips.
 - Gaps: no Bloodmoon tier list, no current Arcana ranking, Reddit blocked, YouTube dates
   unreadable.
 
-## NEXT: review new runs
+## NEXT: unlock plan (characters and Arcanas)
+
+Vini asked (2026-12-14, before /compact): "let's start looking for sarabanda or better characters unlocking
+to get it". He already owns VI Sarabande of Healing (seen on his Randomazzo screen), so first ask in one line
+whether he means Sarabande-style healing builds or the next unlocks in general; default to the second.
+
+His save on 2026-12-14 (from his screenshots):
+- Arcanas 4/22: VI Sarabande of Healing, XIII Wicked Season, XVII Lost & Found Painting, XVIII Boogaloo of
+  Illusions. Disco of Gold still locked: needs minute 31 in Inlaid Library (outlast the Reaper), see playbook.
+- Characters playable: Poppea, Christine, Concetta, Giovanna, Cavallo. Unlocked but not bought (silhouettes):
+  Arca, Porta, Poe, Clerici, Dommario, Krochi, Mortaccio, O'Sole. Locked: Lama, Ramba, Pugnala (coffin in Mad
+  Forest). The select screen scrolls; rows below Ambrojoe/Gallo/Divano/Zi'Assunta were not seen.
+- 38,097 gold. PowerUps: all bought except Curse and Reroll (Reroll shows "-"). No Limit Break or Inverse
+  toggles yet (Cappella Magna boss unlocks Limit Break, per playbook).
+- Android free app 1.16.111, all 8 DLCs. The game gets killed when he switches to the browser late in a run.
+
+Do:
+1. Build a ranked unlock plan from research/ (playbook, steam-3221409140 quick-start unlock order,
+   pocketgamer tiers, wiki-gold-farming): which characters to buy or unlock next, which Arcanas next
+   (unlock conditions with sources), and the Limit Break / Inverse path. Fill gaps with a researcher agent;
+   every claim needs a source and read date (AGENTS.md).
+2. Put it in the guide as a "Next unlocks" card (Stages or Tiers tab) and add newly owned Arcanas to
+   OWNED_ARC / ARC_LIST in quick-guide/index.html (with tests if the engine changes).
+3. Publish (get_artifact for base_version, publish_files), `wt done`, update this Status.
+
+## Standing: review new runs (after every play session)
 
 1. db_query `runs` (-started) and `picks` for runs newer than 46c6a610; read_asset the
    screenshot of every pick with verdict "other" or an obviously wrong answer.
@@ -97,8 +122,8 @@ builds, strategies and tips.
    engine fix, then `node quick-guide/test-engine.mjs`, then publish_files (base_version from
    get_artifact).
 3. START now covers every character on the select screen (2026-12-14); add others from a real screen.
-Not done and deliberately skipped: multi-passive max-level recipes (Clock Lancet), Arcana and
-merchant logic.
+Arcana screens and multi-passive max recipes (Clock Lancet = no early plan) are handled since 2026-12-14;
+merchant screens still fall back to the reader's own pick.
 
 ## Done: three-reviewer pass on the pick system (2026-12-14)
 
