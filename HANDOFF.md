@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-14 — research done, data.js refresh dropped; quick guide live and tested (22 engine checks). NEXT: three-reviewer pass on the pick system · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
+**Status**: OPEN 2026-12-14 — three-reviewer pass done and published (artifact 1797275666-725d, 53 engine checks). NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -64,13 +64,40 @@ builds, strategies and tips.
   and Skip fallbacks, strong new passives (PREF list) beat weak owned ones, verdict inferred when
   the next screen shows the pick owned, "Copy for Claude" button. `node quick-guide/test-engine.mjs`
   = 22 checks, all built from real screens; each fix was proven to fail its check when removed.
-- Known limits: the engine knows only RECS recipes and a hand-made passive list (PASS, PREF);
+- Three-reviewer pass (2026-12-14, commits a3b5f37 + 5a6465f, artifact 1797275666-725d): Fable
+  (consultant), Codex gpt-6-astra and Gemini 4 Neon medium (agy-review --lane alt --author claude)
+  reviewed the engine against the real run; all three named the ownership model as the root
+  cause. Rewrite: read weapons kept unless they contradict history 1:1; New! cards override
+  history; evolved weapons replace their base; non-recipe weapons (EXTRA_W) count; reader
+  passives filtered to known names, a New! passive card proves a free slot; one ranked passive
+  list RANK (Empty Tome, Torrona's Box first); last free slots reserved for missing partners
+  (max 2); evolution-ready weapon first; Gatti Amari never auto-evolved; Skip/Reroll respect the
+  reader's `controls` counts and the ladder never returns empty; taken-pick inference needs a
+  card level rise (`inferTaken`). Tests: 53 checks incl. a 14-screen replay of run 46c6a610;
+  every new check was shown to fail on the previous engine. Codex final verdict: ship with
+  fixes, both fixes applied and tested.
+- Ground-truth correction: in run 46c6a610 the red book in the passive row was Empty Tome, not
+  Pummarola (the reader called it "Pummarola" at 11:09 and "Tome" at 11:57).
+- Vini unlocked Concetta (2026-12-14). START does not know her starting weapon yet: add it from
+  her first logged level-up screen, never from memory.
+- Known limits: the engine knows only RECS recipes, EXTRA_W and the RANK passive list;
   no Arcana, chest or merchant logic (falls back to Claude's own pick); START main weapons only
   for the 6 owned base characters; Mannajja recipe is from model knowledge, not a cited source.
 - Gaps: no Bloodmoon tier list, no current Arcana ranking, Reddit blocked, YouTube dates
   unreadable.
 
-## NEXT: three-reviewer pass on the pick system
+## NEXT: review new runs
+
+1. db_query `runs` (-started) and `picks` for runs newer than 46c6a610; read_asset the
+   screenshot of every pick with verdict "other" or an obviously wrong answer.
+2. Each real miss becomes a case in `quick-guide/test-engine.mjs` (fails first), then the
+   engine fix, then `node quick-guide/test-engine.mjs`, then publish_files (base_version from
+   get_artifact).
+3. Add Concetta (and any newly played character) to START from a real screen.
+Not done and deliberately skipped: multi-passive max-level recipes (Clock Lancet), Arcana and
+merchant logic.
+
+## Done: three-reviewer pass on the pick system (2026-12-14)
 
 Vini asked (2026-12-14): run the quick guide "through Fable, Astra and Neon for an ultimate
 improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block) and
@@ -105,3 +132,9 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
   Attractorb misses); code rules are testable against real screens.
 - 2026-12-14: Pentagram kept only as an unlock goal (Christine, then Wicked Season); it is
   excluded from evolution planning until Vini ticks "Christine unlocked".
+- 2026-12-14: engine ownership rebuilt around a 1:1 misread swap instead of "history must
+  confirm every weapon". Reason: Vini skips screenshots of obvious picks, so history is always
+  partial; all three reviewers reproduced weapons being dropped and a 5th weapon suggested.
+- 2026-12-14: one ranked passive list replaced the PREF/owned/new tiers, and free passive slots
+  are reserved for missing evolution partners (capped at 2) so filler cannot lock out an
+  evolution.
