@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-14 — three-reviewer pass done; starting weapons for 18 characters added from the character screen (67 engine checks); runs 46c6a610 and ddba995e (Christine, Inlaid Library, 31:00, level 145+) Cleared. NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
+**Status**: OPEN 2026-12-14 — three-reviewer pass done; reader counts filled slots; Clock Lancet no longer an early plan; Shadow Pinion + Wings (74 engine checks); runs 46c6a610 and ddba995e (Christine, Inlaid Library, 31:00, level 145+) Cleared. NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -120,6 +120,11 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+- 2026-12-14, Concetta 00:23 (Dairy Plant): the reader named only Shadow Pinion though Cross sat in slot 2, so the
+  guide said "you only have 1 weapon" and picked Clock Lancet. Fix: the reader also returns weaponCount and
+  passiveCount from the centre inventory panel; the engine trusts the larger of names and counts, and a count rising by
+  one after a New! pick infers it was taken. Recipes needing two maxed passives (Clock Lancet) are no early plan.
+  Shadow Pinion + Wings = Valkyrie Turner added from game knowledge (unconfirmed by our sources).
 - 2026-12-14, Christine run ddba995e review: Vini rarely taps "Took it", so ownership came only from cards
   shown at a level and the inventory stayed nearly empty (Axe, Knife, Candelabrador, Bracer unknown). Fix: a New!
   pick counts as taken when it appears in the next screen's icon rows and was not there before (a name already

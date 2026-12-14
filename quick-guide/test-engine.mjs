@@ -152,4 +152,20 @@ const dpo=decide({screen:"levelup",options:[{name:"Garlic",level:2},{name:"Song 
 chk("Poppea is not mistaken for Poe (Garlic)", dpo.pick==="Song of Mana");
 const dos=decide({screen:"levelup",options:[{name:"Celestial Dusting",level:2},{name:"Axe",isNew:true}],ownedWeapons:["Celestial Dusting"],ownedPassives:[]},"O'Sole",{inv:{w:[],p:[],lv:{}},goalsDone:true});
 chk("O'Sole's main weapon is Celestial Dusting", dos.pick==="Celestial Dusting"&&/Main weapon/.test(dos.rule));
+// Real Concetta 00:23: Clock Lancet needs two maxed rings, so it is no evolution plan; Shadow Pinion's partner is Wings.
+const dcl=decide({screen:"levelup",options:[{name:"Laurel",isNew:true,kind:"passive"},{name:"Clover",isNew:true,kind:"passive"},{name:"Clock Lancet",isNew:true,kind:"weapon"}],ownedWeapons:["Shadow Pinion"],ownedPassives:[],controls:{reroll:null,skip:2,banish:4}},"Concetta",{inv:{w:[],p:[],lv:{}},goalsDone:true});
+chk("Concetta 00:23: not Clock Lancet (two maxed rings is no plan)", dcl.pick!=="Clock Lancet");
+chk("Concetta 00:23: Shadow Pinion's partner Wings is on the look-for list", dcl.need.some(n=>/^Wings/.test(n)));
+// Real Concetta 00:06 -> 00:23: Cross was taken, but the reader named only Shadow Pinion; it counted 2 slots.
+const r006={screen:"levelup",options:[{name:"King Bible",isNew:true,kind:"weapon"},{name:"Cross",isNew:true,kind:"weapon"},{name:"Santa Water",isNew:true,kind:"weapon"}],ownedWeapons:["Shadow Pinion"],ownedPassives:[]};
+const r023={screen:"levelup",options:[{name:"Laurel",isNew:true,kind:"passive"},{name:"Clover",isNew:true,kind:"passive"},{name:"Clock Lancet",isNew:true,kind:"weapon"}],ownedWeapons:["Shadow Pinion"],ownedPassives:[],weaponCount:2,passiveCount:0,controls:{reroll:null,skip:2,banish:4}};
+const p006={pick:"Cross",verdict:"",read:J(r006)};
+chk("slot count up by one after a New! pick: marked taken", inferTaken(p006,r023));
+chk("slot count unchanged: not marked taken", !inferTaken(p006,{...r023,weaponCount:1}));
+chk("another card from last screen showed up instead: not marked taken", !inferTaken(p006,{...r023,ownedWeapons:["Shadow Pinion","King Bible"]}));
+if(inferTaken(p006,r023))p006.verdict="followed";
+const d023=decide(r023,"Concetta",{inv:inventory([p006],P),goalsDone:true});
+chk("Concetta 00:23 with Cross owned: Clover (Cross's partner), never 'only 1 weapon'", d023.pick==="Clover"&&!/only have 1 weapon/.test(d023.rule));
+const d023b=decide({...r023,ownedWeapons:["Shadow Pinion"]},"Concetta",{inv:{w:[],p:[],lv:{}},goalsDone:true});
+chk("weaponCount alone stops 'you only have 1 weapon'", !/only have 1 weapon/.test(d023b.rule));
 process.exit(bad?1:0);
