@@ -301,13 +301,13 @@ function decide(rd,character,ctx){
   const rowW=strs(rd.ownedWeapons).filter(n=>{const bad=newN.has(n)||PASS.has(n);if(bad)misread.push(n);return !bad});
   const rowP=strs(rd.ownedPassives).filter(n=>{const bad=newN.has(n)||kindOf(n)!=="passive";if(bad)misread.push(n);return !bad});
   const covers=(set,b)=>set.includes(b)||set.some(x=>E[x]&&E[x].includes(b));
-  const conf=[...new Set([...(inv.w||[]),...opts.filter(o=>owned(o)&&o.kind==="weapon").map(o=>norm(o.name)),mainN].filter(Boolean))];
+  const conf=[...new Set([...(inv.w||[]).filter(n=>!newN.has(n)),...opts.filter(o=>owned(o)&&o.kind==="weapon").map(o=>norm(o.name)),mainN].filter(Boolean))];
   // A confirmed weapon missing from the row while an unconfirmed name sits there is a 1:1 icon misread.
   let missing=conf.filter(c=>!covers(rowW,c)&&!(E[c]&&rowW.includes(c))).length;
   const keptW=rowW.filter(n=>{if(conf.includes(n)||(E[n]&&E[n].some(b=>conf.includes(b))))return true;if(missing>0){missing--;misread.push(n);return false}return true});
   let ow=[...new Set([...keptW,...conf])];
   ow=ow.filter(n=>!ow.some(x=>x!==n&&E[x]&&E[x].includes(n))); // evolved form replaces its base
-  const op=[...new Set([...rowP,...(inv.p||[]),...opts.filter(o=>owned(o)&&o.kind==="passive").map(o=>norm(o.name))])];
+  const op=[...new Set([...rowP,...(inv.p||[]).filter(n=>!newN.has(n)),...opts.filter(o=>owned(o)&&o.kind==="passive").map(o=>norm(o.name))])];
   const freeP=Math.max(6-op.length,opts.some(o=>o.isNew&&o.kind==="passive")?1:0); // a New! passive card proves a free slot
   const goal=n=>goalsOn&&GOALS.find(g=>norm(g.item)===norm(n));
   const lvOf=n=>{const c=find(o=>owned(o)&&norm(o.name)===n);return Math.max(lvInv[n]||0,c?c.level-1:0)};
@@ -317,12 +317,12 @@ function decide(rd,character,ctx){
   const nameOf=w=>(RECS.find(r=>norm(r[0])===w)||[w])[0];
   const reserve=Math.min(new Set(missW.map(w=>norm(P[w].passive))).size,2);
   const rank=n=>{const i=RANK.findIndex(r=>norm(r)===norm(n));return i<0?RANK.length:i};
-  const reachable=x=>{const p=P[norm(x.name)];return !p||p.noevo||op.includes(norm(p.passive))||freeP>0};
-  const newWeapon=()=>opts.filter(x=>x.isNew&&x.kind==="weapon"&&!goal(x.name)&&P[norm(x.name)]&&reachable(x)).sort((a,b)=>{
+  const newWeapon=()=>opts.filter(x=>x.isNew&&x.kind==="weapon"&&!goal(x.name)&&P[norm(x.name)]).sort((a,b)=>{
       const pa=op.includes(norm(P[norm(a.name)].passive))?1:0,pb=op.includes(norm(P[norm(b.name)].passive))?1:0;
       return (pb-pa)||(RECS.findIndex(r=>norm(r[0])===norm(a.name))-RECS.findIndex(r=>norm(r[0])===norm(b.name)))})[0];
   let o,rule;
-  if(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x)&&lvOf(partnerOf(x))>=7))rule=`Completes an evolution: your ${nameOf(partnerOf(o))} is nearly maxed, and with this it becomes ${P[partnerOf(o)].evo} at the next boss chest.`;
+  if(o=find(x=>owned(x)&&x.kind==="weapon"&&x.level>=8&&lvOf(norm(x.name))<8&&P[norm(x.name)]&&!P[norm(x.name)].noevo&&!goal(x.name)&&op.includes(norm(P[norm(x.name)].passive))))rule=`Evolution ready: this takes it to level 8 and you own ${P[norm(o.name)].passive}, so the next boss chest makes ${P[norm(o.name)].evo}.`;
+  else if(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x)&&lvOf(partnerOf(x))>=7))rule=`Completes an evolution: your ${nameOf(partnerOf(o))} is level ${lvOf(partnerOf(o))}; with this passive it becomes ${P[partnerOf(o)].evo} at a boss chest once it reaches level 8.`;
   else if(mainN&&(o=find(x=>owned(x)&&norm(x.name)===mainN)))rule=`Main weapon (${main}), keep it climbing to level 8.`;
   else if(o=find(x=>owned(x)&&goal(x.name)&&x.level<=goal(x.name).level))rule=`Unlock goal: ${goal(o.name).why}.`;
   else if(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x)))rule=`New partner passive: with it, your ${nameOf(partnerOf(o))} can evolve into ${P[partnerOf(o)].evo}.`;

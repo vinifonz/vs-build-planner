@@ -72,6 +72,8 @@ const rc=[
  ["no skips left: reroll", {options:[N("Axe"),N("Santa Water"),N("Garlic")],ownedWeapons:W4,ownedPassives:["Hollow Heart"],controls:{reroll:1,skip:0,banish:0}},{goalsDone:true}, "Reroll"],
  ["no skips or rerolls: still a card", {options:[N("Axe"),N("Santa Water"),N("Garlic")],ownedWeapons:W4,ownedPassives:["Hollow Heart"],controls:{reroll:0,skip:0,banish:0}},{goalsDone:true}, "Axe"],
  ["full passives: new weapon whose partner is owned", {options:[N("Axe"),N("Santa Water"),N("Knife")],ownedWeapons:["Song of Mana"],ownedPassives:["Empty Tome","Duplicator","Spinach","Attractorb","Clover","Hollow Heart"]},{goalsDone:true}, "Santa Water"],
+ ["stale history: a New! card is not owned (Magic Wand)", {options:[N("Magic Wand"),N("Pentagram"),N("Garlic")],ownedWeapons:["Song of Mana","Whip","King Bible"],ownedPassives:["Hollow Heart"]},{inv:{w:["songofmana","whip","kingbible","magicwand"],p:["hollowheart"],lv:{}}}, "Pentagram"],
+ ["evolution ready now beats a partner for a level-7 weapon", {options:[L("Whip",8),N("Spellbinder"),L("Clover",2)],ownedWeapons:["Whip","King Bible"],ownedPassives:["Hollow Heart","Clover"]},{char:"Antonio",inv:{w:["whip","kingbible"],p:["hollowheart","clover"],lv:{whip:7,kingbible:7}}}, "Whip"],
  ["1 weapon: a new weapon beats a passive level", {options:[L("Clover",2),N("King Bible"),N("Whip")],ownedWeapons:["Song of Mana"],ownedPassives:["Clover"]},{goalsDone:true}, "Whip"],
 ];
 for(const [n,rd,ctx,want] of rc){const d=decide({screen:"levelup",...rd},ctx.char||"Poppea",ctx);const ok=d.pick===want;if(!ok)bad++;console.log((ok?"PASS":"FAIL")+"  "+n+" -> "+d.pick+" | "+d.rule)}
