@@ -171,7 +171,7 @@ const RECS=[
 ["Prismatic Missile","Crown","Luminaire","Foscari"],["Gatti Amari","Stone Mask","Vicious Hunger","Base. Seed guide: often better NOT evolved"],
 ["Night Sword","Stone Mask","Muramasa","Moonspell"],["Hex","Skull O'Maniac","Nightmare"],["Eskizzibur","Armor","Legionnaire","Castlevania"],
 ["Iron Shield","Parm Aegis","Dark Iron Shield","Castlevania"],["Lifesign Scan","Mini Ghost (max)","Paranormal Scan","Emergency Meeting"],
-["Gaze of Gaea","Parm Aegis","Embrace of Gaea"],["Bracelet","none (gift)","Bi-Bracelet, then Tri-Bracelet"],
+["Gaze of Gaea","Parm Aegis","Embrace of Gaea"],["Song of Mana","Skull O'Maniac","Mannajja"],["Bracelet","none (gift)","Bi-Bracelet, then Tri-Bracelet"],
 ["Scarlet Needle","Pummarola","Cardinal Rain","Bloodmoon, unconfirmed"],["Incineration","Candelabrador","Dust to Dust","Bloodmoon, unconfirmed"],
 ["Ashella","Duplicator","Bloodlust","Bloodmoon, unconfirmed"],["Screams from the Void","Attractorb","Forbidden Siren","Bloodmoon, unconfirmed"],
 ["Blacken Firmament","Torrona's Box","Damnation","Bloodmoon, unconfirmed"],["Descent Into Misery","Kyra-Stones","Shimmering Sands","Bloodmoon, unconfirmed"],
@@ -238,13 +238,16 @@ renderRecs();renderBuilds();
 const KNOW=`Evolution rule: base weapon at level 8 + matching passive owned + chest from a boss after 10:00.
 Recipes: ${RECS.map(r=>r[0]+" + "+r[1]+" = "+r[2]+(r[3]?" ("+r[3]+")":"")).join("; ")}.
 Priorities: finish one weapon before starting another; only take weapons you can evolve and their partner passives; best general passives Empty Tome, Torrona's Box, Duplicator, Candelabrador, Spinach; keep weapon count low on a phone for frame rate; Arcanas: Wicked Season almost always, then the build's engine Arcana, then Boogaloo of Illusions or Sapphire Mist. Gatti Amari is often better not evolved. Divine Bloodline builds avoid healing weapons.
+Starting (main) weapons: Poppea = Song of Mana; Giovanna = Gatti Amari; Antonio = Whip; Imelda = Magic Wand; Mortaccio = Bone; Cavallo = Cherry Bomb. The run's character's starting weapon is the MAIN weapon.
+Key fact: an evolution needs the passive at ANY level. Once a partner passive is owned, more levels of it do nothing for the evolution; they only add that passive's stat.
 Decision order (follow strictly, first match wins):
-1. An owned weapon that is the main weapon or part of an evolution plan, below level 8: take it.
-2. A passive that completes an evolution for an owned weapon (e.g. Hollow Heart when Whip is owned): take it.
-3. Another owned weapon or owned passive below max: take it.
-4. A new weapon ONLY if the player has fewer than 4 weapons AND its partner passive is owned or likely; never start a new weapon just because its partner is also on screen.
-5. A strong general passive (Empty Tome, Duplicator, Candelabrador, Spinach, Attractorb, Pummarola with healing Arcanas).
-Owned items are the icons at the top left of the screen; read their levels when visible. Fill passive slots before adding a 5th or 6th weapon.`;
+1. The main weapon below level 8: take it.
+2. A partner passive NOT yet owned for an owned weapon (e.g. Hollow Heart when Whip is owned and Hollow Heart is not in the passive row): take it.
+3. Another owned weapon below level 8: take it. Before 10:00, weapon levels beat passive levels.
+4. A level of an owned passive, preferring Empty Tome, Duplicator, Candelabrador, Spinach, Attractorb.
+5. A new weapon ONLY if the player has fewer than 4 weapons AND it has a clear evolution plan; never just because its partner is also on screen.
+6. A new general passive (Empty Tome, Duplicator, Candelabrador, Spinach, Pummarola with healing Arcanas).
+Owned items are the icons at the top left: weapons in the top row, passives in the row below. An option showing "level: N" is already owned; "New!" is not. Fill passive slots before adding a 5th or 6th weapon.`;
 
 const ans=$("ans");
 function show(text,isErr){ans.style.display="block";ans.className="answer"+(isErr?" err":"");ans.textContent="";
