@@ -298,8 +298,11 @@ function decide(rd,character,ctx){
   const newN=new Set(opts.filter(o=>o.isNew).map(o=>norm(o.name)));
   const misread=[];
   // Reader rows: a name also offered as New!, or of the wrong kind, is a misread.
-  const rowW=strs(rd.ownedWeapons).filter(n=>{const bad=newN.has(n)||PASS.has(n);if(bad)misread.push(n);return !bad});
-  const rowP=strs(rd.ownedPassives).filter(n=>{const bad=newN.has(n)||kindOf(n)!=="passive";if(bad)misread.push(n);return !bad});
+  // A known item in the wrong row still counts as owned, in its own row.
+  const allRows=[...strs(rd.ownedWeapons),...strs(rd.ownedPassives)].filter(n=>{if(newN.has(n)){misread.push(n);return false}return true});
+  const rowP=allRows.filter(n=>kindOf(n)==="passive");
+  const rowW=strs(rd.ownedWeapons).filter(n=>allRows.includes(n)&&kindOf(n)!=="passive").concat(strs(rd.ownedPassives).filter(n=>allRows.includes(n)&&kindOf(n)==="weapon"));
+  for(const n of strs(rd.ownedPassives))if(allRows.includes(n)&&!kindOf(n))misread.push(n);
   const covers=(set,b)=>set.includes(b)||set.some(x=>E[x]&&E[x].includes(b));
   const conf=[...new Set([...(inv.w||[]).filter(n=>!newN.has(n)),...opts.filter(o=>owned(o)&&o.kind==="weapon").map(o=>norm(o.name)),mainN].filter(Boolean))];
   // A confirmed weapon missing from the row while an unconfirmed name sits there is a 1:1 icon misread.

@@ -83,6 +83,9 @@ const rc=[
 ];
 for(const [n,rd,ctx,want] of rc){const d=decide({screen:"levelup",...rd},ctx.char||"Poppea",ctx);const ok=d.pick===want;if(!ok)bad++;console.log((ok?"PASS":"FAIL")+"  "+n+" -> "+d.pick+" | "+d.rule)}
 chk("Christine counts Pentagram as owned, not Song of Mana", (()=>{const d=decide({screen:"levelup",options:[N("Axe")],ownedWeapons:["Song of Mana"],ownedPassives:[]},"Christine",{goalsDone:true});return d.ow.includes("pentagram")})());
+chk("real Christine 00:26: Garlic read in the passive row still counts, Axe is kept", (()=>{const h=[{pick:"Axe",verdict:"",read:J({options:[{name:"Axe",isNew:true}],ownedWeapons:["Pentagram"]})},{pick:"Garlic",verdict:"followed",read:J({options:[{name:"Garlic",isNew:true,kind:"weapon"}],ownedWeapons:["Pentagram","Axe"]})}];
+  const d=decide({screen:"levelup",options:[N("King Bible","weapon"),{name:"Pentagram",level:2,isNew:false,kind:"weapon"},N("Knife","weapon")],ownedWeapons:["Pentagram","Axe"],ownedPassives:["Garlic"]},"Christine",{inv:inventory(h,P),goalsDone:true});
+  return d.pick==="Pentagram"&&["pentagram","axe","garlic"].every(x=>d.ow.includes(x))&&d.ow.length===3&&!d.op.includes("garlic")})());
 chk("malformed options do not crash", (()=>{try{return decide({options:{}},"Poppea",{}).pick===""&&decide({options:[null]},"Poppea",{}).pick===""}catch(e){return false}})());
 chk("'took X instead of Y' records X", (()=>{const i=inventory([{verdict:"other",other:"I took Whip instead of King Bible",pick:"King Bible",read:""}],P);return i.w.includes("whip")&&!i.w.includes("kingbible")})());
 chk("fenced JSON in a stored read still feeds inventory", inventory([{verdict:"",pick:"",read:"```json\n"+J({options:[{name:"Whip",level:3}]})+"\n```"}],P).w.includes("whip"));
