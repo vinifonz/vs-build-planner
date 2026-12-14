@@ -116,8 +116,10 @@ Arcana) unlocks then. [wiki-gold-farming]
   essential: check in your app. [steam-3378280655-beginners-first-ceiling, rogueranker-vs-guide]
 - **First Arcanas to unlock** (the ones every later build uses): Wicked Season (Christine to
   level 50), Divine Bloodline (Clerici to level 50), Boogaloo of Illusions (Concetta, coffin in
-  Gallo Tower, to level 50), Disco of Gold (reach minute 31 in Inlaid Library), Mad Groove
-  (Mad Forest), Silent Old Sanctuary (Dairy Plant). [steam-3221409140]
+  Gallo Tower, to level 50), Disco of Gold (reach minute 31 in Inlaid Library, with the Randomazzo
+  unlocked: you must outlast the Reaper for a minute after 30:00; a "Cleared" run at 30:00 did not unlock it for
+  Vini on 2026-12-14), Mad Groove (Mad Forest), Silent Old Sanctuary (Dairy Plant). [steam-3221409140;
+  Disco of Gold condition from primagames.com/tips/how-to-unlock-the-xv-disco-of-gold-arcana-achievement-in-vampire-survivors, read 2026-12-14]
 - **Easy beginner characters:** Sir Ambrojoe (easy unlock, average stats), Imelda, Poe,
   Gennaro (500 gold), Krochi (survive 20 min, two revives). These are good for learning and
   weak in the late game. [pocketgamer-character-tier-list, rogueranker-vs-guide]
