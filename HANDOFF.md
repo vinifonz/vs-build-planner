@@ -92,8 +92,14 @@ builds, strategies and tips.
 ## NEXT: unlock plan (characters and Arcanas)
 
 Vini asked (2026-12-14, before /compact): "let's start looking for sarabanda or better characters unlocking
-to get it". He already owns VI Sarabande of Healing (seen on his Randomazzo screen), so first ask in one line
-whether he means Sarabande-style healing builds or the next unlocks in general; default to the second.
+to get it". He already owns VI Sarabande of Healing (seen on his Randomazzo screen). He then clarified:
+"let's get the best characters or other nice objective". So the goal is the next unlocks in general: best
+characters to unlock or buy, and other worthwhile objectives (Arcanas, Limit Break, Inverse). Do not re-ask.
+Sources already in research/ to start from: steam-3221409140.md lines ~704-707 (quick-start unlock order:
+Christine, Clerici L50 = Divine Bloodline, Concetta, Disco of Gold, Mad Groove in Mad Forest, Silent Old
+Sanctuary in Dairy Plant; buy few characters, each purchase raises all prices 10%), playbook.md lines ~100-125
+and ~185-215 (Cappella Magna boss = Limit Break, Inverse after The Directer, Queen Sigma and Red Death as
+agreed top characters, Krochi survive-20-min unlock).
 
 His save on 2026-12-14 (from his screenshots):
 - Arcanas 4/22: VI Sarabande of Healing, XIII Wicked Season, XVII Lost & Found Painting, XVIII Boogaloo of
