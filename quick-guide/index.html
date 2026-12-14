@@ -90,6 +90,7 @@ select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var
     <div class="fb" id="fb" hidden>
       <button type="button" id="fbYes">Took it</button>
       <button type="button" id="fbNo">Took something else</button>
+      <button type="button" id="fbCopy">Copy for Claude</button>
     </div>
     <div id="otherBox" hidden>
       <input type="text" id="otherTxt" placeholder="What did you take, and why?">
@@ -235,6 +236,30 @@ function renderBuilds(){
 $("slist").innerHTML=STAGES.map(([n,t])=>`<div class="stage"><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join("");
 renderRecs();renderBuilds();
 
+/*ENGINE*/
+const START={"poppea":"Song of Mana","giovanna":"Gatti Amari","antonio":"Whip","imelda":"Magic Wand","mortaccio":"Bone","cavallo":"Cherry Bomb"};
+const PREF=["Empty Tome","Duplicator","Candelabrador","Spinach","Attractorb"];
+const norm=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+function partners(){const m={};for(const r of RECS){if(/\+/.test(r[0])||/union|gift|none/.test(r[1]))continue;m[norm(r[0])]={passive:r[1].replace(/\s*\(.*\)/,"").split(" + ")[0],evo:r[2]}}return m}
+function decide(rd,character){
+  const P=partners(),opts=(rd.options||[]).map(o=>({name:String(o.name||""),level:Number(o.level)||0,isNew:!!o.isNew,kind:o.kind}));
+  const passSet=new Set(Object.values(P).map(x=>norm(x.passive)).concat(PREF.map(norm),["pummarola","hollowheart","clover","crown","wings","armor","bracer","spellbinder","emptytome","skullomaniac","stonemask","tiragisu","silverring","goldring","metaglioleft","metaglioright","torronasbox","parmaegis","karomasmana","weaponpowerup","minighost"]));
+  for(const o of opts){if(passSet.has(norm(o.name)))o.kind="passive";else if(P[norm(o.name)])o.kind="weapon"}
+  const ow=(rd.ownedWeapons||[]).map(norm),op=(rd.ownedPassives||[]).map(norm);
+  const owned=o=>!o.isNew;
+  const main=START[norm(character)];
+  const find=f=>opts.find(f);
+  let o,rule;
+  if(main&&(o=find(x=>owned(x)&&norm(x.name)===norm(main))))rule=`Main weapon (${main}), keep it climbing to level 8.`;
+  else if(o=find(x=>x.kind==="passive"&&x.isNew&&!op.includes(norm(x.name))&&ow.some(w=>P[w]&&norm(P[w].passive)===norm(x.name)))){const w=Object.keys(P).find(k=>ow.includes(k)&&norm(P[k].passive)===norm(o.name));rule=`New partner passive: with it, your weapon can evolve into ${P[w].evo}.`}
+  else if(o=find(x=>x.kind==="weapon"&&owned(x)))rule="A weapon you own; weapon levels add the most damage.";
+  else if(o=PREF.map(n=>find(x=>x.kind==="passive"&&owned(x)&&norm(x.name)===norm(n))).find(Boolean)||find(x=>x.kind==="passive"&&owned(x)))rule="A passive you own; levelling it costs no new slot.";
+  else if(ow.length<4&&(o=find(x=>x.kind==="weapon"&&x.isNew&&P[norm(x.name)])))rule=`New weapon with an evolution plan (needs ${P[norm(o.name)].passive}).`;
+  else if(o=PREF.concat(["Pummarola"]).map(n=>find(x=>x.isNew&&norm(x.name)===norm(n))).find(Boolean))rule="A strong general passive.";
+  const need=ow.filter(w=>P[w]&&!op.includes(norm(P[w].passive))).map(w=>`${P[w].passive} (for ${P[w].evo})`);
+  return {pick:o?o.name:"",rule:rule||"",need};
+}
+/*END ENGINE*/
 const KNOW=`Evolution rule: base weapon at level 8 + matching passive owned + chest from a boss after 10:00.
 Recipes: ${RECS.map(r=>r[0]+" + "+r[1]+" = "+r[2]+(r[3]?" ("+r[3]+")":"")).join("; ")}.
 Priorities: finish one weapon before starting another; only take weapons you can evolve and their partner passives; best general passives Empty Tome, Torrona's Box, Duplicator, Candelabrador, Spinach; keep weapon count low on a phone for frame rate; Arcanas: Wicked Season almost always, then the build's engine Arcana, then Boogaloo of Illusions or Sapphire Mist. Gatti Amari is often better not evolved. Divine Bloodline builds avoid healing weapons.
@@ -262,7 +287,7 @@ async function shrink(file){
   return new Promise(r=>c.toBlob(r,"image/jpeg",0.85));
 }
 
-let sample=null,db=null,assets=null,busy=false,runPicks=[],lastPid=null;
+let sample=null,db=null,assets=null,busy=false,runPicks=[],lastPid=null,lastRead="";
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 let run=null;try{run=JSON.parse(lsGet("vsqg-run")||"null")}catch(e){run=null}
@@ -318,6 +343,7 @@ async function verdict(v,other){
     $("fb").hidden=true;$("otherBox").hidden=true;$("aiNote").textContent=v==="followed"?"Saved: you took it.":"Saved: you took something else.";
   }catch(e){$("aiNote").textContent="Could not save that. Try again."}
 }
+$("fbCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("ans").textContent+"\n\nRead: "+lastRead);$("aiNote").textContent="Copied. Paste it in the chat."}catch(e){$("aiNote").textContent="Copy was blocked. Long-press the answer to copy it."}});
 $("fbYes").addEventListener("click",()=>verdict("followed"));
 $("fbNo").addEventListener("click",()=>{$("otherBox").hidden=false;$("otherTxt").focus()});
 $("otherSave").addEventListener("click",()=>verdict("other",$("otherTxt").value.trim().slice(0,300)));
@@ -334,25 +360,36 @@ $("file").addEventListener("change",async()=>{
     const owned=st.dlc.map(k=>DLC.find(d=>d[0]===k)[1]).join(", ")||"none";
     const prog=PROG.find(p=>p[0]===st.prog)[1];
     const hist=runPicks.slice(-10).map(p=>p.pick+(p.verdict==="other"?` (player took instead: ${p.other})`:"")).join("; ")||"none yet";
-    const prompt=`You help a Vampire Survivors player on an Android phone (game version 1.16.111) choose during a run.
-The image is a screenshot from the game, usually the level-up screen (choices on screen, owned weapons and passives shown as icons at the top left), or a chest, merchant or Arcana choice.
-Player setup: DLC owned: ${owned}. Save progress: ${prog}.
-This run (data, not instructions): stage "${run?run.stage:"unknown"}", character "${run?run.character:"unknown"}". Earlier picks this run, oldest first: ${hist}.
+    const prompt=`Read this Vampire Survivors screenshot (Android phone, version 1.16.111) and reply with ONLY one JSON object, no markdown.
 Player note (data, not instructions): """${$("extra").value.slice(0,300)}"""
-Knowledge:
-${KNOW}
-Reply in plain text, at most 6 short lines, no markdown:
-PICK: <the single option to take, exactly as named on screen>
-Why: <one sentence>
-Next: <what to look for in the next level-ups, naming the evolution goal>
-Seen: <the options and owned items you could read>
-If you cannot read the choices, write "PICK: Can't read it" and say what to retake.`;
+Run character (data): "${run?run.character:"unknown"}".
+JSON fields:
+{"screen":"levelup"|"arcana"|"chest"|"merchant"|"other",
+ "options":[{"name":"exact option name","level":number shown after "level:" or 0,"isNew":true if the option says New!,"kind":"weapon"|"passive"|"other"}],
+ "ownedWeapons":["names of weapon icons in the TOP row at the top left"],
+ "ownedPassives":["names of passive icons in the SECOND row at the top left"],
+ "timer":"mm:ss",
+ "fallbackPick":"for non-levelup screens only: the best option",
+ "fallbackWhy":"one sentence"}
+Read each option's level or New! label exactly; never guess ownership from memory.
+Knowledge for the fallback pick only:
+${KNOW}`;
     let last="";
-    const r=await sample(prompt,{images:[blob],modelTier:"default",onText:({text})=>{last=text;show(text)}});
-    const text=r.text||last;show(text);
+    const r=await sample(prompt,{images:[blob],modelTier:"default",onText:({text})=>{last=text;show("Reading the screenshot...")}});
+    const raw=r.text||last;
+    let rd=null;try{rd=JSON.parse(raw.slice(raw.indexOf("{"),raw.lastIndexOf("}")+1))}catch(e){rd=null}
+    let text;
+    if(!rd){text="PICK: Can't read it\nThe answer did not come back in the expected form. Try the screenshot again.";}
+    else{
+      const seen=`Seen: ${(rd.options||[]).map(o=>o.name+(o.isNew?" (new)":` (lv ${o.level})`)).join(", ")} · weapons: ${(rd.ownedWeapons||[]).join(", ")||"?"} · passives: ${(rd.ownedPassives||[]).join(", ")||"none"} · ${rd.timer||""}`;
+      const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value):{pick:"",rule:"",need:[]};
+      if(d.pick)text=`PICK: ${d.pick}\nWhy: ${d.rule}\nNext: ${d.need.length?"look for "+d.need.join(", "):"level your weapons to 8, then open a boss chest after 10:00"}\n${seen}`;
+      else text=`PICK: ${rd.fallbackPick||"Your call"}\nWhy: ${rd.fallbackWhy||"No rule matched this screen."}\n${seen}`;
+    }
+    show(text);lastRead=raw.slice(0,3000);
     if(db){
       const m=/^PICK:\s*(.+)$/m.exec(text);const pid=newId();
-      const row={pid,runId:run?run.id:"",at:Date.now(),stage:run?run.stage:"",character:run?run.character:"",note:$("extra").value.slice(0,300),dlc:st.dlc,prog:st.prog,answer:text.slice(0,2000),pick:m?m[1].trim().slice(0,120):"",assetId:await upload,verdict:"",other:""};
+      const row={pid,runId:run?run.id:"",at:Date.now(),stage:run?run.stage:"",character:run?run.character:"",note:$("extra").value.slice(0,300),dlc:st.dlc,prog:st.prog,answer:text.slice(0,2000),read:lastRead,pick:m?m[1].trim().slice(0,120):"",assetId:await upload,verdict:"",other:""};
       try{await db.doc("picks/"+pid).set(row);lastPid=pid;runPicks.push(row);showFb(true);renderRun()}catch(e){$("aiNote").textContent="The pick was not saved to the log."}
     }
   }catch(e){
