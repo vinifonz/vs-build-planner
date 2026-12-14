@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 const s=readFileSync(new URL("./index.html",import.meta.url),"utf8");
 const recs=s.match(/const RECS=(\[[\s\S]*?\n\]);/)[1];
 const eng=s.slice(s.indexOf("/*ENGINE*/"),s.indexOf("/*END ENGINE*/"));
-const {decide,inventory,partners,inferTaken,decideArcana,runArcanas}=new Function(`const RECS=${recs};\n${eng}\nreturn {decide,inventory,partners,inferTaken,decideArcana:typeof decideArcana==='function'?decideArcana:()=>({}),runArcanas:typeof runArcanas==='function'?runArcanas:()=>[]};`)();
+const {decide,inventory,partners,inferTaken,decideArcana,runArcanas,suggestArcanas}=new Function(`const RECS=${recs};\n${eng}\nreturn {decide,inventory,partners,inferTaken,decideArcana:typeof decideArcana==='function'?decideArcana:()=>({}),runArcanas:typeof runArcanas==='function'?runArcanas:()=>[],suggestArcanas:typeof suggestArcanas==='function'?suggestArcanas:()=>[]};`)();
 const P=partners();
 const W=["Song of Mana","Whip","King Bible"];
 const J=o=>JSON.stringify(o);
@@ -189,4 +189,9 @@ chk("no Arcana: Duplicator over Candelabrador", pc([N("Candelabrador","passive")
 const pw=decide({screen:"levelup",options:[N("Santa Water","weapon"),N("Garlic","weapon"),N("Santa Javelin","weapon")],ownedWeapons:["Shadow Pinion"],ownedPassives:[],weaponCount:1,timer:"00:20",controls:{skip:2}},"Concetta",{inv:{w:[],p:[],lv:{}},goalsDone:true});
 chk("new weapons, no partner owned: the S-tier one (Santa Javelin -> Seraphic Cry) over earlier recipes", pw.pick==="Santa Javelin"&&/S tier/.test(pw.rule));
 chk("run Arcanas come from the run's Arcana screens and the note", runArcanas([{pick:"XIII - Wicked Season",read:J({screen:"arcana",options:[{name:"XIII - Wicked Season"}]})}],"took Boogaloo of Illusions").join()==="Wicked Season,Boogaloo of Illusions");
+// Arcana suggestion at run start (Vini owns VI, XIII, XVII, XVIII).
+const OWN=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting"];
+chk("Concetta: Wicked Season first, then Boogaloo; never Lost & Found", suggestArcanas("Concetta",OWN,[]).join()==="Wicked Season,Boogaloo of Illusions,Sarabande of Healing");
+chk("Antonio (Whip, on Sarabande's card): Sarabande right after Wicked Season", suggestArcanas("Antonio",OWN,[]).slice(0,2).join()==="Wicked Season,Sarabande of Healing");
+chk("ticked Arcanas drop out of the suggestion", suggestArcanas("Poppea",OWN,["Wicked Season"])[0]==="Boogaloo of Illusions");
 process.exit(bad?1:0);

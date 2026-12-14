@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-14 — three-reviewer pass done; tiers and Arcana synergy in the engine plus a Tiers tab (85 engine checks); Concetta runs 3a1930ff (Quit, game restarted) and 329c4d84 (Died near 30:00); runs 46c6a610 and ddba995e (Christine, Inlaid Library, 31:00, level 145+) Cleared. NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
+**Status**: OPEN 2026-12-14 — three-reviewer pass done; Arcana chips and start suggestion on the run log; tiers and Arcana synergy (88 engine checks); Concetta runs 3a1930ff (Quit, game restarted) and 329c4d84 (Died near 30:00); runs 46c6a610 and ddba995e (Christine, Inlaid Library, 31:00, level 145+) Cleared. NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff

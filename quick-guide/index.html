@@ -266,6 +266,17 @@ const TIER_P={S:["Empty Tome","Torrona's Box"],A:["Academy Badge","Duplicator","
 const ARC_ORDER=["Wicked Season","Hail from the Future","Moonlight Bolero","Crystal Cries","Boogaloo of Illusions","Sapphire Mist","Sarabande of Healing"];
 // Items the game itself shows under each Arcana card (Vini's screenshots, 2026-12-14).
 const ARC_SYN={"Wicked Season":["Crown","Clover","Stone Mask","Skull O'Maniac"],"Boogaloo of Illusions":["Candelabrador"],"Sarabande of Healing":["Pummarola","Whip"]};
+// Arcana chips on the run log: the two main ones first, then the rest Vini owns (4/22 on 2026-12-14), then the S tier.
+const ARC_LIST=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting","Hail from the Future","Moonlight Bolero","Crystal Cries","Sapphire Mist"];
+const ARC_NUM={"Wicked Season":"XIII","Boogaloo of Illusions":"XVIII","Sarabande of Healing":"VI","Lost & Found Painting":"XVII"}; // numbers only for cards seen in screenshots
+// Which Arcanas to take, in order, for this character. Lost & Found swings Duration and is never suggested.
+// Sarabande moves up when the character's starting weapon is one of its own items (shown on the card).
+function suggestArcanas(character,owned,taken){
+  const main=charMain(character),own=new Set(owned||ARC_LIST),tk=new Set(taken||[]);
+  let order=ARC_ORDER.filter(a=>own.has(a));
+  if(main&&(ARC_SYN["Sarabande of Healing"]||[]).some(x=>norm(x)===norm(main)))order=["Wicked Season","Sarabande of Healing",...order.filter(a=>a!=="Wicked Season"&&a!=="Sarabande of Healing")].filter(a=>own.has(a));
+  return order.filter(a=>!tk.has(a));
+}
 function sTier(w){const p=reg().P[norm(w)];return !!(p&&TIER_S_EVO.some(e=>norm(e)===norm(String(p.evo).split(",")[0])))}
 function arcOf(text){const t=norm(text);return ARC_ORDER.concat(Object.keys(ARC_SYN)).find(a=>t.includes(norm(a)))||""}
 // Arcanas this run: names seen on Arcana screens of the run, plus any named in the player's note.
@@ -456,24 +467,35 @@ const STG=["Mad Forest", "Inlaid Library", "Dairy Plant", "Gallo Tower", "Il Mol
 const CHR=["Poppea", "Giovanna", "Antonio", "Imelda", "Mortaccio", "Cavallo", "Crewmate", "Impostor", "Pasqualina", "Gennaro", "Arca", "Porta", "Lama", "Poe", "Clerici", "Dommario", "Krochi", "Christine", "Pugnala", "Concetta", "Ramba", "O'Sole", "Ambrojoe", "Gallo", "Divano", "Zi'Assunta", "Sigma", "Robbert", "Zi'Appunta", "Troubler", "She-Moon", "Kooleo", "Santa", "Gazebo", "Chula-Reh", "Space Dude", "Miang", "Menya", "Sammy", "Rottin'Ghoul", "Engineer", "Ghost", "Shapeshifter", "Guardian", "Scientist", "Horse", "Bill", "Lance", "Ariana", "Lucia", "Brad", "Browny", "Sheena", "Probotector", "Stanley", "Red Death", "Leda", "Queen Sigma", "Big Trouser", "Avatar Infernas", "Exdash", "Toastie", "Smith", "Random"];
 const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 
+let pendingArc=[];
+const OWNED_ARC=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting"];
+function arcBlock(character,taken){
+  const sug=suggestArcanas(character,OWNED_ARC,taken),first=sug[0];
+  const tip=first?`<p class="note" style="margin:8px 0 6px"><b>${taken.length?"Take next":"Take first"}:</b> ${esc((ARC_NUM[first]?ARC_NUM[first]+" ":"")+first)}${sug[1]?` · <b>then:</b> ${esc(sug.slice(1,3).join(", "))}`:""}. Tick what you took:</p>`:`<p class="note" style="margin:8px 0 6px">Arcanas taken:</p>`;
+  return tip+`<div class="chips">${ARC_LIST.map(a=>`<label><input type="checkbox" class="arcChk" value="${esc(a)}"${taken.includes(a)?" checked":""}>${esc((ARC_NUM[a]?ARC_NUM[a]+" ":"")+a)}</label>`).join("")}</div>`;
+}
+function wireArc(onChange){document.querySelectorAll(".arcChk").forEach(c=>c.addEventListener("change",()=>onChange([...document.querySelectorAll(".arcChk")].filter(x=>x.checked).map(x=>x.value))))}
 function renderRun(){
   const b=$("runbar");
   if(!db){b.innerHTML="";return}
   if(!run){
-    b.innerHTML=`<div class="row"><input type="search" id="rStage" list="stgL" autocomplete="off" placeholder="Stage: type to search" aria-label="Stage"><input type="search" id="rChar" list="chrL" autocomplete="off" placeholder="Character: type to search" aria-label="Character"></div><datalist id="stgL">${STG.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="chrL">${CHR.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><button type="button" id="rStart">Start run log</button>`;
+    b.innerHTML=`<div class="row"><input type="search" id="rStage" list="stgL" autocomplete="off" placeholder="Stage: type to search" aria-label="Stage"><input type="search" id="rChar" list="chrL" autocomplete="off" placeholder="Character: type to search" aria-label="Character"></div><datalist id="stgL">${STG.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="chrL">${CHR.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><div id="arcPre"></div><button type="button" id="rStart">Start run log</button>`;
     $("rStage").value=lsGet("vsqg-lastStage")||"";$("rChar").value=lsGet("vsqg-lastChar")||"";
+    const pre=()=>{$("arcPre").innerHTML=$("rChar").value.trim()?arcBlock($("rChar").value,pendingArc):"";wireArc(t=>{pendingArc=t;pre()})};
+    $("rChar").addEventListener("input",pre);$("rChar").addEventListener("change",pre);pre();
     $("rStart").addEventListener("click",startRun);return}
-  b.innerHTML=`<div class="runon"><span><b>Logging:</b> <span id="rLabel"></span></span><button type="button" id="rEnd">End run</button></div>
+  b.innerHTML=`<div class="runon"><span><b>Logging:</b> <span id="rLabel"></span></span><button type="button" id="rEnd">End run</button></div><div id="arcOn"></div>
   <div id="endForm" hidden><div class="row" style="margin-top:8px"><select id="eRes" aria-label="Result"><option>Died</option><option>Cleared</option><option>Quit</option></select><input type="text" id="eMin" placeholder="Time, e.g. 14:30" aria-label="Time"></div><textarea id="eNote" placeholder="Anything to note about the run?"></textarea><button type="button" id="eSave" style="margin-top:8px">Save and end</button></div>`;
   $("rLabel").textContent=`${run.stage||"?"} · ${run.character||"?"} · ${runPicks.length} picks`;
+  const on=()=>{$("arcOn").innerHTML=arcBlock(run.character,run.arcanas||[]);wireArc(async t=>{run.arcanas=t;lsSet("vsqg-run",JSON.stringify(run));on();try{await db.doc("runs/"+run.id).update({arcanas:t})}catch(e){}})};on();
   $("rEnd").addEventListener("click",()=>{$("endForm").hidden=!$("endForm").hidden});
   $("eSave").addEventListener("click",endRun);
 }
 async function startRun(){
   if(!$("rChar").value.trim()){$("rChar").focus();$("rChar").placeholder="Pick a character first";return}
-  const r={id:newId(),stage:$("rStage").value.trim().slice(0,60),character:$("rChar").value.trim().slice(0,60),started:Date.now()};
-  try{await db.doc("runs/"+r.id).set({stage:r.stage,character:r.character,started:r.started,dlc:st.dlc,prog:st.prog,result:"",endTime:"",notes:"",ended:0});
-    run=r;runPicks=[];lsSet("vsqg-run",JSON.stringify(r));lsSet("vsqg-lastStage",r.stage);lsSet("vsqg-lastChar",r.character);renderRun();loadLog();
+  const r={id:newId(),stage:$("rStage").value.trim().slice(0,60),character:$("rChar").value.trim().slice(0,60),started:Date.now(),arcanas:pendingArc.slice()};
+  try{await db.doc("runs/"+r.id).set({stage:r.stage,character:r.character,started:r.started,arcanas:r.arcanas,dlc:st.dlc,prog:st.prog,result:"",endTime:"",notes:"",ended:0});
+    run=r;runPicks=[];pendingArc=[];lsSet("vsqg-run",JSON.stringify(r));lsSet("vsqg-lastStage",r.stage);lsSet("vsqg-lastChar",r.character);renderRun();loadLog();
   }catch(e){show("Could not start the run log. Try again.",true)}
 }
 async function endRun(){
@@ -549,7 +571,7 @@ ${KNOW}`;
     else{
       const seen=`Seen: ${(Array.isArray(rd.options)?rd.options:[]).filter(o=>o&&o.name).map(o=>o.name+(o.isNew?" (new)":` (lv ${o.level})`)).join(", ")} · weapons: ${(rd.ownedWeapons||[]).join(", ")||"?"} · passives: ${(rd.ownedPassives||[]).join(", ")||"none"} · ${rd.timer||""}`;
       const prevPick=runPicks.length?runPicks[runPicks.length-1]:null;inf=inferTaken(prevPick,rd);if(inf)prevPick.verdict="followed"; // count it before deciding
-      const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{inv:inventory(runPicks,partners()),goalsDone:!!st.christine,arcanas:runArcanas(runPicks,$("extra").value)}):rd.screen==="arcana"?decideArcana(rd):{pick:"",rule:"",need:[]};
+      const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{inv:inventory(runPicks,partners()),goalsDone:!!st.christine,arcanas:[...new Set([...(run&&run.arcanas||[]),...runArcanas(runPicks,$("extra").value)])]}):rd.screen==="arcana"?decideArcana(rd):{pick:"",rule:"",need:[]};
       const mr=d.misread&&d.misread.length?`\nNote: ignored icons that did not match this run (${d.misread.join(", ")}).`:"";
       if(d.pick)text=`PICK: ${d.pick}\nWhy: ${d.rule}\nNext: ${d.need.length?"look for "+d.need.join(", "):"level your weapons to 8, then open a boss chest after 10:00"}\n${seen}${mr}`;
       else text=`PICK: ${rd.fallbackPick||"Your call"}\nWhy: ${rd.fallbackWhy||"No rule matched this screen."}\n${seen}`;
