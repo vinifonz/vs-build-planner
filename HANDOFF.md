@@ -36,8 +36,12 @@ builds, strategies and tips.
 - Sampled claims checked against live sources: seed guide title, dates, Wicked Season and
   Inverse advice; Neon cheat-sheet dates; PocketGamer date, version and Ambrojoe tip.
   Not confirmed: Neon's Bloodmoon recipes (images, not page text).
-- Open, needs Vini: (a) refresh `data.js`? (b) phone OS and app (free vs Apple Arcade),
-  DLC owned, how far the save is, so the playbook can name one build path.
+- Vini plays on **Android** (free app). He disliked the planner and asked for a quick in-run
+  helper instead: `quick-guide/index.html`, published as a private claude.ai artifact
+  (https://claude.ai/artifact/2T8PJbJXBDokW4c3BKmPbD, slug 0bbf070e-734d-46d8-9f2b-6935698e7818,
+  `sample` capability with images). Republish from that file with publish_files.
+- Open: DLC owned and save progress are ticked inside the page (stored on his phone, not here).
+  Screenshot reading untested on his phone.
 - Gaps: no Bloodmoon tier list, no current Arcana ranking, Reddit blocked, YouTube dates
   unreadable.
 
@@ -50,3 +54,5 @@ builds, strategies and tips.
   by us against the Steam news API and App Store lookup.
 - 2026-12-14: Reddit skipped (blocked to curl and fetch tools); would need a logged-in
   browser or API credentials.
+- 2026-12-14: planner `data.js` refresh dropped. Vini disliked the planner; replaced by the
+  phone quick guide (screenshot of the level-up screen to Claude, evolution search, builds).
