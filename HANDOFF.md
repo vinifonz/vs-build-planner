@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-Status: OPEN · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
+Status: OPEN · research kickoff steps 1-3 and 5 DONE 2026-12-14; step 4 waits on Vini · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -28,8 +28,25 @@ builds, strategies and tips.
 4. Ask Vini whether refreshing the planner's `data.js` is worth it (2C feeds this).
 5. Commit and push; update Status and the Decisions log below.
 
+## Status (2026-12-14)
+
+- Done: `research/playbook.md` plus 11 notes in `research/guides/` (seed guide, 8 newer guides
+  ranked in `INDEX.md`, `post-1.11-changes.md`). Versions verified by us: PC, Android and iOS
+  all on 1.16.111; Apple Arcade "Vampire Survivors+" on 1.17.121.
+- Sampled claims checked against live sources: seed guide title, dates, Wicked Season and
+  Inverse advice; Neon cheat-sheet dates; PocketGamer date, version and Ambrojoe tip.
+  Not confirmed: Neon's Bloodmoon recipes (images, not page text).
+- Open, needs Vini: (a) refresh `data.js`? (b) phone OS and app (free vs Apple Arcade),
+  DLC owned, how far the save is, so the playbook can name one build path.
+- Gaps: no Bloodmoon tier list, no current Arcana ranking, Reddit blocked, YouTube dates
+  unreadable.
+
 ## Decisions log
 
 - 2026-12-14: forked upstream instead of a blank repo. The planner already models
   characters, weapons, evolutions and arcanas, and the `upstream` remote allows merging
   Danmer's updates.
+- 2026-12-14: version check folded into agent C instead of a separate step, then verified
+  by us against the Steam news API and App Store lookup.
+- 2026-12-14: Reddit skipped (blocked to curl and fetch tools); would need a logged-in
+  browser or API credentials.

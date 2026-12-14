@@ -1,3 +1,238 @@
-# Playbook
+# Vampire Survivors playbook (phone)
 
-To be written by the Research kickoff in `HANDOFF.md`.
+If you only read one thing, read this. Every claim points to the guide note it came from in
+`research/guides/`. Compiled 2026-12-14.
+
+## Game version, read first
+
+- **Current stable: 1.16.111** on PC (Steam, 2026-10-16), Android (Google Play, 2026-10-21)
+  and iOS "Vampire Survivors" (App Store, 2026-10-26). Phone and PC are on the same patch.
+  Checked by us against the Steam news API and App Store lookup on 2026-12-14.
+  [post-1.11-changes]
+- **Apple Arcade is a different app.** "Vampire Survivors+" is already on 1.17.121
+  (2026-12-09), ahead of everyone else. It has no ads and bundles Moonspell and Foscari.
+  If your phone is an iPhone, check which of the two apps you have. [post-1.11-changes,
+  rogueranker-vs-guide]
+- **1.17 is in beta on Steam** (custom characters, a new stage, more Darkanas). Advice below
+  does not cover it. [post-1.11-changes]
+- **DLC on mobile.** Moonspell, Foscari and Ode to Castlevania are paid in-app purchases on
+  phone. Legacy of the Bloodmoon is on iOS and Android since 2026-08-28 (about US$0.99).
+  Emerald Diorama and Ante Chamber are free updates. Whether every DLC can be bought on
+  mobile is not fully confirmed: check the in-game store. [post-1.11-changes,
+  steam-3848061925-all-evolutions, wiki-gold-farming]
+- **Newest content has no tier list yet.** No source we read ranks Bloodmoon (Aug 2026)
+  characters or weapons. Treat every ranking below as "good through 1.13/1.14".
+
+## Pick your path
+
+Three things decide which section applies. Answer them before choosing a build:
+
+1. **How far is the save?** No Arcanas yet: use *Early game*. Arcanas and Limit Break
+   unlocked (Gallo Tower and Cappella Magna, roughly 5 to 10 hours in): use *Mid game*.
+   Most things unlocked: use *Endgame*. [steam-3221409140]
+2. **Which DLC do you own?** Many top builds need Ode to Castlevania (CV), Tides of the
+   Foscari (TF) or Emergency Meeting (EM). Each build below names what it needs.
+3. **Which app?** Free app (ads, buy DLC) or Vampire Survivors+ on Apple Arcade.
+
+## How evolutions work
+
+You will build every run around this rule, so learn it first. [steam-2763945512-evolution-cheat-sheet]
+
+1. Get the base weapon to **level 8** (both weapons, for a two-weapon union).
+2. Own the **matching passive** at any level.
+3. Open a **chest from a boss (champion) that spawned after 10:00**.
+
+Exceptions: the first Mad Forest chest (1:00) can evolve. Every chest in Dairy Plant,
+Il Molise, Cappella Magna and Boss Rash can evolve. Arcana chests (11:00 and 21:00) never
+evolve. Infinite Corridor, Crimson Shroud and Sole Solution need the passive maxed too.
+
+Core recipes worth memorising:
+
+| Weapon | + Passive | = Evolution |
+|---|---|---|
+| Whip | Hollow Heart | Bloody Tear |
+| Magic Wand | Empty Tome | Holy Wand |
+| Knife | Bracer | Thousand Edge |
+| Axe | Candelabrador | Death Spiral |
+| Cross | Clover | Heaven Sword |
+| King Bible | Spellbinder | Unholy Vespers |
+| Fire Wand | Spinach | Hellfire |
+| Garlic | Pummarola | Soul Eater |
+| Santa Water | Attractorb | La Borra |
+| Lightning Ring | Duplicator | Thunder Loop |
+| Runetracer | Armor | NO FUTURE |
+| Pentagram | Crown | Gorgeous Moon |
+| Clock Lancet | Silver Ring + Gold Ring | Infinite Corridor |
+| Santa Javelin | Clover | Seraphic Cry |
+| Peachone + Ebony Wings | (union) | Vandalier |
+
+[steam-2763945512-evolution-cheat-sheet, rogueranker-vs-guide, post-1.11-changes]
+
+Bloodmoon recipes (Cardinal Rain, Dust to Dust, Bloodlust and more) are listed in
+`guides/steam-2763945512-evolution-cheat-sheet.md`. We could only confirm them from the
+digest, not from the page text (the page shows recipes as images), so treat them as
+unconfirmed until you see one evolve in game.
+
+## Gold and PowerUps
+
+**PowerUp order** (everything can be refunded for free, 100% back):
+- First: **Amount and Might**, then Growth and Cooldown. [steam-3378280655-beginners-first-ceiling,
+  rogueranker-vs-guide]
+- Greed: only once your runs last past about 15 minutes. Armor and Revival: low priority early.
+  [rogueranker-vs-guide]
+- Buying characters raises every later price by 10%, so buy few characters and more
+  PowerUps. [steam-3221409140]
+
+**Gold farming, by stage of save:**
+
+| Your save | Method | Source |
+|---|---|---|
+| No Arcanas, 0 eggs | Inlaid Library: endless left-right map, Stone Mask always spawns | [steam-3378280655-beginners-first-ceiling] |
+| Early, before beating The Directer | Unlock Disco of Gold and Wicked Season, farm Moongolow, Bone Zone, Il Molise or Inlaid Library, buy Greed | [wiki-gold-farming] |
+| Strong character, 0 eggs | Clear Eudaimonia Machine: about 5 min a clear, at least 150,000 gold | [wiki-gold-farming] |
+| Own TF (Foscari) | Sammy with Vicious Hunger only, Disco of Gold + Wicked Season, Moongolow. Do not fuse Vicious Hunger into Power of Lire | [wiki-gold-farming, steam-3221409140] |
+| No TF, Big Trouser unlocked | Big Trouser on Bat Country with Gatti Amari evolved into Vicious Hunger, Mad Groove for AFK | [steam-3540446689-gold-farming] |
+
+Sources disagree on one point. The wiki (Oct 2026) says take Hail from the Future and seal
+Orologion; the Steam AFK guide (Feb 2026) says skip Hail for AFK. The wiki is newer and
+probably right for high-egg farming; the Steam setup needs fewer unlocks.
+[wiki-gold-farming, steam-3540446689-gold-farming]
+
+Do not farm seriously before beating The Directer: Inverse mode (triple gold, one extra
+Arcana) unlocks then. [wiki-gold-farming]
+
+## Unlock priorities
+
+- **Stage order:** Inlaid Library, Mad Forest, Dairy Plant, Gallo Tower, Cappella Magna.
+  Cappella Magna's boss unlocks Limit Break. Inlaid Library opens after reaching level 20 in
+  Mad Forest; Dairy Plant from Inlaid Library. [rogueranker-vs-guide,
+  steam-3378280655-beginners-first-ceiling]
+- **Poppea Pecorina first:** coffin in Dairy Plant (stage 3). Her Song of Mana beam
+  one-shots early enemies; stand above or below the crowd. Survive 15 minutes with her to
+  unlock Song of Mana for everyone. [steam-3378280655-beginners-first-ceiling,
+  steam-3848061925-all-evolutions]
+- **Milky Way Map:** in Dairy Plant, follow the green arrow; it gives a permanent pause-menu
+  map that shows coffins as "?". One source says mobile lacks the map, another treats it as
+  essential: check in your app. [steam-3378280655-beginners-first-ceiling, rogueranker-vs-guide]
+- **First Arcanas to unlock** (the ones every later build uses): Wicked Season (Christine to
+  level 50), Divine Bloodline (Clerici to level 50), Boogaloo of Illusions (Concetta, coffin in
+  Gallo Tower, to level 50), Disco of Gold (reach minute 31 in Inlaid Library), Mad Groove
+  (Mad Forest), Silent Old Sanctuary (Dairy Plant). [steam-3221409140]
+- **Easy beginner characters:** Sir Ambrojoe (easy unlock, average stats), Imelda, Poe,
+  Gennaro (500 gold), Krochi (survive 20 min, two revives). These are good for learning and
+  weak in the late game. [pocketgamer-character-tier-list, rogueranker-vs-guide]
+
+## Builds
+
+General rules that apply to every build:
+- **Level one weapon at a time.** One maxed weapon beats four at level one. Only carry
+  weapons you will evolve, and fill passives with their partners. [rogueranker-vs-guide]
+- **Fewer weapons run better on a phone.** Too many weapons drop the frame rate, and players
+  report frame problems with all-evolved builds. [steam-3221409140,
+  steam-discussion-best-build-2026]
+- **Best passives overall:** Empty Tome (cooldown, "best stat in the game"), Torrona's Box,
+  then Duplicator, Candelabrador, Spinach. [steam-3221409140]
+
+### Early game (no Arcanas, no DLC)
+
+1. **AoE Survivor (easiest):** Santa Water, King Bible, Lightning Ring, with Attractorb,
+   Spellbinder, Duplicator. Evolves into La Borra, Unholy Vespers, Thunder Loop. Everything
+   auto-targets, so you only move. [rogueranker-vs-guide]
+2. **Classic damage core:** Thunder Loop, Death Spiral (Axe + Candelabrador), Heaven Sword
+   (Cross + Clover), La Borra; add Hellfire or Holy Wand if offered. [steam-3221409140]
+3. **Runetracer:** Runetracer, Fire Wand, King Bible, with Armor, Spinach, Spellbinder.
+   [rogueranker-vs-guide]
+4. **Poppea + Song of Mana:** described above. [steam-3378280655-beginners-first-ceiling]
+
+First evolution to aim for: Whip into Bloody Tear (big, can crit, heals you).
+[steam-3378280655-beginners-first-ceiling]
+
+### Mid game (Arcanas and Limit Break unlocked)
+
+Turn on **Inverse** once unlocked: it adds a 4th Arcana, which the seed guide calls
+critical. **Limit Break** on, **Hyper** on, **Hurry** off. If a run is too hard, turn off in
+this order: Hurry, Curse, Charm, Inverse. [steam-3221409140]
+
+**Wicked Season goes in almost every build.** It cycles Growth, Luck, Greed and Curse every
+10 seconds; the Curse windows around 0:30 and 1:10 can kill a careless early run. A typical
+Arcana stack is Wicked Season + the build's engine Arcana + a damage multiplier (Boogaloo of
+Illusions or Sapphire Mist). [steam-3221409140]
+
+No-DLC builds that use Arcanas: [steam-3221409140]
+- **Slash crit:** Boogaloo + Slash; Seraphic Cry (Santa Javelin + Clover), Death Spiral,
+  Heaven Sword. Luck raises crit chance.
+- **Gemini Fire:** Gemini + Heart of Fire; Seraphic Cry, Gatti Amari (do not evolve it),
+  Vandalier, Phieraggi.
+- **Freezing Blood:** Out of Bounds + Blood Astronomia; Infinite Corridor, Celestial
+  Voulge, Gorgeous Moon.
+
+### Endgame archetypes (any character whose starting weapon fits)
+
+From the seed guide (written for 1.13.1, so stale on later content). [steam-3221409140]
+
+| Archetype | Arcanas | Core weapons | Key passives | Needs |
+|---|---|---|---|---|
+| **Silent Old Sanctuary**, easiest and best on a phone | SOS, Wicked Season, Sapphire Mist or Hail from the Future | Starting weapon + Paranormal Scan, optional Gorgeous Moon | Empty Tome, Torrona's Box, Duplicator | EM for Paranormal Scan, otherwise skip it |
+| **Divine Bloodline** (tank, hits back) | DB, Wicked Season, Boogaloo or Sapphire Mist | Legionnaire, Dark Iron Shield, or Mazo Familiar without DLC | Empty Tome, Armor, Hollow Heart, Metaglio Left (last two late) | No healing weapons |
+| **Crystal Cries** (freeze everything) | Wicked Season, Crystal Cries, Jail of Crystal | Time Warp, Celestial Voulge, Infinite Corridor | Empty Tome, Wings, Silver Ring, Gold Ring, Clover | |
+| **Wandering the Jet Black** | Wicked Season, WJB, Sapphire Mist | Muramasa (Night Sword + Stone Mask) + Paranormal Scan | Empty Tome, Stone Mask, Attractorb | Self-damage source |
+
+SOS is the best phone fit: few weapons with Limit Break reach the cooldown cap, and the
+guide says it improves performance. [steam-3221409140]
+
+Two 2026 player builds that match these archetypes: Mina Hakuba with Silent Old Sanctuary
+first and only 2 weapon slots; and a freeze build with Crystal Cries + Jail of Crystal + Hail
+from the Future. These are player claims, not tested guides. [steam-discussion-best-build-2026]
+
+### Best characters
+
+- **Agreed top picks** across sources: **Queen Sigma** (needs the full base game unlocked;
+  S+ on PocketGamer, S on the seed guide, SS on RogueRanker) and **Red Death** (fastest
+  character, good for finding relics). [pocketgamer-character-tier-list, steam-3221409140,
+  post-1.11-changes]
+- **DLC-gated top picks:** Chaos (CV, needs almost every Castlevania secret), Sammy (TF),
+  Blackmore (CV), Scientist Mina (EM), Babi-Onna (Moonspell), Je-Ne-Viv (TF),
+  Megalo Menya Moonspell. [steam-3221409140, pocketgamer-character-tier-list]
+- **On a phone, prefer** characters that do not need precise movement. The seed guide's
+  Babi-Onna fires only while moving and Scientist Mina is weak early near walls; both are
+  harder on a virtual stick (our judgement). [steam-3221409140]
+
+## Per-stage tips
+
+- **Inlaid Library:** start here. Free Empty Tome heading left, Stone Mask heading right.
+  Best early money map. [rogueranker-vs-guide, steam-3378280655-beginners-first-ceiling]
+- **Mad Forest:** level 20 here unlocks Inlaid Library; its first chest at 1:00 can evolve.
+  [steam-3378280655-beginners-first-ceiling, steam-2763945512-evolution-cheat-sheet]
+- **Dairy Plant:** Poppea coffin, Milky Way Map, every chest can evolve.
+  [steam-3378280655-beginners-first-ceiling, steam-2763945512-evolution-cheat-sheet]
+- **Cappella Magna:** boss unlocks Limit Break; every chest can evolve; you can stand out of
+  bounds to raise frame rate during farms. [rogueranker-vs-guide, wiki-gold-farming]
+- **Bat Country:** open map with many pickups, good for AFK gold. The Chaos Malachite relic
+  appears at 18:02 and disappears after a minute. [steam-3540446689-gold-farming,
+  steam-3848061925-all-evolutions]
+- **Arcana chests** come at 11:00 and 21:00 on most stages (5:00 and 10:00 on Boss Rash,
+  Bat Country, Tiny Bridge). [steam-3221409140]
+- **The run ends at 30:00** when Death arrives; bosses fill the screen near 28:00.
+  [steam-3378280655-beginners-first-ceiling]
+- Stay in open areas and avoid corridors. [steam-3378280655-beginners-first-ceiling]
+
+## Mobile notes
+
+- **Ads** on the free app: watch one to revive or double gold. [rogueranker-vs-guide]
+- **Cross-save** with PC and Xbox since 2025-04-10. [post-1.11-changes]
+- **Performance:** 1.15 added memory optimisation for low-end devices and 1.16.111 improved
+  late-game frame drops. Gold income depends on frame rate, so short farm runs pay better on
+  a phone. [steam-3221409140, wiki-gold-farming]
+- **Heat and battery:** 30-minute AFK farms will heat and drain a phone (our inference).
+- **Online co-op** on the free app needs at least one DLC purchased. [steam-3221409140]
+- **Guides assume PC:** ignore Ctrl+F, mouse and monitor refresh-rate advice; use the
+  browser's "find in page" on a phone. [steam-3221409140, steam-2763945512-evolution-cheat-sheet]
+
+## Known gaps
+
+- No ranking for Bloodmoon (1.16) content or any Arcana tier list newer than 1.13.
+- Reddit could not be read (blocked); YouTube dates could not be read.
+- Mobile availability of Emerald Diorama, Ante Chamber and Bloodmoon purchases not
+  confirmed from an official source.
+- The planner in this repo (`data.js`) stops at patch 1.11, so about 70 characters and 120
+  weapons from these notes are missing from it. [post-1.11-changes]
