@@ -168,4 +168,11 @@ const d023=decide(r023,"Concetta",{inv:inventory([p006],P),goalsDone:true});
 chk("Concetta 00:23 with Cross owned: Clover (Cross's partner), never 'only 1 weapon'", d023.pick==="Clover"&&!/only have 1 weapon/.test(d023.rule));
 const d023b=decide({...r023,ownedWeapons:["Shadow Pinion"]},"Concetta",{inv:{w:[],p:[],lv:{}},goalsDone:true});
 chk("weaponCount alone stops 'you only have 1 weapon'", !/only have 1 weapon/.test(d023b.rule));
+// Real Concetta 02:45 (Inlaid Library): Cross misread as King Bible, Magic Wand as Holy Wand; Clover carried the game's "evo:" label.
+const r245={screen:"levelup",options:[{name:"Clover",isNew:true,kind:"passive",evo:true},{name:"Lightning Ring",isNew:true,kind:"weapon",evo:true},{name:"Spinach",isNew:true,kind:"passive"}],ownedWeapons:["Shadow Pinion","Holy Wand","King Bible"],ownedPassives:["Empty Tome","Duplicator"],weaponCount:3,passiveCount:2,timer:"02:45",controls:{reroll:null,skip:2,banish:4}};
+const d245=decide(r245,"Concetta",{inv:{w:[],p:[],lv:{}},goalsDone:true});
+chk("Concetta 02:45: the game's evo: label on Clover wins over Spinach", d245.pick==="Clover");
+chk("before 10:00 an evolved name (Holy Wand) counts as its base (Magic Wand)", d245.ow.includes("magicwand")&&!d245.ow.includes("holywand"));
+const d245b=decide({...r245,timer:"12:10"},"Concetta",{inv:{w:[],p:[],lv:{}},goalsDone:true});
+chk("after 10:00 an evolved name stays evolved", d245b.ow.includes("holywand"));
 process.exit(bad?1:0);

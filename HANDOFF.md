@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-14 — three-reviewer pass done; reader counts filled slots; Clock Lancet no longer an early plan; Shadow Pinion + Wings (74 engine checks); runs 46c6a610 and ddba995e (Christine, Inlaid Library, 31:00, level 145+) Cleared. NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
+**Status**: OPEN 2026-12-14 — three-reviewer pass done; reader reports the game's evo: label; evolved names before 10:00 count as base (77 engine checks); Concetta runs 3a1930ff (Quit, game restarted) and 329c4d84 (Died near 30:00); runs 46c6a610 and ddba995e (Christine, Inlaid Library, 31:00, level 145+) Cleared. NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -120,6 +120,12 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+- 2026-12-14, Concetta run 329c4d84 review: the reader called Cross "King Bible" and, prompted by our evolved-name
+  hint, Magic Wand "Holy Wand" at 02:45, so the guide took Spinach over Clover although the game itself marked
+  Clover with "evo:" (Cross's partner). Fix: the reader returns evo:true per card; a New! passive with evo wins as a
+  partner, and evo counts as an owned partner for new weapons. Before 10:00 an evolved name in the rows maps to its
+  base (no boss chest yet). The evolved-name hint now applies only past 10:00. Android also killed the game when
+  switching to the browser (run 3a1930ff); advised app lock, unrestricted battery or split screen.
 - 2026-12-14, Concetta 00:23 (Dairy Plant): the reader named only Shadow Pinion though Cross sat in slot 2, so the
   guide said "you only have 1 weapon" and picked Clock Lancet. Fix: the reader also returns weaponCount and
   passiveCount from the centre inventory panel; the engine trusts the larger of names and counts, and a count rising by
