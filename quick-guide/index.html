@@ -241,7 +241,9 @@ $("slist").innerHTML=STAGES.map(([n,t])=>`<div class="stage"><b>${esc(n)}</b><sp
 renderRecs();renderBuilds();
 
 /*ENGINE*/
-const START={"poppea":"Song of Mana","giovanna":"Gatti Amari","antonio":"Whip","imelda":"Magic Wand","mortaccio":"Bone","cavallo":"Cherry Bomb","christine":"Pentagram"};
+const START={"poppea":"Song of Mana","giovanna":"Gatti Amari","antonio":"Whip","imelda":"Magic Wand","mortaccio":"Bone","cavallo":"Cherry Bomb","christine":"Pentagram",
+  // Read off the character-select screen (2026-12-14): each portrait shows its starting weapon icon.
+  "concetta":"Shadow Pinion","arca":"Fire Wand","porta":"Lightning Ring","lama":"Axe","poe":"Garlic","clerici":"Santa Water","dommario":"King Bible","krochi":"Cross","pugnala":"Phiera Der Tuphello","ramba":"Carréllo","osole":"Celestial Dusting"};
 const GOALS=[{item:"Pentagram",level:7,why:"getting it to level 7 unlocks Christine, who unlocks Wicked Season"}];
 // One ranked passive list, best first (playbook: Empty Tome #1, Torrona's Box #2).
 const RANK=["Empty Tome","Torrona's Box","Duplicator","Candelabrador","Spinach","Attractorb","Clover","Spellbinder","Crown","Armor","Wings","Bracer","Hollow Heart","Pummarola","Skull O'Maniac","Stone Mask","Tiragisu","Silver Ring","Gold Ring","Metaglio Left","Metaglio Right","Parm Aegis","Karoma's Mana","Mini Ghost","Kyra-Stones","Weapon Power-Up"];
@@ -370,7 +372,7 @@ function inferTaken(prev,rd){
 const KNOW=`Evolution rule: base weapon at level 8 + matching passive owned + chest from a boss after 10:00.
 Recipes: ${RECS.map(r=>r[0]+" + "+r[1]+" = "+r[2]+(r[3]?" ("+r[3]+")":"")).join("; ")}.
 Priorities: finish one weapon before starting another; only take weapons you can evolve and their partner passives; best general passives Empty Tome, Torrona's Box, Duplicator, Candelabrador, Spinach; keep weapon count low on a phone for frame rate; Arcanas: Wicked Season almost always, then the build's engine Arcana, then Boogaloo of Illusions or Sapphire Mist. Gatti Amari is often better not evolved. Divine Bloodline builds avoid healing weapons.
-Starting (main) weapons: Poppea = Song of Mana; Giovanna = Gatti Amari; Antonio = Whip; Imelda = Magic Wand; Mortaccio = Bone; Cavallo = Cherry Bomb. The run's character's starting weapon is the MAIN weapon.
+Starting (main) weapons: ${Object.entries(START).map(([k,v])=>k+" = "+v).join("; ")}. The run's character's starting weapon is the MAIN weapon.
 Key fact: an evolution needs the passive at ANY level. Once a partner passive is owned, more levels of it do nothing for the evolution; they only add that passive's stat.
 Decision order (follow strictly, first match wins):
 1. The main weapon below level 8: take it.

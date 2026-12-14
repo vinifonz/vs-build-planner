@@ -145,4 +145,11 @@ for(const [t,rd,took,ver,want] of chr){const prev=crows[crows.length-1];if(prev&
   crows.push({pick:took,verdict:ver,read:J(rd)});}
 chk("replay of the Christine run: all "+chr.length+" screens", cbad===0);
 chk("Christine 13:58: slots reserved for the real partners (Pummarola, Empty Tome), not Hollow Heart for a misread Whip", c1358&&c1358.need.join().startsWith("Pummarola (for Soul Eater),Empty Tome")&&!/Hollow/.test(c1358.rule));
+// Starting weapons read off the character-select screen (2026-12-14).
+const dc=decide({screen:"levelup",options:[{name:"Shadow Pinion",level:2},{name:"Axe",isNew:true}],ownedWeapons:["Shadow Pinion"],ownedPassives:[]},"Concetta",{inv:{w:[],p:[],lv:{}},goalsDone:true});
+chk("Concetta's main weapon is Shadow Pinion", dc.pick==="Shadow Pinion"&&/Main weapon/.test(dc.rule));
+const dpo=decide({screen:"levelup",options:[{name:"Garlic",level:2},{name:"Song of Mana",level:2}],ownedWeapons:["Song of Mana","Garlic"],ownedPassives:[]},"Poppea",{inv:{w:[],p:[],lv:{}},goalsDone:true});
+chk("Poppea is not mistaken for Poe (Garlic)", dpo.pick==="Song of Mana");
+const dos=decide({screen:"levelup",options:[{name:"Celestial Dusting",level:2},{name:"Axe",isNew:true}],ownedWeapons:["Celestial Dusting"],ownedPassives:[]},"O'Sole",{inv:{w:[],p:[],lv:{}},goalsDone:true});
+chk("O'Sole's main weapon is Celestial Dusting", dos.pick==="Celestial Dusting"&&/Main weapon/.test(dos.rule));
 process.exit(bad?1:0);

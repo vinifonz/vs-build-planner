@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-14 — three-reviewer pass done; taken-inference and passive-misread fix published (64 engine checks); runs 46c6a610 and ddba995e (Christine, Inlaid Library, 31:00, level 145+) Cleared. NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
+**Status**: OPEN 2026-12-14 — three-reviewer pass done; starting weapons for 18 characters added from the character screen (67 engine checks); runs 46c6a610 and ddba995e (Christine, Inlaid Library, 31:00, level 145+) Cleared. NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -96,7 +96,7 @@ builds, strategies and tips.
 2. Each real miss becomes a case in `quick-guide/test-engine.mjs` (fails first), then the
    engine fix, then `node quick-guide/test-engine.mjs`, then publish_files (base_version from
    get_artifact).
-3. Add Concetta (and any newly played character) to START from a real screen.
+3. START now covers every character on the select screen (2026-12-14); add others from a real screen.
 Not done and deliberately skipped: multi-passive max-level recipes (Clock Lancet), Arcana and
 merchant logic.
 
