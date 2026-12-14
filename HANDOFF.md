@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-14 — three-reviewer pass done; skip-count and full-passive weapon fix published (60 engine checks); run 46c6a610 Cleared; Christine run ddba995e in progress. NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
+**Status**: OPEN 2026-12-14 — three-reviewer pass done; taken-inference and passive-misread fix published (64 engine checks); runs 46c6a610 and ddba995e (Christine, Inlaid Library, 31:00, level 145+) Cleared. NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -120,6 +120,13 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+- 2026-12-14, Christine run ddba995e review: Vini rarely taps "Took it", so ownership came only from cards
+  shown at a level and the inventory stayed nearly empty (Axe, Knife, Candelabrador, Bracer unknown). Fix: a New!
+  pick counts as taken when it appears in the next screen's icon rows and was not there before (a name already
+  in the rows is a misread, as in the real Poppea 08:51 case), and the page now infers before deciding. Passives
+  get the same 1:1 misread swap as weapons. The reader is told the evolved names of the run's weapons (Death
+  Spiral and Thousand Edge were read as Whip, Bow, Lightning Ring). Kept the 4-weapon cap: 12:35 is now Skip,
+  though Vini took a 5th weapon (Magic Wand) and still cleared; revisit if more runs show a 5th weapon helps.
 
 - 2026-12-14: forked upstream instead of a blank repo. The planner already models
   characters, weapons, evolutions and arcanas, and the `upstream` remote allows merging
