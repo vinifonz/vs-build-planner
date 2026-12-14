@@ -69,7 +69,7 @@ select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var
 </head>
 <body>
 <nav aria-label="Sections">
-  <a href="#pick">Pick</a><a href="#evolve">Evolve</a><a href="#builds">Builds</a><a href="#rules">Rules</a><a href="#stages">Stages</a><a href="#log">Log</a>
+  <a href="#pick">Pick</a><a href="#evolve">Evolve</a><a href="#builds">Builds</a><a href="#tiers">Tiers</a><a href="#rules">Rules</a><a href="#stages">Stages</a><a href="#log">Log</a>
 </nav>
 
 <header class="band" id="pick">
@@ -127,6 +127,15 @@ select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var
   <h2>Builds</h2>
   <p class="note">Shown for your save progress. Change it in My setup.</p>
   <div class="cards" id="bcards"></div>
+</div>
+</section>
+
+<section class="band" id="tiers">
+<div class="wrap">
+  <h2>Tiers</h2>
+  <p class="note">What the pick engine uses to break ties: S-tier evolutions first among new weapons, and an Arcana's own items move up the passive list once you take that Arcana.</p>
+  <div class="cards" id="tcards"></div>
+  <p class="note" style="margin-top:14px">Sources: endgame Steam guide 3221409140 (game 1.13.1), choostgames tier list (Apr 2026), Arcana card icons from your own screenshots. No source ranks Bloodmoon content yet.</p>
 </div>
 </section>
 
@@ -248,6 +257,24 @@ const GOALS=[{item:"Pentagram",level:7,why:"getting it to level 7 unlocks Christ
 // One ranked passive list, best first (playbook: Empty Tome #1, Torrona's Box #2).
 const RANK=["Empty Tome","Torrona's Box","Duplicator","Candelabrador","Spinach","Attractorb","Clover","Spellbinder","Crown","Armor","Wings","Bracer","Hollow Heart","Pummarola","Skull O'Maniac","Stone Mask","Tiragisu","Silver Ring","Gold Ring","Metaglio Left","Metaglio Right","Parm Aegis","Karoma's Mana","Mini Ghost","Kyra-Stones","Weapon Power-Up"];
 const NOEVO=["Gatti Amari"]; // seed guide: usually better NOT evolved
+// Tiers. S evolutions: choostgames tier list (Apr 2026) + steam-3221409140 "best weapons (S)" (1.13.1),
+// see research/guides/post-1.11-changes.md and steam-3221409140.md.
+const TIER_S_EVO=["Bloody Tear","Heaven Sword","Infinite Corridor","Death Spiral","Holy Wand","Hellfire","Thousand Edge","Unholy Vespers","Phieraggi","Paranormal Scan","Seraphic Cry","Greatest Jubilee","Photonstorm","Muramasa","Ophion","Legionnaire","Time Warp","Troll Bomb","Godai Shuffle","Jetstream","Atmo-Torpedo","Dark Iron Shield","Spirit Tornado Tip","Wind Whip","Hats"];
+// Passive tiers, steam-3221409140: S Empty Tome, Torrona's Box; A Academy Badge, Duplicator, Candelabrador, Silver Ring, Spinach.
+const TIER_P={S:["Empty Tome","Torrona's Box"],A:["Academy Badge","Duplicator","Candelabrador","Silver Ring","Spinach"]};
+// Arcana order: the S Arcanas of steam-3221409140 (Wicked Season in almost every build), then Boogaloo / Sapphire Mist (playbook).
+const ARC_ORDER=["Wicked Season","Hail from the Future","Moonlight Bolero","Crystal Cries","Boogaloo of Illusions","Sapphire Mist","Sarabande of Healing"];
+// Items the game itself shows under each Arcana card (Vini's screenshots, 2026-12-14).
+const ARC_SYN={"Wicked Season":["Crown","Clover","Stone Mask","Skull O'Maniac"],"Boogaloo of Illusions":["Candelabrador"],"Sarabande of Healing":["Pummarola","Whip"]};
+function sTier(w){const p=reg().P[norm(w)];return !!(p&&TIER_S_EVO.some(e=>norm(e)===norm(String(p.evo).split(",")[0])))}
+function arcOf(text){const t=norm(text);return ARC_ORDER.concat(Object.keys(ARC_SYN)).find(a=>t.includes(norm(a)))||""}
+// Arcanas this run: names seen on Arcana screens of the run, plus any named in the player's note.
+function runArcanas(picks,note){const a=new Set();for(const x of picks||[]){const r=parseRead(x&&x.read);if(r&&r.screen==="arcana"){const n=arcOf(x.pick)||cleanOpts(r).map(o=>arcOf(o.name)).find(Boolean);if(n)a.add(n)}}
+  const n=arcOf(note);if(n)a.add(n);return [...a]}
+// Arcana screen: the highest card in ARC_ORDER that is on screen.
+function decideArcana(rd){const opts=cleanOpts(rd).map(o=>({o,a:arcOf(o.name)})).filter(x=>x.a).sort((x,y)=>ARC_ORDER.indexOf(x.a)-ARC_ORDER.indexOf(y.a));
+  const best=opts.find(x=>ARC_ORDER.includes(x.a));if(!best)return {pick:"",rule:"",need:[]};
+  const syn=ARC_SYN[best.a];return {pick:best.o.name,rule:`${best.a} is the highest-ranked Arcana on screen${ARC_ORDER.indexOf(best.a)<4?" (S tier in the endgame guide)":""}. Tap it, then GET.${syn?" It works best with "+syn.join(", ")+".":""}`,need:[]}}
 // Weapons that are not a recipe's single base weapon, so ownership still counts them.
 const EXTRA_W=["Peachone","Ebony Wings","Phiera Der Tuphello","Eight The Sparrow","Bone","Cherry Bomb","Laurel","Carrello","Celestial Dusting","La Robba","Shadow Pinion","Vento Sacro","Flames of Misspell","Greatest Jubilee","Sharp Tongue","Bracelet","FireFall","FireBall","FireWall"];
 const norm=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -330,10 +357,12 @@ function decide(rd,character,ctx){
   const partnerOf=o=>missW.find(w=>norm(P[w].passive)===norm(o.name));
   const nameOf=w=>(RECS.find(r=>norm(r[0])===w)||[w])[0];
   const reserve=Math.min(new Set(missW.map(w=>norm(P[w].passive))).size,2);
-  const rank=n=>{const i=RANK.findIndex(r=>norm(r)===norm(n));return i<0?RANK.length:i};
+  const syn=new Set((ctx.arcanas||[]).flatMap(a=>ARC_SYN[a]||[]).map(norm)),synA=n=>(ctx.arcanas||[]).find(a=>(ARC_SYN[a]||[]).some(x=>norm(x)===norm(n)));
+  // An Arcana's own items move up to just after Empty Tome.
+  const rank=n=>{const i=RANK.findIndex(r=>norm(r)===norm(n)),b=i<0?RANK.length:i;return syn.has(norm(n))&&b>0?0.5:b};
   const newWeapon=()=>opts.filter(x=>x.isNew&&x.kind==="weapon"&&!goal(x.name)&&P[norm(x.name)]&&!P[norm(x.name)].noevo).sort((a,b)=>{
       const pa=a.evo||op.includes(norm(P[norm(a.name)].passive))?1:0,pb=b.evo||op.includes(norm(P[norm(b.name)].passive))?1:0;
-      return (pb-pa)||(RECS.findIndex(r=>norm(r[0])===norm(a.name))-RECS.findIndex(r=>norm(r[0])===norm(b.name)))})[0];
+      return (pb-pa)||(sTier(b.name)-sTier(a.name))||(RECS.findIndex(r=>norm(r[0])===norm(a.name))-RECS.findIndex(r=>norm(r[0])===norm(b.name)))})[0];
   let o,rule;
   if(o=find(x=>owned(x)&&x.kind==="weapon"&&x.level>=8&&lvOf(norm(x.name))<8&&P[norm(x.name)]&&!P[norm(x.name)].noevo&&!goal(x.name)&&op.includes(norm(P[norm(x.name)].passive))))rule=`Evolution ready: this takes it to level 8 and you own ${P[norm(o.name)].passive}, so the next boss chest makes ${P[norm(o.name)].evo}.`;
   else if(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x)&&lvOf(partnerOf(x))>=7))rule=`Completes an evolution: your ${nameOf(partnerOf(o))} is level ${lvOf(partnerOf(o))}; with this passive it becomes ${P[partnerOf(o)].evo} at a boss chest once it reaches level 8.`;
@@ -346,10 +375,10 @@ function decide(rd,character,ctx){
       const ga=goal(a.name)&&a.level>goal(a.name).level?1:0,gb=goal(b.name)&&b.level>goal(b.name).level?1:0;
       return (ga-gb)||(pb-pa)||(b.level-a.level)})[0])rule=P[norm(o.name)]&&op.includes(norm(P[norm(o.name)].passive))?`A weapon you own whose evolution passive you already have; at level 8 it can become ${P[norm(o.name)].evo}.`:"A weapon you own; weapon levels add the most damage.";
   else if(nW<4&&(o=find(x=>x.isNew&&goal(x.name))))rule=`Unlock goal: ${goal(o.name).why}.`;
-  else if(nW<3&&(o=newWeapon()))rule=`New weapon with an evolution plan (needs ${P[norm(o.name)].passive}); you only have ${nW} weapon${nW===1?"":"s"}.`;
+  else if(nW<3&&(o=newWeapon()))rule=`New weapon with an evolution plan (needs ${P[norm(o.name)].passive}); you only have ${nW} weapon${nW===1?"":"s"}.${sTier(o.name)?" Its evolution "+P[norm(o.name)].evo+" is S tier.":""}`;
   else if(o=opts.filter(x=>x.kind==="passive"&&(owned(x)||freeP-1>=reserve||norm(x.name)==="emptytome")).sort((a,b)=>rank(a.name)-rank(b.name)||(owned(b)-owned(a)))[0])
-    rule=norm(o.name)==="emptytome"?"Empty Tome: all your weapons fire faster. The endgame guide calls it the best stat in the game.":owned(o)?"The best passive on screen, and you already own it, so it costs no new slot.":norm(o.name)==="clover"?"Best passive on screen. Luck also gives a chance of 4 choices per level-up.":"The best passive on screen, and you have a free passive slot.";
-  else if(nW<4&&(o=newWeapon()))rule=`New weapon with an evolution plan (needs ${P[norm(o.name)].passive}).`;
+    rule=norm(o.name)==="emptytome"?"Empty Tome: all your weapons fire faster. The endgame guide calls it the best stat in the game.":synA(o.name)?`${o.name} powers your ${synA(o.name)} Arcana${owned(o)?", and you already own it":""}.`:owned(o)?"The best passive on screen, and you already own it, so it costs no new slot.":norm(o.name)==="clover"?"Best passive on screen. Luck also gives a chance of 4 choices per level-up.":"The best passive on screen, and you have a free passive slot.";
+  else if(nW<4&&(o=newWeapon()))rule=`New weapon with an evolution plan (needs ${P[norm(o.name)].passive}).${sTier(o.name)?" Its evolution "+P[norm(o.name)].evo+" is S tier.":""}`;
   else if(nW<4&&(o=find(x=>x.isNew&&x.kind==="weapon"&&!goal(x.name))))rule="A new weapon: you still have room for a 4th.";
   else if(nW<6&&freeP===0&&(o=opts.find(x=>x.isNew&&x.kind==="weapon"&&P[norm(x.name)]&&!P[norm(x.name)].noevo&&(x.evo||op.includes(norm(P[norm(x.name)].passive))))))rule=`Your passive slots are full and you already own ${P[norm(o.name)].passive}, so this weapon can still evolve into ${P[norm(o.name)].evo}.`;
   if(!o&&opts.length){
@@ -359,7 +388,7 @@ function decide(rd,character,ctx){
     const why=reserve&&opts.some(x=>x.kind==="passive"&&x.isNew)?`Nothing here helps, and your free passive slots are kept for ${missW.map(w=>P[w].passive).join(" and ")}.`:"Nothing here fits your build.";
     if(left("skip")!==0){o={name:"Skip"};rule=why+" Skip keeps your build focused (Banish removes a card for the rest of the run)."}
     else if(left("reroll")>0){o={name:"Reroll"};rule=why+" No skips left, so reroll for new cards."}
-    else{o=find(owned)||opts.slice().sort((a,b)=>rank(a.name)-rank(b.name))[0];rule="No skips or rerolls left; this is the least harmful card."}
+    else{o=find(owned)||find(x=>x.evo)||opts.slice().sort((a,b)=>{const pp=x=>x.kind==="passive"&&freeP>0?1:0;return (pp(b)-pp(a))||(sTier(b.name)-sTier(a.name))||(rank(a.name)-rank(b.name))})[0];rule="No skips or rerolls left; this is the least harmful card."+(o&&sTier(o.name)&&!owned(o)?" Its evolution is S tier.":"")}
   }
   const need=missW.map(w=>`${P[w].passive} (for ${P[w].evo})`);
   return {pick:o?o.name:"",rule:rule||"",need,misread:[...new Set(misread)],ow,op};
@@ -381,6 +410,17 @@ function inferTaken(prev,rd){
   return !!k&&Number.isInteger(rd[c])&&num(rd)===num(prd)+1&&!rows(rd).some(x=>others.includes(x));
 }
 /*END ENGINE*/
+function renderTiers(){
+  const E=reg().E,rec=e=>{const r=RECS.find(r=>norm(r[2].split(",")[0])===norm(e));return r?`${r[0]} + ${r[1]}`:"recipe not in our list"};
+  const li=a=>a.map(x=>`<li>${x}</li>`).join("");
+  $("tcards").innerHTML=[
+    ["S-tier evolutions","Aim new weapons at these. The base weapon and its partner are shown.",TIER_S_EVO.filter(e=>E[norm(e)]).map(e=>`<b>${esc(e)}</b>: ${esc(rec(e))}`)],
+    ["Passives","S first, then A. Empty Tome makes every weapon fire faster.",[`<b>S</b>: ${esc(TIER_P.S.join(", "))}`,`<b>A</b>: ${esc(TIER_P.A.join(", "))}`]],
+    ["Arcanas, best first","On an Arcana screen the guide picks the highest one shown.",ARC_ORDER.map(a=>`<b>${esc(a)}</b>${ARC_SYN[a]?": pairs with "+esc(ARC_SYN[a].join(", ")):""}`)],
+    ["Characters","Endgame lists (PocketGamer Dec 2026, RogueRanker 1.13).",["<b>S</b>: Red Death (Axe, Death Spiral), Pugnala (Phiera + Eight, Phieraggi), Queen Sigma (needs the full base game)","<b>Easy and safe</b>: Krochi (Cross, two revivals) aiming for Heaven Sword"]]
+  ].map(([t,d,l])=>`<div class="card"><h3>${esc(t)}</h3><p>${esc(d)}</p><ul>${li(l)}</ul></div>`).join("");
+}
+renderTiers();
 const KNOW=`Evolution rule: base weapon at level 8 + matching passive owned + chest from a boss after 10:00.
 Recipes: ${RECS.map(r=>r[0]+" + "+r[1]+" = "+r[2]+(r[3]?" ("+r[3]+")":"")).join("; ")}.
 Priorities: finish one weapon before starting another; only take weapons you can evolve and their partner passives; best general passives Empty Tome, Torrona's Box, Duplicator, Candelabrador, Spinach; keep weapon count low on a phone for frame rate; Arcanas: Wicked Season almost always, then the build's engine Arcana, then Boogaloo of Illusions or Sapphire Mist. Gatti Amari is often better not evolved. Divine Bloodline builds avoid healing weapons.
@@ -509,7 +549,7 @@ ${KNOW}`;
     else{
       const seen=`Seen: ${(Array.isArray(rd.options)?rd.options:[]).filter(o=>o&&o.name).map(o=>o.name+(o.isNew?" (new)":` (lv ${o.level})`)).join(", ")} · weapons: ${(rd.ownedWeapons||[]).join(", ")||"?"} · passives: ${(rd.ownedPassives||[]).join(", ")||"none"} · ${rd.timer||""}`;
       const prevPick=runPicks.length?runPicks[runPicks.length-1]:null;inf=inferTaken(prevPick,rd);if(inf)prevPick.verdict="followed"; // count it before deciding
-      const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{inv:inventory(runPicks,partners()),goalsDone:!!st.christine}):{pick:"",rule:"",need:[]};
+      const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{inv:inventory(runPicks,partners()),goalsDone:!!st.christine,arcanas:runArcanas(runPicks,$("extra").value)}):rd.screen==="arcana"?decideArcana(rd):{pick:"",rule:"",need:[]};
       const mr=d.misread&&d.misread.length?`\nNote: ignored icons that did not match this run (${d.misread.join(", ")}).`:"";
       if(d.pick)text=`PICK: ${d.pick}\nWhy: ${d.rule}\nNext: ${d.need.length?"look for "+d.need.join(", "):"level your weapons to 8, then open a boss chest after 10:00"}\n${seen}${mr}`;
       else text=`PICK: ${rd.fallbackPick||"Your call"}\nWhy: ${rd.fallbackWhy||"No rule matched this screen."}\n${seen}`;

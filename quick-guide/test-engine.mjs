@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 const s=readFileSync(new URL("./index.html",import.meta.url),"utf8");
 const recs=s.match(/const RECS=(\[[\s\S]*?\n\]);/)[1];
 const eng=s.slice(s.indexOf("/*ENGINE*/"),s.indexOf("/*END ENGINE*/"));
-const {decide,inventory,partners,inferTaken}=new Function(`const RECS=${recs};\n${eng}\nreturn {decide,inventory,partners,inferTaken};`)();
+const {decide,inventory,partners,inferTaken,decideArcana,runArcanas}=new Function(`const RECS=${recs};\n${eng}\nreturn {decide,inventory,partners,inferTaken,decideArcana:typeof decideArcana==='function'?decideArcana:()=>({}),runArcanas:typeof runArcanas==='function'?runArcanas:()=>[]};`)();
 const P=partners();
 const W=["Song of Mana","Whip","King Bible"];
 const J=o=>JSON.stringify(o);
@@ -175,4 +175,18 @@ chk("Concetta 02:45: the game's evo: label on Clover wins over Spinach", d245.pi
 chk("before 10:00 an evolved name (Holy Wand) counts as its base (Magic Wand)", d245.ow.includes("magicwand")&&!d245.ow.includes("holywand"));
 const d245b=decide({...r245,timer:"12:10"},"Concetta",{inv:{w:[],p:[],lv:{}},goalsDone:true});
 chk("after 10:00 an evolved name stays evolved", d245b.ow.includes("holywand"));
+// Tiers and Arcana synergy (2026-12-14).
+const rnd={screen:"arcana",options:[{name:"VI - Sarabande of Healing",isNew:true,kind:"other"},{name:"XIII - Wicked Season",isNew:true,kind:"other"},{name:"XVII - Lost & Found Painting",isNew:true,kind:"other"},{name:"XVIII - Boogaloo of Illusions",isNew:true,kind:"other"}]};
+chk("Randomazzo with VI, XIII, XVII, XVIII face up: Wicked Season", /Wicked Season/.test(decideArcana(rnd).pick||""));
+chk("Randomazzo without Wicked Season: Boogaloo over Sarabande and Lost & Found", /Boogaloo/.test(decideArcana({screen:"arcana",options:rnd.options.filter(o=>!/Wicked/.test(o.name))}).pick||""));
+const base={screen:"levelup",ownedWeapons:["Shadow Pinion","Cross"],ownedPassives:["Clover","Wings"],weaponCount:2,passiveCount:2,timer:"06:00",controls:{skip:2}};
+const i0={w:["shadowpinion","cross"],p:["clover","wings"],lv:{}};
+const pc=(opts,arc)=>decide({...base,options:opts},"Concetta",{inv:i0,goalsDone:true,arcanas:arc}).pick;
+chk("no Arcana: Attractorb over Crown", pc([N("Crown","passive"),N("Attractorb","passive")],[])==="Attractorb");
+chk("with Wicked Season: Crown over Attractorb", pc([N("Attractorb","passive"),N("Crown","passive")],["Wicked Season"])==="Crown");
+chk("with Boogaloo: Candelabrador over Duplicator", pc([N("Duplicator","passive"),N("Candelabrador","passive")],["Boogaloo of Illusions"])==="Candelabrador");
+chk("no Arcana: Duplicator over Candelabrador", pc([N("Candelabrador","passive"),N("Duplicator","passive")],[])==="Duplicator");
+const pw=decide({screen:"levelup",options:[N("Santa Water","weapon"),N("Garlic","weapon"),N("Santa Javelin","weapon")],ownedWeapons:["Shadow Pinion"],ownedPassives:[],weaponCount:1,timer:"00:20",controls:{skip:2}},"Concetta",{inv:{w:[],p:[],lv:{}},goalsDone:true});
+chk("new weapons, no partner owned: the S-tier one (Santa Javelin -> Seraphic Cry) over earlier recipes", pw.pick==="Santa Javelin"&&/S tier/.test(pw.rule));
+chk("run Arcanas come from the run's Arcana screens and the note", runArcanas([{pick:"XIII - Wicked Season",read:J({screen:"arcana",options:[{name:"XIII - Wicked Season"}]})}],"took Boogaloo of Illusions").join()==="Wicked Season,Boogaloo of Illusions");
 process.exit(bad?1:0);

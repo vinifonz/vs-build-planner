@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-14 — three-reviewer pass done; reader reports the game's evo: label; evolved names before 10:00 count as base (77 engine checks); Concetta runs 3a1930ff (Quit, game restarted) and 329c4d84 (Died near 30:00); runs 46c6a610 and ddba995e (Christine, Inlaid Library, 31:00, level 145+) Cleared. NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
+**Status**: OPEN 2026-12-14 — three-reviewer pass done; tiers and Arcana synergy in the engine plus a Tiers tab (85 engine checks); Concetta runs 3a1930ff (Quit, game restarted) and 329c4d84 (Died near 30:00); runs 46c6a610 and ddba995e (Christine, Inlaid Library, 31:00, level 145+) Cleared. NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -120,6 +120,12 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+- 2026-12-14, tiers (Vini asked for insights and tiers to decide smarter): the engine now (1) prefers S-tier
+  evolutions among new weapons after "evo:"/owned-partner weapons, (2) picks Arcanas on Arcana screens by
+  ARC_ORDER (S Arcanas of steam-3221409140, then Boogaloo, Sapphire Mist, Sarabande), (3) moves an active Arcana's
+  own items (icons the game shows on the card) to just after Empty Tome in the passive ranking, and (4) in the
+  no-skip fallback prefers a passive when a slot is free, then an S-tier weapon. Run Arcanas come from the run's
+  Arcana screens or the player note. A Tiers tab shows the lists. Tiers are 1.13-era sources; Bloodmoon unranked.
 - 2026-12-14, Concetta run 329c4d84 review: the reader called Cross "King Bible" and, prompted by our evolved-name
   hint, Magic Wand "Holy Wand" at 02:45, so the guide took Spinach over Clover although the game itself marked
   Clover with "evo:" (Cross's partner). Fix: the reader returns evo:true per card; a New! passive with evo wins as a
