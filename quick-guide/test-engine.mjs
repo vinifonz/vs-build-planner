@@ -32,6 +32,8 @@ const cases=[
  ["owned weapons: evolution passive owned wins, then higher level", {options:[{name:"King Bible",level:6},{name:"Whip",level:3}],ownedWeapons:W,ownedPassives:["Hollow Heart"]},{}, "Whip"],
  ["real 09:42: only new Axe/Santa Water/Clover -> Clover fills a passive slot", {options:[{name:"Axe",isNew:true},{name:"Santa Water",isNew:true},{name:"Clover",isNew:true}],ownedWeapons:["Song of Mana","Whip","King Bible","Pentagram"],ownedPassives:["Hollow Heart","Candelabrador"]},{inv}, "Clover"],
  ["4 weapons and only new weapons -> Skip", {options:[{name:"Axe",isNew:true},{name:"Santa Water",isNew:true},{name:"Garlic",isNew:true}],ownedWeapons:["Song of Mana","Whip","King Bible","Pentagram"],ownedPassives:["Hollow Heart"]},{inv,goalsDone:true}, "Skip"],
+ ["real 09:54: Crown only evolves the goal Pentagram -> Empty Tome", {options:[{name:"Clover",level:2},{name:"Crown",isNew:true},{name:"Empty Tome",isNew:true},{name:"Ebony Wings",isNew:true}],ownedWeapons:["Song of Mana","Whip","King Bible","Pentagram"],ownedPassives:["Hollow Heart","Candelabrador","Clover"]},{inv}, "Empty Tome"],
+ ["goal done: Crown is a real partner again", {options:[{name:"Crown",isNew:true},{name:"Empty Tome",isNew:true}],ownedWeapons:["Song of Mana","Whip","King Bible","Pentagram"],ownedPassives:["Hollow Heart"]},{inv,goalsDone:true}, "Crown"],
  ["character found inside a note", {options:[{name:"Song of Mana",level:3},{name:"Whip",level:6}],ownedWeapons:W,ownedPassives:[]},{char:"Poppea, 12:00"}, "Song of Mana"],
 ];
 let bad=0;

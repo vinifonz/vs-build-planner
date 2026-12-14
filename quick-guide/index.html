@@ -277,21 +277,24 @@ function decide(rd,character,ctx){
   const op=uniq([...(rd.ownedPassives||[]).map(norm),...inv.p,...opts.filter(x=>!x.isNew&&x.kind==="passive").map(x=>norm(x.name))]);
   const owned=o=>!o.isNew,find=f=>opts.find(f);
   const goal=n=>goalsOn&&GOALS.find(g=>norm(g.item)===norm(n));
+  const plan=ow.filter(w=>!goal(w));
   let o,rule;
   if(main&&(o=find(x=>owned(x)&&norm(x.name)===norm(main))))rule=`Main weapon (${main}), keep it climbing to level 8.`;
   else if(o=find(x=>owned(x)&&goal(x.name)&&x.level<=goal(x.name).level))rule=`Unlock goal: ${goal(o.name).why}.`;
-  else if(o=find(x=>x.kind==="passive"&&x.isNew&&ow.some(w=>P[w]&&norm(P[w].passive)===norm(x.name)))){const w=Object.keys(P).find(k=>ow.includes(k)&&norm(P[k].passive)===norm(o.name));rule=`New partner passive: with it, your ${RECS.find(r=>norm(r[0])===w)[0]} can evolve into ${P[w].evo}.`}
+  else if(o=find(x=>x.kind==="passive"&&x.isNew&&plan.some(w=>P[w]&&norm(P[w].passive)===norm(x.name)))){const w=Object.keys(P).find(k=>plan.includes(k)&&norm(P[k].passive)===norm(o.name));rule=`New partner passive: with it, your ${RECS.find(r=>norm(r[0])===w)[0]} can evolve into ${P[w].evo}.`}
   else if(o=opts.filter(x=>x.kind==="weapon"&&owned(x)).sort((a,b)=>{
       const pa=P[norm(a.name)]&&op.includes(norm(P[norm(a.name)].passive))?1:0,pb=P[norm(b.name)]&&op.includes(norm(P[norm(b.name)].passive))?1:0;
       const ga=goal(a.name)&&a.level>goal(a.name).level?1:0,gb=goal(b.name)&&b.level>goal(b.name).level?1:0;
       return (ga-gb)||(pb-pa)||(b.level-a.level)})[0])rule=P[norm(o.name)]&&op.includes(norm(P[norm(o.name)].passive))?`A weapon you own whose evolution passive you already have; at level 8 it can become ${P[norm(o.name)].evo}.`:"A weapon you own; weapon levels add the most damage.";
-  else if(o=PREF.map(n=>find(x=>x.kind==="passive"&&owned(x)&&norm(x.name)===norm(n))).find(Boolean)||find(x=>x.kind==="passive"&&owned(x)))rule="A passive you own; levelling it costs no new slot.";
+  else if(o=PREF.map(n=>find(x=>x.kind==="passive"&&owned(x)&&norm(x.name)===norm(n))).find(Boolean))rule="A strong passive you own; levelling it costs no new slot.";
+  else if(op.length<6&&(o=PREF.map(n=>find(x=>x.isNew&&norm(x.name)===norm(n))).find(Boolean)))rule=norm(o.name)==="emptytome"?"Empty Tome: all your weapons fire faster. The endgame guide calls it the best stat in the game.":"A strong general passive, and you have a free passive slot.";
+  else if(o=find(x=>x.kind==="passive"&&owned(x)))rule="A passive you own; levelling it costs no new slot.";
   else if(ow.length<4&&(o=find(x=>x.isNew&&goal(x.name))))rule=`Unlock goal: ${goal(o.name).why}.`;
   else if(ow.length<4&&(o=find(x=>x.kind==="weapon"&&x.isNew&&P[norm(x.name)])))rule=`New weapon with an evolution plan (needs ${P[norm(o.name)].passive}).`;
   else if(o=PREF.concat(["Pummarola"]).map(n=>find(x=>x.isNew&&norm(x.name)===norm(n))).find(Boolean))rule="A strong general passive.";
   else if(op.length<6&&(o=["Clover","Crown","Spellbinder","Bracer","Wings","Armor","Hollow Heart","Skull O'Maniac"].map(n=>find(x=>x.isNew&&x.kind==="passive"&&norm(x.name)===norm(n))).find(Boolean)||find(x=>x.isNew&&x.kind==="passive")))rule=o&&norm(o.name)==="clover"?"Free passive slot, better than a 5th weapon. Luck also gives a chance of 4 choices per level-up.":"Free passive slot, better than a 5th weapon.";
   else if(ow.length>=4&&opts.length&&opts.every(x=>x.isNew&&x.kind!=="passive")){o={name:"Skip"};rule="Only new weapons you don't need. Skip keeps your build focused (Banish removes one for the rest of the run)."}
-  const need=ow.filter(w=>P[w]&&!op.includes(norm(P[w].passive))).map(w=>`${P[w].passive} (for ${P[w].evo})`);
+  const need=plan.filter(w=>P[w]&&!op.includes(norm(P[w].passive))).map(w=>`${P[w].passive} (for ${P[w].evo})`);
   return {pick:o?o.name:"",rule:rule||"",need,misread:misread.concat(unconfirmed),ow,op};
 }
 /*END ENGINE*/
