@@ -243,59 +243,114 @@ renderRecs();renderBuilds();
 /*ENGINE*/
 const START={"poppea":"Song of Mana","giovanna":"Gatti Amari","antonio":"Whip","imelda":"Magic Wand","mortaccio":"Bone","cavallo":"Cherry Bomb"};
 const GOALS=[{item:"Pentagram",level:7,why:"getting it to level 7 unlocks Christine, who unlocks Wicked Season"}];
-const PREF=["Empty Tome","Duplicator","Candelabrador","Spinach","Attractorb"];
+// One ranked passive list, best first (playbook: Empty Tome #1, Torrona's Box #2).
+const RANK=["Empty Tome","Torrona's Box","Duplicator","Candelabrador","Spinach","Attractorb","Clover","Spellbinder","Crown","Armor","Wings","Bracer","Hollow Heart","Pummarola","Skull O'Maniac","Stone Mask","Tiragisu","Silver Ring","Gold Ring","Metaglio Left","Metaglio Right","Parm Aegis","Karoma's Mana","Mini Ghost","Kyra-Stones","Weapon Power-Up"];
+const NOEVO=["Gatti Amari"]; // seed guide: usually better NOT evolved
+// Weapons that are not a recipe's single base weapon, so ownership still counts them.
+const EXTRA_W=["Peachone","Ebony Wings","Phiera Der Tuphello","Eight The Sparrow","Bone","Cherry Bomb","Laurel","Carrello","Celestial Dusting","La Robba","Shadow Pinion","Vento Sacro","Flames of Misspell","Greatest Jubilee","Sharp Tongue","Bracelet","FireFall","FireBall","FireWall"];
 const norm=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
-const PASS=new Set(["pummarola","hollowheart","clover","crown","wings","armor","bracer","spellbinder","emptytome","skullomaniac","stonemask","tiragisu","silverring","goldring","metaglioleft","metaglioright","torronasbox","parmaegis","karomasmana","weaponpowerup","minighost","duplicator","candelabrador","spinach","attractorb","kyrastones"]);
-function partners(){const m={};for(const r of RECS){if(/\+/.test(r[0])||/union|gift|none/.test(r[1]))continue;m[norm(r[0])]={passive:r[1].replace(/\s*\(.*\)/,"").split(" + ")[0],evo:r[2]}}return m}
+const PASS=new Set(RANK.map(norm));
+let REG=null;
+function reg(){
+  if(REG)return REG;const W={},E={},P={};
+  for(const r of RECS){const bases=r[0].split(" + ").map(norm);for(const b of bases)W[b]=1;
+    E[norm(r[2].split(",")[0])]=bases;
+    if(bases.length===1&&!/union|gift|none/.test(r[1]))P[bases[0]]={passive:r[1].replace(/\s*\(.*\)/,"").split(" + ")[0],evo:r[2],noevo:NOEVO.includes(r[0])}}
+  for(const x of EXTRA_W)W[norm(x)]=1;
+  return REG={W,E,P};
+}
+function partners(){return reg().P}
 function charMain(text){const t=norm(text),k=Object.keys(START).find(k=>t.includes(k));return k?START[k]:""}
-function kindOf(name,P){const n=norm(name);return PASS.has(n)?"passive":P[n]?"weapon":""}
-// What this run already owns, from earlier screens: options shown with a level, picks marked taken, and "took something else" text.
-function inventory(picks,P){
-  const w=new Set(),p=new Set(),lv={},known=[...Object.keys(P),...PASS].sort((a,b)=>b.length-a.length);
-  const add=(name,level)=>{const n=norm(name),k=kindOf(n,P);if(!k)return;(k==="weapon"?w:p).add(n);if(level)lv[n]=Math.max(lv[n]||0,level)};
+function kindOf(name,hint){const n=norm(name),{W,E}=reg();return PASS.has(n)?"passive":(W[n]||E[n])?"weapon":(hint==="weapon"||hint==="passive"?hint:"")}
+function parseRead(s){if(s&&typeof s==="object")return s;try{s=String(s||"");return JSON.parse(s.slice(s.indexOf("{"),s.lastIndexOf("}")+1))}catch(e){return null}}
+// Options as the engine trusts them: an owned card always shows level 2 or more, so "owned" at level 0-1 is a misread New!.
+function cleanOpts(rd){
+  const a=rd&&Array.isArray(rd.options)?rd.options:[];
+  return a.filter(o=>o&&typeof o==="object"&&typeof o.name==="string"&&o.name.trim()).map(o=>{
+    const level=Number(o.level)||0;let isNew=o.isNew===true||o.isNew==="true";if(!isNew&&level<2)isNew=true;
+    return {name:o.name.trim(),level,isNew,kind:kindOf(o.name,o.kind)||String(o.kind||"")}});
+}
+// "I took Garlic instead of Whip" -> garlic: the first item named before "instead of / not / over".
+function takenFrom(text,known){
+  const t=norm(String(text).split(/\binstead\b|\bnot\b|\bover\b|\brather\b/i)[0]);let best=null;
+  for(const k of known){const i=t.indexOf(k);if(i>=0&&(!best||i<best.i||(i===best.i&&k.length>best.k.length)))best={i,k}}
+  return best?best.k:"";
+}
+// What this run already owns, from earlier screens: cards shown as owned, picks marked taken, and "took something else" text.
+function inventory(picks){
+  const w=new Set(),p=new Set(),lv={},{W,E}=reg(),known=[...Object.keys(W),...Object.keys(E),...PASS];
+  const add=(name,level,hint)=>{const n=norm(name),k=kindOf(n,hint);if(!n||!k)return;(k==="weapon"?w:p).add(n);if(level)lv[n]=Math.max(lv[n]||0,level)};
   for(const x of picks||[]){
-    let rd=null;try{rd=x.read?JSON.parse(x.read):null}catch(e){rd=null}
-    const opt=n=>rd&&(rd.options||[]).find(o=>norm(o.name)===norm(n));
-    if(rd)for(const o of rd.options||[])if(!o.isNew&&Number(o.level)>0)add(o.name,Number(o.level)-1);
-    if(x.verdict==="followed"&&x.pick){const o=opt(x.pick);add(x.pick,o?(o.isNew?1:Number(o.level)||0):0)}
-    if(x.verdict==="other"&&x.other){const n=known.find(k=>norm(x.other).includes(k));if(n){const o=opt(n);add(n,o?(o.isNew?1:Number(o.level)||0):0)}}
+    const opts=cleanOpts(parseRead(x&&x.read)),opt=n=>opts.find(o=>norm(o.name)===norm(n));
+    for(const o of opts)if(!o.isNew)add(o.name,o.level-1,o.kind);
+    if(x.verdict==="followed"&&x.pick){const o=opt(x.pick);add(x.pick,o?(o.isNew?1:o.level):0,o&&o.kind)}
+    if(x.verdict==="other"&&x.other){const n=takenFrom(x.other,known);if(n){const o=opt(n);add(n,o?(o.isNew?1:o.level):0,o&&o.kind)}}
   }
+  for(const n of [...w])if(E[n])for(const b of E[n])w.delete(b); // an evolved weapon replaces its base
   return {w:[...w],p:[...p],lv};
 }
 function decide(rd,character,ctx){
-  ctx=ctx||{};const P=partners(),inv=ctx.inv||{w:[],p:[],lv:{}},goalsOn=!ctx.goalsDone;
-  const opts=(rd.options||[]).map(o=>({name:String(o.name||""),level:Number(o.level)||0,isNew:!!o.isNew,kind:o.kind}));
-  for(const o of opts){const k=kindOf(o.name,P);if(k)o.kind=k}
-  const main=charMain(character);
-  const newNames=opts.filter(x=>x.isNew).map(x=>norm(x.name));
-  const misread=(rd.ownedWeapons||[]).concat(rd.ownedPassives||[]).map(norm).filter(w=>newNames.includes(w));
-  const uniq=a=>[...new Set(a)].filter(x=>x&&!newNames.includes(x));
-  const conf=new Set([...inv.w,main?norm(main):"",...opts.filter(x=>!x.isNew).map(x=>norm(x.name))]);
-  const readW=(rd.ownedWeapons||[]).map(norm).filter(w=>!inv.w.length||conf.has(w));
-  const unconfirmed=(rd.ownedWeapons||[]).map(norm).filter(w=>!readW.includes(w));
-  const ow=uniq([...readW,...inv.w,main?norm(main):"",...opts.filter(x=>!x.isNew&&x.kind==="weapon").map(x=>norm(x.name))]);
-  const op=uniq([...(rd.ownedPassives||[]).map(norm),...inv.p,...opts.filter(x=>!x.isNew&&x.kind==="passive").map(x=>norm(x.name))]);
-  const owned=o=>!o.isNew,find=f=>opts.find(f);
+  ctx=ctx||{};rd=rd&&typeof rd==="object"?rd:{};
+  const {P,E}=reg(),inv=ctx.inv||{w:[],p:[],lv:{}},goalsOn=!ctx.goalsDone,lvInv=inv.lv||{};
+  const opts=cleanOpts(rd),find=f=>opts.find(f),owned=o=>!o.isNew;
+  const strs=a=>Array.isArray(a)?a.filter(x=>typeof x==="string").map(norm).filter(Boolean):[];
+  const main=charMain(character),mainN=norm(main);
+  const newN=new Set(opts.filter(o=>o.isNew).map(o=>norm(o.name)));
+  const misread=[];
+  // Reader rows: a name also offered as New!, or of the wrong kind, is a misread.
+  const rowW=strs(rd.ownedWeapons).filter(n=>{const bad=newN.has(n)||PASS.has(n);if(bad)misread.push(n);return !bad});
+  const rowP=strs(rd.ownedPassives).filter(n=>{const bad=newN.has(n)||kindOf(n)!=="passive";if(bad)misread.push(n);return !bad});
+  const covers=(set,b)=>set.includes(b)||set.some(x=>E[x]&&E[x].includes(b));
+  const conf=[...new Set([...(inv.w||[]),...opts.filter(o=>owned(o)&&o.kind==="weapon").map(o=>norm(o.name)),mainN].filter(Boolean))];
+  // A confirmed weapon missing from the row while an unconfirmed name sits there is a 1:1 icon misread.
+  let missing=conf.filter(c=>!covers(rowW,c)&&!(E[c]&&rowW.includes(c))).length;
+  const keptW=rowW.filter(n=>{if(conf.includes(n)||(E[n]&&E[n].some(b=>conf.includes(b))))return true;if(missing>0){missing--;misread.push(n);return false}return true});
+  let ow=[...new Set([...keptW,...conf])];
+  ow=ow.filter(n=>!ow.some(x=>x!==n&&E[x]&&E[x].includes(n))); // evolved form replaces its base
+  const op=[...new Set([...rowP,...(inv.p||[]),...opts.filter(o=>owned(o)&&o.kind==="passive").map(o=>norm(o.name))])];
+  const freeP=Math.max(6-op.length,opts.some(o=>o.isNew&&o.kind==="passive")?1:0); // a New! passive card proves a free slot
   const goal=n=>goalsOn&&GOALS.find(g=>norm(g.item)===norm(n));
-  const plan=ow.filter(w=>!goal(w));
+  const lvOf=n=>{const c=find(o=>owned(o)&&norm(o.name)===n);return Math.max(lvInv[n]||0,c?c.level-1:0)};
+  const plan=ow.filter(w=>P[w]&&!P[w].noevo&&!goal(w));
+  const missW=plan.filter(w=>!op.includes(norm(P[w].passive)));
+  const partnerOf=o=>missW.find(w=>norm(P[w].passive)===norm(o.name));
+  const nameOf=w=>(RECS.find(r=>norm(r[0])===w)||[w])[0];
+  const reserve=Math.min(new Set(missW.map(w=>norm(P[w].passive))).size,2);
+  const rank=n=>{const i=RANK.findIndex(r=>norm(r)===norm(n));return i<0?RANK.length:i};
+  const reachable=x=>{const p=P[norm(x.name)];return !p||p.noevo||op.includes(norm(p.passive))||freeP>0};
+  const newWeapon=()=>opts.filter(x=>x.isNew&&x.kind==="weapon"&&!goal(x.name)&&P[norm(x.name)]&&reachable(x)).sort((a,b)=>{
+      const pa=op.includes(norm(P[norm(a.name)].passive))?1:0,pb=op.includes(norm(P[norm(b.name)].passive))?1:0;
+      return (pb-pa)||(RECS.findIndex(r=>norm(r[0])===norm(a.name))-RECS.findIndex(r=>norm(r[0])===norm(b.name)))})[0];
   let o,rule;
-  if(main&&(o=find(x=>owned(x)&&norm(x.name)===norm(main))))rule=`Main weapon (${main}), keep it climbing to level 8.`;
+  if(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x)&&lvOf(partnerOf(x))>=7))rule=`Completes an evolution: your ${nameOf(partnerOf(o))} is nearly maxed, and with this it becomes ${P[partnerOf(o)].evo} at the next boss chest.`;
+  else if(mainN&&(o=find(x=>owned(x)&&norm(x.name)===mainN)))rule=`Main weapon (${main}), keep it climbing to level 8.`;
   else if(o=find(x=>owned(x)&&goal(x.name)&&x.level<=goal(x.name).level))rule=`Unlock goal: ${goal(o.name).why}.`;
-  else if(o=find(x=>x.kind==="passive"&&x.isNew&&plan.some(w=>P[w]&&norm(P[w].passive)===norm(x.name)))){const w=Object.keys(P).find(k=>plan.includes(k)&&norm(P[k].passive)===norm(o.name));rule=`New partner passive: with it, your ${RECS.find(r=>norm(r[0])===w)[0]} can evolve into ${P[w].evo}.`}
+  else if(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x)))rule=`New partner passive: with it, your ${nameOf(partnerOf(o))} can evolve into ${P[partnerOf(o)].evo}.`;
   else if(o=opts.filter(x=>x.kind==="weapon"&&owned(x)).sort((a,b)=>{
       const pa=P[norm(a.name)]&&op.includes(norm(P[norm(a.name)].passive))?1:0,pb=P[norm(b.name)]&&op.includes(norm(P[norm(b.name)].passive))?1:0;
       const ga=goal(a.name)&&a.level>goal(a.name).level?1:0,gb=goal(b.name)&&b.level>goal(b.name).level?1:0;
       return (ga-gb)||(pb-pa)||(b.level-a.level)})[0])rule=P[norm(o.name)]&&op.includes(norm(P[norm(o.name)].passive))?`A weapon you own whose evolution passive you already have; at level 8 it can become ${P[norm(o.name)].evo}.`:"A weapon you own; weapon levels add the most damage.";
-  else if(o=PREF.map(n=>find(x=>x.kind==="passive"&&owned(x)&&norm(x.name)===norm(n))).find(Boolean))rule="A strong passive you own; levelling it costs no new slot.";
-  else if(op.length<6&&(o=PREF.map(n=>find(x=>x.isNew&&norm(x.name)===norm(n))).find(Boolean)))rule=norm(o.name)==="emptytome"?"Empty Tome: all your weapons fire faster. The endgame guide calls it the best stat in the game.":"A strong general passive, and you have a free passive slot.";
-  else if(o=find(x=>x.kind==="passive"&&owned(x)))rule="A passive you own; levelling it costs no new slot.";
   else if(ow.length<4&&(o=find(x=>x.isNew&&goal(x.name))))rule=`Unlock goal: ${goal(o.name).why}.`;
-  else if(ow.length<4&&(o=find(x=>x.kind==="weapon"&&x.isNew&&P[norm(x.name)])))rule=`New weapon with an evolution plan (needs ${P[norm(o.name)].passive}).`;
-  else if(o=PREF.concat(["Pummarola"]).map(n=>find(x=>x.isNew&&norm(x.name)===norm(n))).find(Boolean))rule="A strong general passive.";
-  else if(op.length<6&&(o=["Clover","Crown","Spellbinder","Bracer","Wings","Armor","Hollow Heart","Skull O'Maniac"].map(n=>find(x=>x.isNew&&x.kind==="passive"&&norm(x.name)===norm(n))).find(Boolean)||find(x=>x.isNew&&x.kind==="passive")))rule=o&&norm(o.name)==="clover"?"Free passive slot, better than a 5th weapon. Luck also gives a chance of 4 choices per level-up.":"Free passive slot, better than a 5th weapon.";
-  else if(ow.length>=4&&opts.length&&opts.every(x=>x.isNew&&x.kind!=="passive")){o={name:"Skip"};rule="Only new weapons you don't need. Skip keeps your build focused (Banish removes one for the rest of the run)."}
-  const need=plan.filter(w=>P[w]&&!op.includes(norm(P[w].passive))).map(w=>`${P[w].passive} (for ${P[w].evo})`);
-  return {pick:o?o.name:"",rule:rule||"",need,misread:misread.concat(unconfirmed),ow,op};
+  else if(ow.length<3&&(o=newWeapon()))rule=`New weapon with an evolution plan (needs ${P[norm(o.name)].passive}); you only have ${ow.length} weapon${ow.length===1?"":"s"}.`;
+  else if(o=opts.filter(x=>x.kind==="passive"&&(owned(x)||freeP-1>=reserve||norm(x.name)==="emptytome")).sort((a,b)=>rank(a.name)-rank(b.name)||(owned(b)-owned(a)))[0])
+    rule=norm(o.name)==="emptytome"?"Empty Tome: all your weapons fire faster. The endgame guide calls it the best stat in the game.":owned(o)?"The best passive on screen, and you already own it, so it costs no new slot.":norm(o.name)==="clover"?"Best passive on screen. Luck also gives a chance of 4 choices per level-up.":"The best passive on screen, and you have a free passive slot.";
+  else if(ow.length<4&&(o=newWeapon()))rule=`New weapon with an evolution plan (needs ${P[norm(o.name)].passive}).`;
+  else if(ow.length<4&&(o=find(x=>x.isNew&&x.kind==="weapon"&&!goal(x.name))))rule="A new weapon: you still have room for a 4th.";
+  if(!o&&opts.length){
+    const c=rd.controls&&typeof rd.controls==="object"?rd.controls:{},left=k=>c[k]==null||c[k]===""?null:Number(c[k]);
+    const why=reserve&&opts.some(x=>x.kind==="passive"&&x.isNew)?`Nothing here helps, and your free passive slots are kept for ${missW.map(w=>P[w].passive).join(" and ")}.`:"Nothing here fits your build.";
+    if(left("skip")!==0){o={name:"Skip"};rule=why+" Skip keeps your build focused (Banish removes a card for the rest of the run)."}
+    else if(left("reroll")>0){o={name:"Reroll"};rule=why+" No skips left, so reroll for new cards."}
+    else{o=find(owned)||opts.slice().sort((a,b)=>rank(a.name)-rank(b.name))[0];rule="No skips or rerolls left; this is the least harmful card."}
+  }
+  const need=missW.map(w=>`${P[w].passive} (for ${P[w].evo})`);
+  return {pick:o?o.name:"",rule:rule||"",need,misread:[...new Set(misread)],ow,op};
+}
+// The previous pick was taken only if this screen shows it as an owned card at a higher level than before.
+function inferTaken(prev,rd){
+  if(!prev||prev.verdict||!prev.pick)return false;const n=norm(prev.pick);
+  const was=cleanOpts(parseRead(prev.read)).find(o=>norm(o.name)===n),now=cleanOpts(rd).find(o=>!o.isNew&&norm(o.name)===n);
+  return !!(was&&now&&(was.isNew||now.level>was.level));
 }
 /*END ENGINE*/
 const KNOW=`Evolution rule: base weapon at level 8 + matching passive owned + chest from a boss after 10:00.
@@ -408,10 +463,11 @@ JSON fields:
  "options":[{"name":"exact option name","level":number shown after "level:" or 0,"isNew":true if the option says New!,"kind":"weapon"|"passive"|"other"}],
  "ownedWeapons":["names of weapon icons in the TOP row at the top left"],
  "ownedPassives":["names of passive icons in the SECOND row at the top left"],
- "timer":"mm:ss",
+ "timer":"mm:ss, or empty if no timer is visible",
+ "controls":{"reroll":number left or null,"skip":number left or null,"banish":number left or null},
  "fallbackPick":"for non-levelup screens only: the best option",
  "fallbackWhy":"one sentence"}
-Read each option's level or New! label exactly; never guess ownership from memory.
+Read each option's level or New! label exactly; isNew is true or false, never a string. Never guess ownership from memory. Icons: King Bible is a blue book in the weapon row; Empty Tome is a red-brown book in the passive row; Pummarola is a red tomato-heart. Use exact in-game names.
 Knowledge for the fallback pick only:
 ${KNOW}`;
     let last="";
@@ -421,20 +477,19 @@ ${KNOW}`;
     let text;
     if(!rd){text="PICK: Can't read it\nThe answer did not come back in the expected form. Try the screenshot again.";}
     else{
-      const seen=`Seen: ${(rd.options||[]).map(o=>o.name+(o.isNew?" (new)":` (lv ${o.level})`)).join(", ")} · weapons: ${(rd.ownedWeapons||[]).join(", ")||"?"} · passives: ${(rd.ownedPassives||[]).join(", ")||"none"} · ${rd.timer||""}`;
+      const seen=`Seen: ${(Array.isArray(rd.options)?rd.options:[]).filter(o=>o&&o.name).map(o=>o.name+(o.isNew?" (new)":` (lv ${o.level})`)).join(", ")} · weapons: ${(rd.ownedWeapons||[]).join(", ")||"?"} · passives: ${(rd.ownedPassives||[]).join(", ")||"none"} · ${rd.timer||""}`;
       const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{inv:inventory(runPicks,partners()),goalsDone:!!st.christine}):{pick:"",rule:"",need:[]};
-      const mr=d.misread&&d.misread.length?`\nNote: ignored a misread (${d.misread.join(", ")} shown as owned and as new).`:"";
+      const mr=d.misread&&d.misread.length?`\nNote: ignored icons that did not match this run (${d.misread.join(", ")}).`:"";
       if(d.pick)text=`PICK: ${d.pick}\nWhy: ${d.rule}\nNext: ${d.need.length?"look for "+d.need.join(", "):"level your weapons to 8, then open a boss chest after 10:00"}\n${seen}${mr}`;
       else text=`PICK: ${rd.fallbackPick||"Your call"}\nWhy: ${rd.fallbackWhy||"No rule matched this screen."}\n${seen}`;
     }
-    show(text);lastRead=raw.slice(0,3000);
+    show(text);lastRead=(rd?JSON.stringify(rd):raw).slice(0,3000);
     if(db){
       const m=/^PICK:\s*(.+)$/m.exec(text);const pid=newId();
       const row={pid,runId:run?run.id:"",at:Date.now(),stage:run?run.stage:"",character:run?run.character:"",note:$("extra").value.slice(0,300),dlc:st.dlc,prog:st.prog,answer:text.slice(0,2000),read:lastRead,pick:m?m[1].trim().slice(0,120):"",assetId:await upload,verdict:"",other:""};
       const prev=runPicks.length?runPicks[runPicks.length-1]:null;
       try{await db.doc("picks/"+pid).set(row);lastPid=pid;runPicks.push(row);showFb(true);renderRun()}catch(e){$("aiNote").textContent="The pick was not saved to the log."}
-      if(prev&&!prev.verdict&&prev.pick&&rd){const n=norm(prev.pick),shown=(rd.options||[]).some(o=>!o.isNew&&norm(o.name)===n)||(rd.ownedWeapons||[]).concat(rd.ownedPassives||[]).some(x=>norm(x)===n);
-        if(shown){try{await db.doc("picks/"+prev.pid).update({verdict:"followed",inferred:true});prev.verdict="followed"}catch(e){}}}
+      if(rd&&inferTaken(prev,rd)){try{await db.doc("picks/"+prev.pid).update({verdict:"followed",inferred:true});prev.verdict="followed"}catch(e){}}
     }
   }catch(e){
     show(e&&e.code==="rate_limited"?"Too many requests. Wait a minute and try again.":e&&e.code==="not_granted"?"Screenshot reading was not allowed. Use the Evolve search below.":"Something went wrong reading the screenshot. Try again or use the Evolve search.",true);

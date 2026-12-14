@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 const s=readFileSync(new URL("./index.html",import.meta.url),"utf8");
 const recs=s.match(/const RECS=(\[[\s\S]*?\n\]);/)[1];
 const eng=s.slice(s.indexOf("/*ENGINE*/"),s.indexOf("/*END ENGINE*/"));
-const {decide,inventory,partners}=new Function(`const RECS=${recs};\n${eng}\nreturn {decide,inventory,partners};`)();
+const {decide,inventory,partners,inferTaken}=new Function(`const RECS=${recs};\n${eng}\nreturn {decide,inventory,partners,inferTaken};`)();
 const P=partners();
 const W=["Song of Mana","Whip","King Bible"];
 const J=o=>JSON.stringify(o);
@@ -46,4 +46,64 @@ chk("inventory never invents Magic Wand", !inv.w.includes("magicwand"));
 const d910=decide({screen:"levelup",options:[{name:"Duplicator",isNew:true}],ownedWeapons:["Magic Wand","Whip","King Bible","Pentagram"],ownedPassives:[]},"Poppea",{inv});
 chk("unconfirmed Magic Wand icon dropped from weapon count", !d910.ow.includes("magicwand")&&d910.ow.length===4);
 chk("'took something else' text is matched", inventory([{verdict:"other",other:"I took garlic instead",pick:"Whip",read:""}],P).w.includes("garlic"));
+
+// --- Three-reviewer pass (Fable, Astra, Neon), 2026-12-14 ---
+const N=(n,k)=>({name:n,isNew:true,...(k?{kind:k}:{})}),L=(n,l)=>({name:n,level:l});
+const W4=["Song of Mana","King Bible","Pentagram","Whip"];
+const inv1={w:["songofmana"],p:[],lv:{}};
+const rc=[
+ ["skipped screenshots keep read weapons (partner for Whip)", {options:[N("Hollow Heart"),N("Knife"),N("Axe")],ownedWeapons:W4,ownedPassives:[]},{inv:inv1}, "Hollow Heart"],
+ ["skipped screenshots: 4 read weapons, no 5th", {options:[N("Axe"),N("Santa Water"),N("Clover")],ownedWeapons:["Song of Mana","Whip","King Bible","Garlic"],ownedPassives:[]},{inv:inv1}, "Clover"],
+ ["evolved weapons count as weapons", {options:[N("Axe"),N("Knife"),N("Garlic")],ownedWeapons:["Song of Mana","Bloody Tear","Unholy Vespers","Pentagram"],ownedPassives:["Hollow Heart","Spellbinder"]},{inv:inv1}, "Skip"],
+ ["evolved main weapon does not take two slots", {options:[N("Pentagram"),N("Axe"),N("Garlic")],ownedWeapons:["Bloody Tear","King Bible","Santa Water"],ownedPassives:["Hollow Heart"]},{char:"Antonio"}, "Pentagram"],
+ ["weapons outside the recipe list still count", {options:[N("Axe"),N("Santa Water"),N("Clover")],ownedWeapons:["Song of Mana","Whip","King Bible","Peachone"],ownedPassives:[]},{inv:{w:["songofmana","whip","kingbible","peachone"],p:[],lv:{}}}, "Clover"],
+ ["only unknown new weapons with 2 weapons: still a pick", {options:[N("Peachone"),N("Ebony Wings"),N("Laurel")],ownedWeapons:["Song of Mana","Whip"],ownedPassives:["Hollow Heart"]},{}, "Peachone"],
+ ["keep the last free slots for missing partners", {options:[N("Axe"),N("Santa Water"),N("Wings")],ownedWeapons:W4,ownedPassives:["Hollow Heart","Candelabrador","Clover","Bracer","Empty Tome"]},{goalsDone:true}, "Skip"],
+ ["owned Attractorb loses to new Empty Tome", {options:[L("Attractorb",2),N("Empty Tome"),N("Clover")],ownedWeapons:["Song of Mana","Whip","King Bible"],ownedPassives:["Hollow Heart","Attractorb"]},{}, "Empty Tome"],
+ ["Torrona's Box is a top passive", {options:[N("Torrona's Box"),N("Bracer")],ownedWeapons:W4,ownedPassives:["Hollow Heart"]},{goalsDone:true}, "Torrona's Box"],
+ ["real 11:57 with reader misreads: Clover over Bracer", {options:[L("Bracer",2),L("Clover",2),N("Crown")],ownedWeapons:["Song of Mana","Empty Tome","Pentagram","Whip"],ownedPassives:["Hollow Heart","Candelabrador","Clover","Tome","Bracer"]},{inv:{w:["songofmana","whip","kingbible","pentagram"],p:["hollowheart","candelabrador","clover","emptytome","bracer"],lv:{}}}, "Clover"],
+ ["11:57 order swapped gives the same pick", {options:[L("Clover",2),L("Bracer",2),N("Crown")],ownedWeapons:W4,ownedPassives:["Hollow Heart","Candelabrador","Clover","Empty Tome","Bracer"]},{}, "Clover"],
+ ["passive misread 'Tome' does not fill a slot", {options:[N("Axe"),N("Garlic"),N("Wings")],ownedWeapons:W4,ownedPassives:["Hollow Heart","Candelabrador","Clover","Tome","Bracer"]},{goalsDone:true,inv:{w:[],p:["emptytome"],lv:{}}}, "Skip"],
+ ["new goal beats an owned passive level (3 weapons)", {options:[L("Hollow Heart",2),N("Pentagram"),N("Garlic")],ownedWeapons:["Song of Mana","Whip","King Bible"],ownedPassives:["Hollow Heart"]},{}, "Pentagram"],
+ ["partner of a level-7+ weapon beats the main weapon", {options:[L("Song of Mana",4),N("Spellbinder")],ownedWeapons:W4,ownedPassives:["Hollow Heart"]},{inv:{w:["songofmana","whip","kingbible","pentagram"],p:["hollowheart"],lv:{kingbible:8}}}, "Spellbinder"],
+ ["Gatti Amari is not auto-evolved (Stone Mask skipped)", {options:[L("Whip",7),N("Stone Mask"),N("Empty Tome")],ownedWeapons:["Gatti Amari","Whip"],ownedPassives:["Hollow Heart"]},{char:"Giovanna"}, "Whip"],
+ ["missing New! flag at level 0 counts as new", {options:[{name:"Knife",level:0,isNew:false},N("Empty Tome")],ownedWeapons:W4,ownedPassives:["Hollow Heart"]},{goalsDone:true}, "Empty Tome"],
+ ["string 'false' is not New!", {options:[{name:"Hollow Heart",level:3,isNew:"false"},{name:"King Bible",level:8,isNew:false},N("Pentagram")],ownedWeapons:["Song of Mana","Whip","King Bible"],ownedPassives:["Hollow Heart"]},{}, "King Bible"],
+ ["no skips left: reroll", {options:[N("Axe"),N("Santa Water"),N("Garlic")],ownedWeapons:W4,ownedPassives:["Hollow Heart"],controls:{reroll:1,skip:0,banish:0}},{goalsDone:true}, "Reroll"],
+ ["no skips or rerolls: still a card", {options:[N("Axe"),N("Santa Water"),N("Garlic")],ownedWeapons:W4,ownedPassives:["Hollow Heart"],controls:{reroll:0,skip:0,banish:0}},{goalsDone:true}, "Axe"],
+ ["full passives: new weapon whose partner is owned", {options:[N("Axe"),N("Santa Water"),N("Knife")],ownedWeapons:["Song of Mana"],ownedPassives:["Empty Tome","Duplicator","Spinach","Attractorb","Clover","Hollow Heart"]},{goalsDone:true}, "Santa Water"],
+ ["1 weapon: a new weapon beats a passive level", {options:[L("Clover",2),N("King Bible"),N("Whip")],ownedWeapons:["Song of Mana"],ownedPassives:["Clover"]},{goalsDone:true}, "Whip"],
+];
+for(const [n,rd,ctx,want] of rc){const d=decide({screen:"levelup",...rd},ctx.char||"Poppea",ctx);const ok=d.pick===want;if(!ok)bad++;console.log((ok?"PASS":"FAIL")+"  "+n+" -> "+d.pick+" | "+d.rule)}
+chk("malformed options do not crash", (()=>{try{return decide({options:{}},"Poppea",{}).pick===""&&decide({options:[null]},"Poppea",{}).pick===""}catch(e){return false}})());
+chk("'took X instead of Y' records X", (()=>{const i=inventory([{verdict:"other",other:"I took Whip instead of King Bible",pick:"King Bible",read:""}],P);return i.w.includes("whip")&&!i.w.includes("kingbible")})());
+chk("fenced JSON in a stored read still feeds inventory", inventory([{verdict:"",pick:"",read:"```json\n"+J({options:[{name:"Whip",level:3}]})+"\n```"}],P).w.includes("whip"));
+chk("evolved weapon replaces its base in inventory", (()=>{const i=inventory([{verdict:"",read:J({options:[{name:"Whip",level:5}]})},{verdict:"followed",pick:"Bloody Tear",read:J({options:[{name:"Bloody Tear",level:2}]})}],P);return i.w.includes("bloodytear")&&!i.w.includes("whip")})());
+chk("same card at the same level is NOT marked taken", !inferTaken({pick:"Whip",verdict:"",read:J({options:[{name:"Whip",level:3},{name:"Garlic",isNew:true}]})},{options:[{name:"Whip",level:3},{name:"Garlic",level:2}]}));
+chk("card level went up: marked taken", inferTaken({pick:"Whip",verdict:"",read:J({options:[{name:"Whip",level:3}]})},{options:[{name:"Whip",level:4}]}));
+chk("a misread icon row never marks a pick taken", !inferTaken({pick:"Magic Wand",verdict:"",read:J({options:[{name:"Magic Wand",isNew:true}]})},{options:[{name:"Garlic",isNew:true}],ownedWeapons:["Magic Wand"]}));
+// Replay of the real Gallo Tower / Poppea run: inventory comes only from earlier rows, as in the page.
+const R=(opts,W,Pp,want,took)=>({opts,W,Pp,want:[].concat(want),took:took||[].concat(want)[0]});
+const replay=[
+ R([L("Song of Mana",2),N("Bracer"),N("Peachone"),N("Knife")],["Song of Mana"],[],"Song of Mana"),
+ R([L("Whip",2),N("Attractorb"),N("Santa Water")],["Song of Mana","Whip"],[],"Whip"),
+ R([L("King Bible",2),N("Wings"),N("Santa Water")],["Song of Mana","Whip","King Bible"],["Hollow Heart"],"King Bible"),
+ R([N("Pentagram"),N("Fire Wand"),L("Whip",3)],["Song of Mana","Whip","King Bible"],["Hollow Heart"],"Whip"),
+ R([L("King Bible",3),L("Hollow Heart",3),N("Pentagram")],["Whip","King Bible","Song of Mana"],["Hollow Heart"],"King Bible"),
+ R([L("King Bible",8),N("Pentagram"),N("Attractorb"),N("Ebony Wings")],["Song of Mana","Whip","King Bible"],["Hollow Heart"],"King Bible"),
+ R([N("Candelabrador"),N("Pentagram"),N("Clover")],["Song of Mana","Whip","King Bible"],["Hollow Heart"],["Pentagram","Candelabrador"],"Candelabrador"),
+ R([L("Candelabrador",4),N("Sharp Tongue"),N("Clock Lancet")],["Song of Mana","Whip","King Bible"],["Hollow Heart","Candelabrador"],"Candelabrador"),
+ R([L("Candelabrador",5),N("Clover"),N("Attractorb")],["Song of Mana","Whip","King Bible"],["Hollow Heart","Candelabrador"],"Candelabrador"),
+ R([N("Magic Wand","weapon"),N("Pentagram","weapon"),N("Garlic","weapon")],["Whip","Magic Wand","King Bible"],["Hollow Heart","Candelabrador"],"Pentagram"),
+ R([L("Pentagram",2),N("Duplicator"),N("Clover")],["Magic Wand","Whip","King Bible","Pentagram"],["Hollow Heart","Candelabrador"],"Pentagram"),
+ R([N("Axe"),N("Santa Water"),N("Clover")],W4,["Hollow Heart","Candelabrador"],"Clover"),
+ R([L("Clover",2),N("Crown"),N("Empty Tome"),N("Ebony Wings","weapon")],W4,["Hollow Heart","Candelabrador","Clover"],"Empty Tome"),
+ R([L("Bracer",2),L("Clover",2),N("Crown")],["Song of Mana","Empty Tome","Pentagram","Whip"],["Hollow Heart","Candelabrador","Clover","Tome","Bracer"],"Clover"),
+];
+const rows=[];let rbad=0;
+for(const [i,s] of replay.entries()){const rd={screen:"levelup",options:s.opts,ownedWeapons:s.W,ownedPassives:s.Pp};
+  const d=decide(rd,"Poppea",{inv:inventory(rows,P)});const ok=s.want.includes(d.pick);if(!ok)rbad++;
+  if(!ok)console.log("FAIL  replay screen "+(i+1)+" -> "+d.pick+" (want "+s.want.join(" or ")+")");
+  rows.push({pick:s.took,verdict:"followed",read:J(rd)});}
+chk("replay of the real run: all "+replay.length+" level-up screens", rbad===0);
 process.exit(bad?1:0);
