@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-14 — three-reviewer pass done and published (artifact 1797275666-725d, 53 engine checks). NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
+**Status**: OPEN 2026-12-14 — three-reviewer pass done; skip-count and full-passive weapon fix published (55 engine checks). NEXT: review new runs · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff

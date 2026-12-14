@@ -336,8 +336,11 @@ function decide(rd,character,ctx){
     rule=norm(o.name)==="emptytome"?"Empty Tome: all your weapons fire faster. The endgame guide calls it the best stat in the game.":owned(o)?"The best passive on screen, and you already own it, so it costs no new slot.":norm(o.name)==="clover"?"Best passive on screen. Luck also gives a chance of 4 choices per level-up.":"The best passive on screen, and you have a free passive slot.";
   else if(ow.length<4&&(o=newWeapon()))rule=`New weapon with an evolution plan (needs ${P[norm(o.name)].passive}).`;
   else if(ow.length<4&&(o=find(x=>x.isNew&&x.kind==="weapon"&&!goal(x.name))))rule="A new weapon: you still have room for a 4th.";
+  else if(ow.length<6&&freeP===0&&(o=opts.find(x=>x.isNew&&x.kind==="weapon"&&P[norm(x.name)]&&!P[norm(x.name)].noevo&&op.includes(norm(P[norm(x.name)].passive)))))rule=`Your passive slots are full and you already own ${P[norm(o.name)].passive}, so this weapon can still evolve into ${P[norm(o.name)].evo}.`;
   if(!o&&opts.length){
-    const c=rd.controls&&typeof rd.controls==="object"?rd.controls:{},left=k=>c[k]==null||c[k]===""?null:Number(c[k]);
+    const c=rd.controls&&typeof rd.controls==="object"?rd.controls:{},num=k=>c[k]==null||c[k]===""?null:Number(c[k]);
+    // The reader saw the other counters but not Skip: the Skip button is used up.
+    const left=k=>k==="skip"&&num("skip")==null&&(num("reroll")!=null||num("banish")!=null)?0:num(k);
     const why=reserve&&opts.some(x=>x.kind==="passive"&&x.isNew)?`Nothing here helps, and your free passive slots are kept for ${missW.map(w=>P[w].passive).join(" and ")}.`:"Nothing here fits your build.";
     if(left("skip")!==0){o={name:"Skip"};rule=why+" Skip keeps your build focused (Banish removes a card for the rest of the run)."}
     else if(left("reroll")>0){o={name:"Reroll"};rule=why+" No skips left, so reroll for new cards."}
@@ -464,7 +467,7 @@ JSON fields:
  "ownedWeapons":["names of weapon icons in the TOP row at the top left"],
  "ownedPassives":["names of passive icons in the SECOND row at the top left"],
  "timer":"mm:ss, or empty if no timer is visible",
- "controls":{"reroll":number left or null,"skip":number left or null,"banish":number left or null},
+ "controls":{"reroll":number left or null,"skip":number left or null,"banish":number left or null} (0 when that button is missing, greyed out or shows 0 left),
  "fallbackPick":"for non-levelup screens only: the best option",
  "fallbackWhy":"one sentence"}
 Read each option's level or New! label exactly; isNew is true or false, never a string. Never guess ownership from memory. Icons: King Bible is a blue book in the weapon row; Empty Tome is a red-brown book in the passive row; Pummarola is a red tomato-heart. Use exact in-game names.
