@@ -40,6 +40,11 @@ builds, strategies and tips.
   helper instead: `quick-guide/index.html`, published as a private claude.ai artifact
   (https://claude.ai/artifact/2T8PJbJXBDokW4c3BKmPbD, slug 0bbf070e-734d-46d8-9f2b-6935698e7818,
   `sample` capability with images). Republish from that file with publish_files.
+- Vini's save (his screenshots, 2026-12-14): owns ALL 8 DLCs; every PowerUp bought except
+  Curse; 1,245 gold. Owned characters: Antonio, Imelda, Giovanna, Poppea, Mortaccio, Cavallo,
+  Crewmate, Impostor. Buyable: Pasqualina, Gennaro, Arca, Porta, Poe, Clerici, Dommario,
+  Krochi, Ghost. Still locked: Christine (so no Wicked Season yet), Concetta, Sigma, Sammy.
+  The page now defaults to all DLC ticked.
 - Open: DLC owned and save progress are ticked inside the page (stored on his phone, not here).
   Screenshot reading untested on his phone.
 - Gaps: no Bloodmoon tier list, no current Arcana ranking, Reddit blocked, YouTube dates
