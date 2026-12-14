@@ -289,6 +289,8 @@ function decide(rd,character,ctx){
   else if(ow.length<4&&(o=find(x=>x.isNew&&goal(x.name))))rule=`Unlock goal: ${goal(o.name).why}.`;
   else if(ow.length<4&&(o=find(x=>x.kind==="weapon"&&x.isNew&&P[norm(x.name)])))rule=`New weapon with an evolution plan (needs ${P[norm(o.name)].passive}).`;
   else if(o=PREF.concat(["Pummarola"]).map(n=>find(x=>x.isNew&&norm(x.name)===norm(n))).find(Boolean))rule="A strong general passive.";
+  else if(op.length<6&&(o=["Clover","Crown","Spellbinder","Bracer","Wings","Armor","Hollow Heart","Skull O'Maniac"].map(n=>find(x=>x.isNew&&x.kind==="passive"&&norm(x.name)===norm(n))).find(Boolean)||find(x=>x.isNew&&x.kind==="passive")))rule=o&&norm(o.name)==="clover"?"Free passive slot, better than a 5th weapon. Luck also gives a chance of 4 choices per level-up.":"Free passive slot, better than a 5th weapon.";
+  else if(ow.length>=4&&opts.length&&opts.every(x=>x.isNew&&x.kind!=="passive")){o={name:"Skip"};rule="Only new weapons you don't need. Skip keeps your build focused (Banish removes one for the rest of the run)."}
   const need=ow.filter(w=>P[w]&&!op.includes(norm(P[w].passive))).map(w=>`${P[w].passive} (for ${P[w].evo})`);
   return {pick:o?o.name:"",rule:rule||"",need,misread:misread.concat(unconfirmed),ow,op};
 }

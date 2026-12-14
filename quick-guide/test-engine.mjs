@@ -30,6 +30,8 @@ const cases=[
  ["goal done: Pentagram is just another weapon, partner-owned Whip first", {options:[{name:"Pentagram",level:3},{name:"Whip",level:5}],ownedWeapons:W.concat("Pentagram"),ownedPassives:["Hollow Heart"]},{inv,goalsDone:true}, "Whip"],
  ["goal past level 7 sorts last among owned weapons", {options:[{name:"Pentagram",level:8},{name:"King Bible",level:4}],ownedWeapons:W.concat("Pentagram"),ownedPassives:[]},{inv}, "King Bible"],
  ["owned weapons: evolution passive owned wins, then higher level", {options:[{name:"King Bible",level:6},{name:"Whip",level:3}],ownedWeapons:W,ownedPassives:["Hollow Heart"]},{}, "Whip"],
+ ["real 09:42: only new Axe/Santa Water/Clover -> Clover fills a passive slot", {options:[{name:"Axe",isNew:true},{name:"Santa Water",isNew:true},{name:"Clover",isNew:true}],ownedWeapons:["Song of Mana","Whip","King Bible","Pentagram"],ownedPassives:["Hollow Heart","Candelabrador"]},{inv}, "Clover"],
+ ["4 weapons and only new weapons -> Skip", {options:[{name:"Axe",isNew:true},{name:"Santa Water",isNew:true},{name:"Garlic",isNew:true}],ownedWeapons:["Song of Mana","Whip","King Bible","Pentagram"],ownedPassives:["Hollow Heart"]},{inv,goalsDone:true}, "Skip"],
  ["character found inside a note", {options:[{name:"Song of Mana",level:3},{name:"Whip",level:6}],ownedWeapons:W,ownedPassives:[]},{char:"Poppea, 12:00"}, "Song of Mana"],
 ];
 let bad=0;
