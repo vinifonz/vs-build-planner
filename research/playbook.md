@@ -98,13 +98,18 @@ Orologion; the Steam AFK guide (Feb 2026) says skip Hail for AFK. The wiki is ne
 probably right for high-egg farming; the Steam setup needs fewer unlocks.
 [wiki-gold-farming, steam-3540446689-gold-farming]
 
-Do not farm seriously before beating The Directer: Inverse mode (triple gold, one extra
-Arcana) unlocks then. [wiki-gold-farming]
+Do not farm seriously before you have Inverse mode (triple gold, one extra Arcana). The gold
+guide says it comes from beating The Directer; the wiki's Gracia's Mirror and Inverse Mode pages are
+more precise: Gracia's Mirror, the relic that unlocks Inverse for all stages, comes from your first talk
+with The Directer in Eudaimonia Machine (answer "Too Easy"), no fight needed. Eudaimonia Machine opens
+once you hold all 10 standard stage relics. [wiki-gold-farming; vampire.survivors.wiki/w/Gracia%27s_Mirror,
+/w/Eudaimonia_Machine, read 2026-12-14]
 
 ## Unlock priorities
 
 - **Stage order:** Inlaid Library, Mad Forest, Dairy Plant, Gallo Tower, Cappella Magna.
-  Cappella Magna's boss unlocks Limit Break. Inlaid Library opens after reaching level 20 in
+  Cappella Magna opens at level 80 in Gallo Tower; its boss The Ender drops the Great Gospel relic, and
+  picking it up unlocks Limit Break. [vampire.survivors.wiki/w/Cappella_Magna, /w/Limit_Break, read 2026-12-14] Inlaid Library opens after reaching level 20 in
   Mad Forest; Dairy Plant from Inlaid Library. [rogueranker-vs-guide,
   steam-3378280655-beginners-first-ceiling]
 - **Poppea Pecorina first:** coffin in Dairy Plant (stage 3). Her Song of Mana beam
@@ -118,10 +123,12 @@ Arcana) unlocks then. [wiki-gold-farming]
   level 50), Divine Bloodline (Clerici to level 50), Boogaloo of Illusions (Concetta, coffin in
   Gallo Tower, to level 50), Disco of Gold (reach minute 31 in Inlaid Library, with the Randomazzo
   unlocked: you must outlast the Reaper for a minute after 30:00; a "Cleared" run at 30:00 did not unlock it for
-  Vini on 2026-12-14), Mad Groove (Mad Forest), Silent Old Sanctuary (Dairy Plant). [steam-3221409140;
+  Vini on 2026-12-14), Mad Groove (minute 31 in Mad Forest), Silent Old Sanctuary (minute 31 in Dairy Plant). [steam-3221409140;
+  vampire.survivors.wiki/w/Arcanas read 2026-12-14;
   Disco of Gold condition from primagames.com/tips/how-to-unlock-the-xv-disco-of-gold-arcana-achievement-in-vampire-survivors, read 2026-12-14]
 - **Easy beginner characters:** Sir Ambrojoe (easy unlock, average stats), Imelda, Poe,
-  Gennaro (500 gold), Krochi (survive 20 min, two revives). These are good for learning and
+  Gennaro (500 gold), Krochi (two revives; unlocks after 100,000 total kills across all runs, 500 gold. The older
+  "survive 20 min" claim belongs to Lama, per the wiki read 2026-12-14). These are good for learning and
   weak in the late game. [pocketgamer-character-tier-list, rogueranker-vs-guide]
 
 ## Builds
@@ -207,7 +214,7 @@ from the Future. These are player claims, not tested guides. [steam-discussion-b
   [steam-3378280655-beginners-first-ceiling, steam-2763945512-evolution-cheat-sheet]
 - **Dairy Plant:** Poppea coffin, Milky Way Map, every chest can evolve.
   [steam-3378280655-beginners-first-ceiling, steam-2763945512-evolution-cheat-sheet]
-- **Cappella Magna:** boss unlocks Limit Break; every chest can evolve; you can stand out of
+- **Cappella Magna:** opens at level 80 in Gallo Tower; boss The Ender drops the Great Gospel (Limit Break); every chest can evolve; you can stand out of
   bounds to raise frame rate during farms. [rogueranker-vs-guide, wiki-gold-farming]
 - **Bat Country:** open map with many pickups, good for AFK gold. The Chaos Malachite relic
   appears at 18:02 and disappears after a minute. [steam-3540446689-gold-farming,

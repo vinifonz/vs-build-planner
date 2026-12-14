@@ -69,7 +69,7 @@ select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var
 </head>
 <body>
 <nav aria-label="Sections">
-  <a href="#pick">Pick</a><a href="#evolve">Evolve</a><a href="#builds">Builds</a><a href="#tiers">Tiers</a><a href="#rules">Rules</a><a href="#stages">Stages</a><a href="#log">Log</a>
+  <a href="#pick">Pick</a><a href="#evolve">Evolve</a><a href="#builds">Builds</a><a href="#goals">Goals</a><a href="#tiers">Tiers</a><a href="#rules">Rules</a><a href="#stages">Stages</a><a href="#log">Log</a>
 </nav>
 
 <header class="band" id="pick">
@@ -127,6 +127,16 @@ select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var
   <h2>Builds</h2>
   <p class="note">Shown for your save progress. Change it in My setup.</p>
   <div class="cards" id="bcards"></div>
+</div>
+</section>
+
+<section class="band" id="goals">
+<div class="wrap">
+  <h2>Next goals</h2>
+  <p class="note">Best order for your save (14 Dec 2026). Tick a goal when it's done; this phone remembers.</p>
+  <div id="gnext"></div>
+  <div class="cards" id="glist"></div>
+  <p class="note" style="margin-top:14px">Each character you buy raises the price of the others by 10%, so buy only ones you'll play. Sources: vampire.survivors.wiki pages (Krochi, Clerici, Arcanas, Cappella Magna, Limit Break, Gracia's Mirror, Eudaimonia Machine, Sammy, Mask of the Red Death, Queen Sigma), read 2026-12-14; order from the endgame Steam guide 3221409140.</p>
 </div>
 </section>
 
@@ -432,6 +442,25 @@ function renderTiers(){
   ].map(([t,d,l])=>`<div class="card"><h3>${esc(t)}</h3><p>${esc(d)}</p><ul>${li(l)}</ul></div>`).join("");
 }
 renderTiers();
+const UNLOCKS=[
+ ["krochi","Buy Krochi (500 gold)","He is already unlocked (100,000 total kills). Two extra lives make every long run safer, including the minute-31 goals below."],
+ ["clerici","Buy Clerici (500 gold), get her to level 50","Unlocks Divine Bloodline (IX), an Arcana on the endgame guide's first-unlock list. One full run should do it, like Christine did."],
+ ["sos","Reach minute 31 in Dairy Plant","Unlocks Silent Old Sanctuary (XX): few weapons that fire much faster, the guides' best build for a phone. You must still be alive at 31:00, a full minute after the Reaper arrives."],
+ ["disco","Reach minute 31 in Inlaid Library","Unlocks Disco of Gold (XV), the gold Arcana. Same catch: outlast the Reaper for one minute."],
+ ["groove","Reach minute 31 in Mad Forest","Unlocks Mad Groove (VIII)."],
+ ["cappella","Reach level 80 in Gallo Tower","Opens Cappella Magna. Its boss, The Ender, drops the Great Gospel; picking it up unlocks Limit Break (weapons keep levelling past 8)."],
+ ["sammy","Kill 6,000 Sammies in Lake Foscari, then buy Sammy (50,000 gold)","Kills add up across runs. Sammy is the best gold farmer, which pays for everything else."],
+ ["reddeath","Kill the Reaper once","Unlocks Mask of the Red Death, the fastest character and a top pick. Needs a very strong build, so aim for it after Limit Break."],
+ ["inverse","Collect all 10 stage relics, then talk to The Directer","The relics open Eudaimonia Machine. Answer \"Too Easy\" to The Directer there to get Gracia's Mirror: Inverse mode (an extra Arcana, more gold) on every stage."],
+ ["sigma","Complete the base-game Collection","Unlocks Queen Sigma, the top character in every list. A long-term goal: almost every base-game item must be found."]
+];
+function renderGoals(){
+  let done={};try{done=JSON.parse(lsGet("vsqg-goals")||"{}")}catch(e){done={}}
+  const nx=UNLOCKS.find(g=>!done[g[0]]);
+  $("gnext").innerHTML=nx?`<p class="answer" style="display:block"><b>Next:</b> ${esc(nx[1])}</p>`:`<p class="note">All done. Ask Claude for the next list.</p>`;
+  $("glist").innerHTML=UNLOCKS.map(([id,t,d],i)=>`<label class="card" style="display:block;${done[id]?"opacity:.5":""}"><h3><input type="checkbox" data-g="${id}" ${done[id]?"checked":""}> ${i+1}. ${esc(t)}</h3><p>${esc(d)}</p></label>`).join("");
+  $("glist").querySelectorAll("input[data-g]").forEach(c=>c.onchange=()=>{done[c.dataset.g]=c.checked;if(!c.checked)delete done[c.dataset.g];lsSet("vsqg-goals",JSON.stringify(done));renderGoals()});
+}
 const KNOW=`Evolution rule: base weapon at level 8 + matching passive owned + chest from a boss after 10:00.
 Recipes: ${RECS.map(r=>r[0]+" + "+r[1]+" = "+r[2]+(r[3]?" ("+r[3]+")":"")).join("; ")}.
 Priorities: finish one weapon before starting another; only take weapons you can evolve and their partner passives; best general passives Empty Tome, Torrona's Box, Duplicator, Candelabrador, Spinach; keep weapon count low on a phone for frame rate; Arcanas: Wicked Season almost always, then the build's engine Arcana, then Boogaloo of Illusions or Sapphire Mist. Gatti Amari is often better not evolved. Divine Bloodline builds avoid healing weapons.
@@ -462,6 +491,7 @@ async function shrink(file){
 let sample=null,db=null,assets=null,busy=false,runPicks=[],lastPid=null,lastRead="";
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+renderGoals();
 let run=null;try{run=JSON.parse(lsGet("vsqg-run")||"null")}catch(e){run=null}
 const STG=["Mad Forest", "Inlaid Library", "Dairy Plant", "Gallo Tower", "Il Molise", "Cappella Magna", "Moongolow", "Green Acres", "The Bone Zone", "Whiteout", "Boss Rash", "Bat Country", "Tiny Bridge", "Eudaimonia Machine", "Holy Forbidden", "Astral Stair", "Lake Foscari", "Abyss Foscari", "Mt. Moonspell", "Polus Replica", "Neo Galuga", "Ode to Castlevania", "Red Moon Manor", "The Coop", "Westwoods", "Mazerella", "The Lycaeum", "Emerald Diorama", "Ante Chamber"];
 const CHR=["Poppea", "Giovanna", "Antonio", "Imelda", "Mortaccio", "Cavallo", "Crewmate", "Impostor", "Pasqualina", "Gennaro", "Arca", "Porta", "Lama", "Poe", "Clerici", "Dommario", "Krochi", "Christine", "Pugnala", "Concetta", "Ramba", "O'Sole", "Ambrojoe", "Gallo", "Divano", "Zi'Assunta", "Sigma", "Robbert", "Zi'Appunta", "Troubler", "She-Moon", "Kooleo", "Santa", "Gazebo", "Chula-Reh", "Space Dude", "Miang", "Menya", "Sammy", "Rottin'Ghoul", "Engineer", "Ghost", "Shapeshifter", "Guardian", "Scientist", "Horse", "Bill", "Lance", "Ariana", "Lucia", "Brad", "Browny", "Sheena", "Probotector", "Stanley", "Red Death", "Leda", "Queen Sigma", "Big Trouser", "Avatar Infernas", "Exdash", "Toastie", "Smith", "Random"];

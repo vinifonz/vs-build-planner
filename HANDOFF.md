@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-14 — quick guide live (artifact version 1797288206-0d37, 88 engine checks): pick engine, run log, Arcana chips, tiers. NEXT: unlock plan (characters and Arcanas) · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
+**Status**: OPEN 2026-12-14 — quick guide live with a Goals tab (ranked unlock plan, 10 goals, sourced from the wiki read 2026-12-14; 88 engine checks). NEXT: review new runs (standing), refresh Goals when Vini reports unlocks.
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -89,36 +89,13 @@ builds, strategies and tips.
 - Gaps: no Bloodmoon tier list, no current Arcana ranking, Reddit blocked, YouTube dates
   unreadable.
 
-## NEXT: unlock plan (characters and Arcanas)
+## Done: unlock plan (2026-12-14)
 
-Vini asked (2026-12-14, before /compact): "let's start looking for sarabanda or better characters unlocking
-to get it". He already owns VI Sarabande of Healing (seen on his Randomazzo screen). He then clarified:
-"let's get the best characters or other nice objective". So the goal is the next unlocks in general: best
-characters to unlock or buy, and other worthwhile objectives (Arcanas, Limit Break, Inverse). Do not re-ask.
-Sources already in research/ to start from: steam-3221409140.md lines ~704-707 (quick-start unlock order:
-Christine, Clerici L50 = Divine Bloodline, Concetta, Disco of Gold, Mad Groove in Mad Forest, Silent Old
-Sanctuary in Dairy Plant; buy few characters, each purchase raises all prices 10%), playbook.md lines ~100-125
-and ~185-215 (Cappella Magna boss = Limit Break, Inverse after The Directer, Queen Sigma and Red Death as
-agreed top characters, Krochi survive-20-min unlock).
-
-His save on 2026-12-14 (from his screenshots):
-- Arcanas 4/22: VI Sarabande of Healing, XIII Wicked Season, XVII Lost & Found Painting, XVIII Boogaloo of
-  Illusions. Disco of Gold still locked: needs minute 31 in Inlaid Library (outlast the Reaper), see playbook.
-- Characters playable: Poppea, Christine, Concetta, Giovanna, Cavallo. Unlocked but not bought (silhouettes):
-  Arca, Porta, Poe, Clerici, Dommario, Krochi, Mortaccio, O'Sole. Locked: Lama, Ramba, Pugnala (coffin in Mad
-  Forest). The select screen scrolls; rows below Ambrojoe/Gallo/Divano/Zi'Assunta were not seen.
-- 38,097 gold. PowerUps: all bought except Curse and Reroll (Reroll shows "-"). No Limit Break or Inverse
-  toggles yet (Cappella Magna boss unlocks Limit Break, per playbook).
-- Android free app 1.16.111, all 8 DLCs. The game gets killed when he switches to the browser late in a run.
-
-Do:
-1. Build a ranked unlock plan from research/ (playbook, steam-3221409140 quick-start unlock order,
-   pocketgamer tiers, wiki-gold-farming): which characters to buy or unlock next, which Arcanas next
-   (unlock conditions with sources), and the Limit Break / Inverse path. Fill gaps with a researcher agent;
-   every claim needs a source and read date (AGENTS.md).
-2. Put it in the guide as a "Next unlocks" card (Stages or Tiers tab) and add newly owned Arcanas to
-   OWNED_ARC / ARC_LIST in quick-guide/index.html (with tests if the engine changes).
-3. Publish (get_artifact for base_version, publish_files), `wt done`, update this Status.
+Goals tab in the guide: Krochi, Clerici L50 (Divine Bloodline), minute 31 in Dairy Plant / Inlaid Library /
+Mad Forest (SOS, Disco, Mad Groove), Gallo Tower L80 (Cappella Magna, Great Gospel = Limit Break), Sammy,
+kill the Reaper (Red Death), 10 relics + Directer "Too Easy" (Gracia's Mirror = Inverse), Collection (Queen
+Sigma). Ticks are saved in the phone's localStorage (`vsqg-goals`), so Claude cannot see them: ask Vini.
+When he unlocks a new Arcana, add it to OWNED_ARC (and ARC_LIST/ARC_ORDER if missing) in quick-guide/index.html.
 
 ## Standing: review new runs (after every play session)
 
@@ -151,6 +128,9 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+- 2026-12-14: unlock facts re-sourced from vampire.survivors.wiki (researcher, then a second fetch). Corrected
+  playbook: Krochi = 100,000 total kills (not "survive 20 min"); Inverse = Gracia's Mirror from the first Directer
+  talk, no fight; Limit Break = Great Gospel relic dropped in Cappella Magna, which opens at Gallo Tower L80.
 - 2026-12-14, tiers (Vini asked for insights and tiers to decide smarter): the engine now (1) prefers S-tier
   evolutions among new weapons after "evo:"/owned-partner weapons, (2) picks Arcanas on Arcana screens by
   ARC_ORDER (S Arcanas of steam-3221409140, then Boogaloo, Sapphire Mist, Sarabande), (3) moves an active Arcana's
