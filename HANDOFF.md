@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-14 — quick guide live with a Goals tab (ranked unlock plan, 10 goals, sourced from the wiki read 2026-12-14; 88 engine checks). NEXT: review new runs (standing), refresh Goals when Vini reports unlocks.
+**Status**: OPEN 2026-12-14 — quick guide live with a Goals tab (artifact version 1797288891-3816; ranked unlock plan, 10 goals, sourced from the wiki read 2026-12-14; 88 engine checks). NEXT: review new runs (standing), refresh Goals when Vini reports unlocks.
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
