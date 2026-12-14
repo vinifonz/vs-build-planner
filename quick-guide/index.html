@@ -263,13 +263,16 @@ let sample=null,db=null,assets=null,busy=false,runPicks=[],lastPid=null;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 let run=null;try{run=JSON.parse(lsGet("vsqg-run")||"null")}catch(e){run=null}
+const STG=["Mad Forest", "Inlaid Library", "Dairy Plant", "Gallo Tower", "Il Molise", "Cappella Magna", "Moongolow", "Green Acres", "The Bone Zone", "Whiteout", "Boss Rash", "Bat Country", "Tiny Bridge", "Eudaimonia Machine", "Holy Forbidden", "Astral Stair", "Lake Foscari", "Abyss Foscari", "Mt. Moonspell", "Polus Replica", "Neo Galuga", "Ode to Castlevania", "Red Moon Manor", "The Coop", "Westwoods", "Mazerella", "The Lycaeum", "Emerald Diorama", "Ante Chamber"];
+const CHR=["Poppea", "Giovanna", "Antonio", "Imelda", "Mortaccio", "Cavallo", "Crewmate", "Impostor", "Pasqualina", "Gennaro", "Arca", "Porta", "Lama", "Poe", "Clerici", "Dommario", "Krochi", "Christine", "Pugnala", "Concetta", "Ramba", "O'Sole", "Ambrojoe", "Gallo", "Divano", "Zi'Assunta", "Sigma", "Robbert", "Zi'Appunta", "Troubler", "She-Moon", "Kooleo", "Santa", "Gazebo", "Chula-Reh", "Space Dude", "Miang", "Menya", "Sammy", "Rottin'Ghoul", "Engineer", "Ghost", "Shapeshifter", "Guardian", "Scientist", "Horse", "Bill", "Lance", "Ariana", "Lucia", "Brad", "Browny", "Sheena", "Probotector", "Stanley", "Red Death", "Leda", "Queen Sigma", "Big Trouser", "Avatar Infernas", "Exdash", "Toastie", "Smith", "Random"];
 const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 
 function renderRun(){
   const b=$("runbar");
   if(!db){b.innerHTML="";return}
   if(!run){
-    b.innerHTML=`<div class="row"><input type="text" id="rStage" placeholder="Stage, e.g. Gallo Tower" aria-label="Stage"><input type="text" id="rChar" placeholder="Character, e.g. Poppea" aria-label="Character"></div><button type="button" id="rStart">Start run log</button>`;
+    b.innerHTML=`<div class="row"><input type="search" id="rStage" list="stgL" autocomplete="off" placeholder="Stage: type to search" aria-label="Stage"><input type="search" id="rChar" list="chrL" autocomplete="off" placeholder="Character: type to search" aria-label="Character"></div><datalist id="stgL">${STG.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="chrL">${CHR.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><button type="button" id="rStart">Start run log</button>`;
+    $("rStage").value=lsGet("vsqg-lastStage")||"";$("rChar").value=lsGet("vsqg-lastChar")||"";
     $("rStart").addEventListener("click",startRun);return}
   b.innerHTML=`<div class="runon"><span><b>Logging:</b> <span id="rLabel"></span></span><button type="button" id="rEnd">End run</button></div>
   <div id="endForm" hidden><div class="row" style="margin-top:8px"><select id="eRes" aria-label="Result"><option>Died</option><option>Cleared</option><option>Quit</option></select><input type="text" id="eMin" placeholder="Time, e.g. 14:30" aria-label="Time"></div><textarea id="eNote" placeholder="Anything to note about the run?"></textarea><button type="button" id="eSave" style="margin-top:8px">Save and end</button></div>`;
@@ -280,7 +283,7 @@ function renderRun(){
 async function startRun(){
   const r={id:newId(),stage:$("rStage").value.trim().slice(0,60),character:$("rChar").value.trim().slice(0,60),started:Date.now()};
   try{await db.doc("runs/"+r.id).set({stage:r.stage,character:r.character,started:r.started,dlc:st.dlc,prog:st.prog,result:"",endTime:"",notes:"",ended:0});
-    run=r;runPicks=[];lsSet("vsqg-run",JSON.stringify(r));renderRun();loadLog();
+    run=r;runPicks=[];lsSet("vsqg-run",JSON.stringify(r));lsSet("vsqg-lastStage",r.stage);lsSet("vsqg-lastChar",r.character);renderRun();loadLog();
   }catch(e){show("Could not start the run log. Try again.",true)}
 }
 async function endRun(){
