@@ -48,6 +48,12 @@ builds, strategies and tips.
   Stages open: Mad Forest, Inlaid Library, Dairy Plant, Gallo Tower, Il Molise, Green Acres,
   Bone Zone, Whiteout, Mt. Moonspell, Red Moon Manor, Lake Foscari, Polus Replica, Neo Galuga,
   Castlevania. Toggles: Hyper, Hurry (on), Arcanas. No Limit Break or Inverse toggle yet.
+- Run log (2026-12-14): the page declares `db` + `assets` + `sample`. Collections: `runs`
+  (stage, character, started, result, endTime, notes) and `picks` (runId, at, answer, pick,
+  verdict followed/other, other, assetId = screenshot). Review: db_query slug
+  0bbf070e-734d-46d8-9f2b-6935698e7818 on `runs` ordered -started and `picks` where runId;
+  read_asset with assetId to see a screenshot. Look for verdict "other" first: those are
+  the picks Vini overrode, the best signal for fixing the prompt in `quick-guide/index.html`.
 - Open: DLC owned and save progress are ticked inside the page (stored on his phone, not here).
   Screenshot reading untested on his phone.
 - Gaps: no Bloodmoon tier list, no current Arcana ranking, Reddit blocked, YouTube dates
