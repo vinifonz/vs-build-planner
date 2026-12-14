@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-Status: OPEN · research kickoff steps 1-3 and 5 DONE 2026-12-14; step 4 waits on Vini · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
+**Status**: OPEN 2026-12-14 — research done, data.js refresh dropped; quick guide live and tested (22 engine checks). NEXT: three-reviewer pass on the pick system · created 2026-12-14 · repo: https://github.com/vinifonz/vs-build-planner
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -56,10 +56,38 @@ builds, strategies and tips.
   the picks Vini overrode, the best signal for fixing the prompt in `quick-guide/index.html`.
   Picks are decided in code (`/*ENGINE*/` block); Claude only reads the screen. Test every
   engine change with `node quick-guide/test-engine.mjs` and add the real screen as a case.
-- Open: DLC owned and save progress are ticked inside the page (stored on his phone, not here).
-  Screenshot reading untested on his phone.
+- Quick guide state (main 8783c0b, artifact version 1797274260-036f): screenshot reading WORKS on
+  his phone (12+ real picks logged in run 46c6a610, Gallo Tower / Poppea). Engine fixes from that
+  run: run inventory from earlier screens (stops icon misreads, e.g. Song of Mana read as Magic
+  Wand), owned weapons ordered by evolution readiness, Pentagram unlock goal (to level 7, off via
+  "Christine unlocked" tick in My setup) that never drives partner-passive picks, free-passive-slot
+  and Skip fallbacks, strong new passives (PREF list) beat weak owned ones, verdict inferred when
+  the next screen shows the pick owned, "Copy for Claude" button. `node quick-guide/test-engine.mjs`
+  = 22 checks, all built from real screens; each fix was proven to fail its check when removed.
+- Known limits: the engine knows only RECS recipes and a hand-made passive list (PASS, PREF);
+  no Arcana, chest or merchant logic (falls back to Claude's own pick); START main weapons only
+  for the 6 owned base characters; Mannajja recipe is from model knowledge, not a cited source.
 - Gaps: no Bloodmoon tier list, no current Arcana ranking, Reddit blocked, YouTube dates
   unreadable.
+
+## NEXT: three-reviewer pass on the pick system
+
+Vini asked (2026-12-14): run the quick guide "through Fable, Astra and Neon for an ultimate
+improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block) and
+`quick-guide/test-engine.mjs`, judged against the real run log.
+
+1. Read the run log first (db_query `picks` where runId 46c6a610-8811-4f60-b1df-2a3c941fd5a9,
+   plus any newer run) so every reviewer gets real screens, not invented ones.
+2. Write one read-only brief (subagent-brief) with the goal "find where the pick rules give a
+   wrong or weak pick for a phone player, and what to add", the 22 test cases, the known limits
+   above and `research/playbook.md` as the game-knowledge source. Dispatch in parallel:
+   - **Fable**: the `consultant` agent (design of the rule order and the inventory model).
+   - **Astra**: Codex `-m gpt-6-astra` via the `second-opinion` agent (rule bugs, edge cases).
+   - **Neon**: Gemini 4 Neon medium per `~/.claude/reference/review-dispatch.md` (reviewer).
+3. Verify each finding against the code and a real screen before acting; turn each accepted
+   one into a failing test case first, then fix, then prove red-without-fix as before.
+4. Republish with publish_files (slug above, base_version from get_artifact), `wt done`, and
+   update this Status.
 
 ## Decisions log
 
@@ -72,3 +100,8 @@ builds, strategies and tips.
   browser or API credentials.
 - 2026-12-14: planner `data.js` refresh dropped. Vini disliked the planner; replaced by the
   phone quick guide (screenshot of the level-up screen to Claude, evolution search, builds).
+- 2026-12-14: picks moved from the prompt into deterministic code; Claude only reads the screen
+  as JSON. Reason: prompt-only rules kept giving inconsistent picks (Knife, Hollow Heart,
+  Attractorb misses); code rules are testable against real screens.
+- 2026-12-14: Pentagram kept only as an unlock goal (Christine, then Wicked Season); it is
+  excluded from evolution planning until Vini ticks "Christine unlocked".
