@@ -610,8 +610,9 @@ async function loadLog(){
       if(!run&&$("rStage")&&!$("rStage").value&&!$("rChar").value){$("rStage").value=lastRunDoc.stage;$("rChar").value=lastRunDoc.character;$("rChar").dispatchEvent(new Event("input"))}}
     const by={};ps.docs.forEach(d=>{const x=d.data();(by[x.runId]=by[x.runId]||[]).push(x)});
     if(rs.empty){$("loglist").innerHTML=`<p class="note">No runs yet. Start one above the screenshot button.</p>`;return}
-    $("loglist").innerHTML=rs.docs.map(d=>{const r=d.data(),p=by[d.id]||[],f=p.filter(x=>x.verdict==="followed").length,o=p.filter(x=>x.verdict==="other").length;
-      return `<div class="logrow"><span><b>${esc(r.stage||"?")}</b> · ${esc(r.character||"?")}<br><span class="meta">${esc(new Date(r.started).toLocaleString())}${r.notes?" · "+esc(r.notes):""}</span></span><span>${r.result?`<span class="ok">${esc(r.result)}${r.endTime?" "+esc(r.endTime):""}</span>`:"In progress"}<br><span class="meta">${p.length} picks · ${f} taken · ${o} changed</span></span></div>`}).join("");
+    const wasOpen=!!($("logBox")&&$("logBox").open),r0=rs.docs[0].data();
+    $("loglist").innerHTML=`<details id="logBox" ${wasOpen?"open":""}><summary>Last ${rs.docs.length} run${rs.docs.length===1?"":"s"} · latest: ${esc(r0.stage||"?")} · ${esc(r0.result||"in progress")}</summary>`+rs.docs.map(d=>{const r=d.data(),p=by[d.id]||[],f=p.filter(x=>x.verdict==="followed").length,o=p.filter(x=>x.verdict==="other").length;
+      return `<div class="logrow"><span><b>${esc(r.stage||"?")}</b> · ${esc(r.character||"?")}<br><span class="meta">${esc(new Date(r.started).toLocaleString())}${r.notes?" · "+esc(r.notes):""}</span></span><span>${r.result?`<span class="ok">${esc(r.result)}${r.endTime?" "+esc(r.endTime):""}</span>`:"In progress"}<br><span class="meta">${p.length} picks · ${f} taken · ${o} changed</span></span></div>`}).join("")+"</details>";
   }catch(e){$("loglist").innerHTML=`<p class="note">Could not load the log right now.</p>`}
 }
 
