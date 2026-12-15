@@ -105,7 +105,7 @@ select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var
       Photo of other phone
     </button>
     </div>
-    <div id="camBox"><video id="camV" playsinline muted></video><div class="row"><button class="big alt" id="camX" type="button">Cancel</button><button class="big" id="camSnap" type="button">Take photo</button></div><button class="big alt" id="camApp" type="button" style="margin:0 12px 12px;width:auto;min-height:48px;font-size:15px">Use the phone's camera app</button></div>
+    <div id="camBox"><video id="camV" playsinline muted></video><div class="row"><button class="big alt" id="camX" type="button">Cancel</button><button class="big alt" id="camFlip" type="button" hidden>Flip</button><button class="big" id="camSnap" type="button">Take photo</button></div><button class="big alt" id="camApp" type="button" style="margin:0 12px 12px;width:auto;min-height:48px;font-size:15px">Use the phone's camera app</button></div>
     <img id="shot" alt="Your screenshot">
     <textarea id="extra" placeholder="Optional: character, minute (e.g. Poppea, 12:00)"></textarea>
     <div class="answer" id="ans" aria-live="polite"></div>
@@ -716,14 +716,23 @@ $("otherSave").addEventListener("click",()=>verdict("other",$("otherTxt").value.
 
 $("go").addEventListener("click",()=>$("file").click());
 // In-page camera asks for the back camera itself: Android's camera app ignores capture="environment" and reopens the last-used lens.
-let camStream=null;
+let camStream=null,camIds=[],camIdx=-1;
 function camClose(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$("camBox").style.display="none"}
+async function camStart(c){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:c});$("camV").srcObject=camStream;$("camV").play().catch(()=>{})} // never await play(): it can stay pending
+const isFront=st=>{const t=st&&st.getVideoTracks()[0],f=t&&t.getSettings&&t.getSettings().facingMode,l=t?t.label:"";return f==="user"||/front|frontal|selfie|facing front/i.test(l)};
 async function camOpen(){
   const md=navigator.mediaDevices;if(!md||!md.getUserMedia){$("cam").click();return}
-  try{camStream=await md.getUserMedia({audio:false,video:{facingMode:{exact:"environment"},width:{ideal:1920},height:{ideal:1080}}})}
-  catch(e){try{camStream=await md.getUserMedia({audio:false,video:{facingMode:"environment"}})}catch(e2){camStream=null;$("cam").click();return}}
-  $("camV").srcObject=camStream;$("camBox").style.display="flex";try{await $("camV").play()}catch(e){}
+  try{await camStart({facingMode:{exact:"environment"},width:{ideal:1920},height:{ideal:1080}})}
+  catch(e){try{await camStart({facingMode:"environment"})}catch(e2){camStream=null;$("cam").click();return}}
+  $("camBox").style.display="flex";
+  // Some Android views ignore facingMode: after permission the lens names are readable, so pick the back one by name.
+  try{const ds=(await md.enumerateDevices()).filter(d=>d.kind==="videoinput");camIds=ds.map(d=>d.deviceId);
+    const cur=camStream.getVideoTracks()[0].getSettings().deviceId;camIdx=Math.max(0,camIds.indexOf(cur));
+    if(isFront(camStream)&&ds.length>1){const back=ds.find(d=>/back|rear|environment|traseira/i.test(d.label))||ds.find(d=>d.deviceId!==cur);
+      await camStart({deviceId:{exact:back.deviceId},width:{ideal:1920},height:{ideal:1080}});camIdx=camIds.indexOf(back.deviceId)}}catch(e){}
+  $("camFlip").hidden=camIds.length<2;
 }
+$("camFlip").addEventListener("click",async()=>{if(camIds.length<2)return;camIdx=(camIdx+1)%camIds.length;try{await camStart({deviceId:{exact:camIds[camIdx]},width:{ideal:1920},height:{ideal:1080}})}catch(e){}});
 $("goCam").addEventListener("click",camOpen);
 $("camX").addEventListener("click",camClose);
 $("camApp").addEventListener("click",()=>{camClose();$("cam").click()});
