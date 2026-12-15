@@ -58,6 +58,12 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 @media(max-width:480px){.stage{grid-template-columns:1fr}}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin-bottom:8px}
 .runon{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.runbtn{width:100%;min-height:52px;font-size:18px}
+.runlabel{margin:0 0 8px}
+.endbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.endbtns button{min-height:52px}
+#runMsg{margin:6px 0 0;min-height:1em}
+#arcBox{margin-top:8px}
 .fb{display:flex;flex-wrap:wrap;gap:8px}
 .fb[hidden],#endForm[hidden],#otherBox[hidden]{display:none}
 select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 10px}
@@ -505,33 +511,41 @@ function arcBlock(character,taken){
   return tip+`<div class="chips">${ARC_LIST.map(a=>`<label><input type="checkbox" class="arcChk" value="${esc(a)}"${taken.includes(a)?" checked":""}>${esc((ARC_NUM[a]?ARC_NUM[a]+" ":"")+a)}</label>`).join("")}</div>`;
 }
 function wireArc(onChange){document.querySelectorAll(".arcChk").forEach(c=>c.addEventListener("change",()=>onChange([...document.querySelectorAll(".arcChk")].filter(x=>x.checked).map(x=>x.value))))}
+function runMsg(t,err){const m=$("runMsg");if(m){m.textContent=t||"";m.style.color=err?"var(--red)":""}}
 function renderRun(){
   const b=$("runbar");
-  if(!db){b.innerHTML="";return}
+  if(!db){b.innerHTML="";b.dataset.mode="";return}
+  const mode=run?"run:"+run.id:"none";
+  if(b.dataset.mode===mode){if(run&&$("rLabel"))$("rLabel").textContent=`${run.stage||"?"} · ${run.character||"?"} · ${runPicks.length} picks`;return}
+  b.dataset.mode=mode;
   if(!run){
-    b.innerHTML=`<div class="row"><input type="search" id="rStage" list="stgL" autocomplete="off" placeholder="Stage: type to search" aria-label="Stage"><input type="search" id="rChar" list="chrL" autocomplete="off" placeholder="Character: type to search" aria-label="Character"></div><datalist id="stgL">${STG.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="chrL">${CHR.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><div id="arcPre"></div><button type="button" id="rStart">Start run log</button>`;
+    b.innerHTML=`<div class="row"><input type="search" id="rStage" list="stgL" autocomplete="off" placeholder="Stage: type to search" aria-label="Stage"><input type="search" id="rChar" list="chrL" autocomplete="off" placeholder="Character: type to search" aria-label="Character"></div><datalist id="stgL">${STG.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="chrL">${CHR.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><button type="button" class="runbtn" id="rStart">Start run log</button><p class="note" id="runMsg" aria-live="polite"></p><div id="arcPre"></div>`;
     $("rStage").value=lsGet("vsqg-lastStage")||"";$("rChar").value=lsGet("vsqg-lastChar")||"";
     const pre=()=>{$("arcPre").innerHTML=$("rChar").value.trim()?arcBlock($("rChar").value,pendingArc):"";wireArc(t=>{pendingArc=t;pre()})};
     $("rChar").addEventListener("input",pre);$("rChar").addEventListener("change",pre);pre();
     $("rStart").addEventListener("click",startRun);return}
-  b.innerHTML=`<div class="runon"><span><b>Logging:</b> <span id="rLabel"></span></span><button type="button" id="rEnd">End run</button></div><div id="arcOn"></div>
-  <div id="endForm" hidden><div class="row" style="margin-top:8px"><select id="eRes" aria-label="Result"><option>Died</option><option>Cleared</option><option>Quit</option></select><input type="text" id="eMin" placeholder="Time, e.g. 14:30" aria-label="Time"></div><textarea id="eNote" placeholder="Anything to note about the run?"></textarea><button type="button" id="eSave" style="margin-top:8px">Save and end</button></div>`;
+  b.innerHTML=`<p class="runlabel"><b>Logging:</b> <span id="rLabel"></span></p><button type="button" class="runbtn" id="rEnd" aria-expanded="false">End run</button>
+  <div id="endForm" hidden><div class="row" style="margin-top:8px"><input type="text" id="eMin" placeholder="Time, e.g. 14:30 (optional)" aria-label="Time"><input type="text" id="eNote" placeholder="Note (optional)" aria-label="Note"></div><p class="note" style="margin:0 0 6px">How did it end? Tap one to save:</p><div class="endbtns"><button type="button" data-res="Died">Died</button><button type="button" data-res="Cleared">Cleared</button><button type="button" data-res="Quit">Quit</button></div></div>
+  <p class="note" id="runMsg" aria-live="polite"></p><details id="arcBox"><summary id="arcSum"></summary><div id="arcOn"></div></details>`;
   $("rLabel").textContent=`${run.stage||"?"} · ${run.character||"?"} · ${runPicks.length} picks`;
-  const on=()=>{$("arcOn").innerHTML=arcBlock(run.character,run.arcanas||[]);wireArc(async t=>{run.arcanas=t;lsSet("vsqg-run",JSON.stringify(run));on();try{await db.doc("runs/"+run.id).update({arcanas:t})}catch(e){}})};on();
-  $("rEnd").addEventListener("click",()=>{$("endForm").hidden=!$("endForm").hidden});
-  $("eSave").addEventListener("click",endRun);
+  const on=()=>{const t=run.arcanas||[];$("arcSum").textContent="Arcanas: "+(t.length?t.join(", "):"none ticked");$("arcOn").innerHTML=arcBlock(run.character,t);wireArc(async t=>{run.arcanas=t;lsSet("vsqg-run",JSON.stringify(run));on();try{await db.doc("runs/"+run.id).update({arcanas:t})}catch(e){runMsg("Could not save the Arcanas. Try again.",true)}})};on();
+  $("rEnd").addEventListener("click",()=>{const f=$("endForm");f.hidden=!f.hidden;$("rEnd").setAttribute("aria-expanded",String(!f.hidden));$("rEnd").textContent=f.hidden?"End run":"Keep logging";runMsg("")});
+  document.querySelectorAll(".endbtns button").forEach(x=>x.addEventListener("click",()=>endRun(x.dataset.res)));
 }
 async function startRun(){
-  if(!$("rChar").value.trim()){$("rChar").focus();$("rChar").placeholder="Pick a character first";return}
+  if(!$("rChar").value.trim()){$("rChar").focus();runMsg("Pick a character first.",true);return}
+  const btn=$("rStart");btn.disabled=true;btn.textContent="Starting...";
   const r={id:newId(),stage:$("rStage").value.trim().slice(0,60),character:$("rChar").value.trim().slice(0,60),started:Date.now(),arcanas:pendingArc.slice()};
   try{await db.doc("runs/"+r.id).set({stage:r.stage,character:r.character,started:r.started,arcanas:r.arcanas,dlc:st.dlc,prog:st.prog,result:"",endTime:"",notes:"",ended:0});
-    run=r;runPicks=[];pendingArc=[];lsSet("vsqg-run",JSON.stringify(r));lsSet("vsqg-lastStage",r.stage);lsSet("vsqg-lastChar",r.character);renderRun();loadLog();
-  }catch(e){show("Could not start the run log. Try again.",true)}
+    run=r;runPicks=[];pendingArc=[];lsSet("vsqg-run",JSON.stringify(r));lsSet("vsqg-lastStage",r.stage);lsSet("vsqg-lastChar",r.character);renderRun();runMsg("Run log started.");loadLog();
+  }catch(e){btn.disabled=false;btn.textContent="Start run log";runMsg("Could not start the run log. Check the connection and tap again.",true)}
 }
-async function endRun(){
-  try{await db.doc("runs/"+run.id).update({result:$("eRes").value,endTime:$("eMin").value.trim().slice(0,10),notes:$("eNote").value.trim().slice(0,500),ended:Date.now()});
-    run=null;runPicks=[];lsSet("vsqg-run",null);renderRun();loadLog();
-  }catch(e){show("Could not save the end of the run. Try again.",true)}
+async function endRun(res){
+  const bs=[...document.querySelectorAll(".endbtns button")];bs.forEach(x=>x.disabled=true);runMsg("Saving...");
+  const old=run;
+  try{await db.doc("runs/"+old.id).update({result:res,endTime:$("eMin").value.trim().slice(0,10),notes:$("eNote").value.trim().slice(0,500),ended:Date.now()});
+    run=null;runPicks=[];lsSet("vsqg-run",null);renderRun();runMsg(`Saved: ${old.stage||"run"} · ${old.character||""} · ${res}.`);loadLog();
+  }catch(e){bs.forEach(x=>x.disabled=false);runMsg("Could not save. Check the connection and tap again.",true)}
 }
 async function loadRunPicks(){
   if(!db||!run)return;
