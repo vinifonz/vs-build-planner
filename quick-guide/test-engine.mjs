@@ -189,7 +189,9 @@ chk("with Wicked Season: Crown over Attractorb", pc([N("Attractorb","passive"),N
 chk("with Boogaloo: Candelabrador over Duplicator", pc([N("Duplicator","passive"),N("Candelabrador","passive")],["Boogaloo of Illusions"])==="Candelabrador");
 chk("no Arcana: Duplicator over Candelabrador", pc([N("Candelabrador","passive"),N("Duplicator","passive")],[])==="Duplicator");
 const pw=decide({screen:"levelup",options:[N("Santa Water","weapon"),N("Garlic","weapon"),N("Santa Javelin","weapon")],ownedWeapons:["Shadow Pinion"],ownedPassives:[],weaponCount:1,timer:"00:20",controls:{skip:2}},"Concetta",{inv:{w:[],p:[],lv:{}},goalsDone:true});
-chk("new weapons, no partner owned: the S-tier one (Santa Javelin -> Seraphic Cry) over earlier recipes", pw.pick==="Santa Javelin"&&/S tier/.test(pw.rule));
+// 2026-12-15: S tier no longer decides alone. Shadow Pinion only hits ahead, so Santa Water (close defense, Attractorb a top
+// passive) beats Santa Javelin.
+chk("new weapons, no partner owned: Santa Water fills the close gap and a second choice is named", pw.pick==="Santa Water"&&/Second choice: /.test(pw.rule));
 chk("run Arcanas come from the run's Arcana screens and the note", runArcanas([{pick:"XIII - Wicked Season",read:J({screen:"arcana",options:[{name:"XIII - Wicked Season"}]})}],"took Boogaloo of Illusions").join()==="Wicked Season,Boogaloo of Illusions");
 // Slot counts never drop in a run (Impostor, Dairy Plant, 2026-12-15): 07:19 read 4 weapons, 08:09 the reader dropped one.
 const imp719={screen:"levelup",options:[N("Mini Impostor","weapon"),N("Cross","weapon"),N("Song of Mana","weapon")],ownedWeapons:["Mini Impostor","Magic Wand","Shadow Pinion","Axe"],ownedPassives:["Wings","Empty Tome","Duplicator","Candelabrador"],weaponCount:4,passiveCount:4,timer:"07:19",controls:{reroll:1,skip:1,banish:6}};
@@ -245,5 +247,22 @@ LB=decideLimit(lb([["Mannajja","Amount","+1"]]),"Poppea",{});
 chk("Limit Break: never tap RANDOM", /RANDOM/.test(LB.rule));
 LB=decideLimit({screen:"limitbreak",options:[{name:"Bloody Tear",stat:"Might +0.5%",level:14},{name:"Bloody Tear Area +2.5%",level:14}]},"Antonio",{});
 chk("Limit Break: stat read from the name or a combined stat text", /Area/.test(LB.pick));
+
+
+// Smarter new-weapon choice (2026-12-15): coverage synergy, phone aiming, runner-up, r31 slot reserve.
+const nw=(opts,ow,op,extra)=>({screen:"levelup",options:opts.map(n=>({name:n,level:0,isNew:true,kind:"weapon"})),ownedWeapons:ow,ownedPassives:op||[],weaponCount:ow.length,passiveCount:(op||[]).length,timer:"00:10",controls:{reroll:null,skip:2,banish:6},...extra});
+let NW=decide(nw(["Cross","Knife","Lightning Ring"],["Song of Mana"]),"Poppea",{objective:"r31"});
+chk("real Poppea Mad Forest 00:00 r31: Cross, Knife, Lightning Ring -> not Knife", NW.pick&&NW.pick!=="Knife");
+chk("new-weapon answer names a second choice", /Second choice: /.test(NW.rule));
+NW=decide(nw(["Axe","Knife","Lightning Ring"],["Pentagram","Whip"]),"Christine",{});
+chk("real Christine 00:10 (Pentagram, Whip): Knife not picked (Whip already covers the front)", NW.pick!=="Knife");
+NW=decide(nw(["Garlic","Magic Wand","Knife"],["Whip"]),"Antonio",{});
+chk("nothing guards close (Whip only): Garlic or Magic Wand, not Knife", NW.pick!=="Knife"&&/Second choice/.test(NW.rule));
+NW=decide(nw(["Knife","Santa Water"],["Axe","Magic Wand","Holy Wand"],["Empty Tome","Candelabrador","Clover","Armor","Attractorb"]),"",{});
+chk("both evo-ready (Bracer missing, Attractorb owned): Santa Water", NW.pick==="Santa Water");
+NW=decide((()=>{const r=nw(["Fire Wand","Knife"],["Song of Mana","Cross","Santa Water","Whip"],["Spinach"]);r.options[0].evo=true;return r})(),"Poppea",{objective:"r31"});
+chk("r31 with 4 weapons: even an evo-ready Fire Wand waits, the last 2 slots are for Laurel and Clock Lancet", NW.pick!=="Knife"&&NW.pick!=="Fire Wand");
+NW=decide((()=>{const r=nw(["Fire Wand","Knife"],["Song of Mana","Cross","Santa Water","Whip"],["Spinach"]);r.options[0].evo=true;return r})(),"Poppea",{});
+chk("same screen without the r31 goal: evo-ready Fire Wand is fine", NW.pick==="Fire Wand");
 
 process.exit(bad?1:0);

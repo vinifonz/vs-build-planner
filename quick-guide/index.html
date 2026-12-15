@@ -374,6 +374,12 @@ function inventory(picks){
   // Slots never empty during a run: the highest count read so far is a floor for later screens.
   return {w:[...w],p:[...p],lv,maxW,maxP};
 }
+// Where each weapon hits, for coverage synergy: a new weapon that covers a gap in the build is worth more.
+// "front" weapons fire only where you face, which is harder with a phone thumb stick.
+const COVER={songofmana:"updown",axe:"updown",whip:"sides",knife:"front",shadowpinion:"front",magicwand:"aimed",cross:"aimed",
+ runetracer:"screen",firewand:"screen",lightningring:"screen",pentagram:"screen",bone:"screen",cherrybomb:"screen",
+ garlic:"close",kingbible:"close",santawater:"close",laurel:"close",peachone:"close",ebonywings:"close",clocklancet:"screen"};
+const COVER_TXT={updown:"up and down",sides:"left and right",front:"only where you face",aimed:"the nearest enemy",screen:"the whole screen",close:"right around you"};
 function decide(rd,character,ctx){
   // Nothing evolves before the first boss chest at 10:00: an evolved name in the rows then is a misread of its base.
   const mm=/^(\d+):/.exec(String(rd&&rd.timer||""));
@@ -417,9 +423,30 @@ function decide(rd,character,ctx){
   const syn=new Set((ctx.arcanas||[]).flatMap(a=>ARC_SYN[a]||[]).map(norm)),synA=n=>(ctx.arcanas||[]).find(a=>(ARC_SYN[a]||[]).some(x=>norm(x)===norm(n)));
   // An Arcana's own items move up to just after Empty Tome.
   const rank=n=>{const i=RANK.findIndex(r=>norm(r)===norm(n)),b=i<0?RANK.length:i;return boost(n)>=0?-1+boost(n)*0.1:syn.has(norm(n))&&b>0?0.5:b};
-  const newWeapon=()=>opts.filter(x=>x.isNew&&x.kind==="weapon"&&!goal(x.name)&&P[norm(x.name)]&&!P[norm(x.name)].noevo).sort((a,b)=>{
-      const pa=a.evo||op.includes(norm(P[norm(a.name)].passive))?1:0,pb=b.evo||op.includes(norm(P[norm(b.name)].passive))?1:0;
-      return (pb-pa)||(sTier(b.name)-sTier(a.name))||(RECS.findIndex(r=>norm(r[0])===norm(a.name))-RECS.findIndex(r=>norm(r[0])===norm(b.name)))})[0];
+  // Score each new weapon: evolution partner owned, S tier, a coverage gap filled, phone aiming, Arcana synergy.
+  const baseOf=w=>E[w]&&E[w].length===1?E[w][0]:w,covOf=w=>COVER[baseOf(w)];
+  const have=new Set(ow.map(covOf).filter(Boolean));if(have.has("sides"))have.add("front"); // Whip already hits where you face
+  const wScore=x=>{const n=norm(x.name),p=P[n],r=[];let v=0;const c=COVER[n];
+    if(x.evo||op.includes(norm(p.passive))){v+=4;r.push(`you own ${p.passive}, so it becomes ${p.evo} at level 8`)}
+    else if(RANK.slice(0,6).some(q=>norm(q)===norm(p.passive))){v+=1;r.push(`its partner ${p.passive} is a strong passive anyway`)}
+    else r.push(`needs ${p.passive} to evolve`);
+    if(sTier(x.name)){v+=2;r.push(`${String(p.evo).split(",")[0]} is S tier`)}
+    if(c&&!have.has(c)){v+=2;r.push(c==="front"?"nothing in your build hits straight ahead yet":`it covers ${COVER_TXT[c]}, which your weapons leave open`)}
+    else if(c&&have.has(c)){r.push(`it overlaps what you have (${COVER_TXT[c]})`)}
+    if(c==="close"&&!have.has("close")&&ctx.objective==="r31"){v+=1;r.push("close defense matters most for a minute-31 run")}
+    if(c==="front"){v-=1;r.push("but it fires only where you face, harder on a phone")}
+    if(syn.has(n)){v+=2;r.push(`it powers your ${synA(x.name)} Arcana`)}
+    return {o:x,v,r}};
+  let wRank=[];
+  const newWeapon=()=>{wRank=opts.filter(x=>x.isNew&&x.kind==="weapon"&&!goal(x.name)&&P[norm(x.name)]&&!P[norm(x.name)].noevo).map(wScore)
+      .sort((a,b)=>(b.v-a.v)||(RECS.findIndex(r=>norm(r[0])===norm(a.o.name))-RECS.findIndex(r=>norm(r[0])===norm(b.o.name))));
+    // Two weapons already and nothing here scores above zero: better to skip than fill a slot.
+    return wRank[0]&&(wRank[0].v>0||nW<2)?wRank[0].o:undefined};
+  const wWhy=o=>{const a=wRank.find(x=>x.o===o),b=wRank.find(x=>x.o!==o);
+    return `${o.name}: ${a?a.r.join("; "):"a new weapon"}.`+(b?` Second choice: ${b.o.name} (${b.r.join("; ")}).`:"")};
+  // Weapons the run goal still needs (Laurel, Clock Lancet for minute 31) keep their slots free.
+  const resW=obj.want.filter(w=>!ow.includes(norm(w))&&!opts.some(x=>!x.isNew&&norm(x.name)===norm(w))).length;
+  const cap3=Math.min(3,6-resW),cap4=Math.min(4,6-resW),cap6=6-resW;
   let o,rule;
   if(nW<6&&(o=find(x=>x.isNew&&wantW(x.name))))rule=`Run goal (${obj.label.split(" (")[0]}): grab ${o.name} now. ${obj.tip.split(";")[0]}.`;
   else if(o=find(x=>owned(x)&&x.kind==="weapon"&&x.level>=8&&lvOf(norm(x.name))<8&&P[norm(x.name)]&&!P[norm(x.name)].noevo&&!goal(x.name)&&op.includes(norm(P[norm(x.name)].passive))))rule=`Evolution ready: this takes it to level 8 and you own ${P[norm(o.name)].passive}, so the next boss chest makes ${P[norm(o.name)].evo}.`;
@@ -433,19 +460,19 @@ function decide(rd,character,ctx){
       const pa=P[norm(a.name)]&&op.includes(norm(P[norm(a.name)].passive))?1:0,pb=P[norm(b.name)]&&op.includes(norm(P[norm(b.name)].passive))?1:0;
       const ga=goal(a.name)&&a.level>goal(a.name).level?1:0,gb=goal(b.name)&&b.level>goal(b.name).level?1:0;
       return (ga-gb)||(pb-pa)||(b.level-a.level)})[0])rule=P[norm(o.name)]&&op.includes(norm(P[norm(o.name)].passive))?`A weapon you own whose evolution passive you already have; at level 8 it can become ${P[norm(o.name)].evo}.`:"A weapon you own; weapon levels add the most damage.";
-  else if(nW<4&&(o=find(x=>x.isNew&&goal(x.name))))rule=`Unlock goal: ${goal(o.name).why}.`;
-  else if(nW<3&&(o=newWeapon()))rule=`New weapon with an evolution plan (needs ${P[norm(o.name)].passive}); you only have ${nW} weapon${nW===1?"":"s"}.${sTier(o.name)?" Its evolution "+P[norm(o.name)].evo+" is S tier.":""}`;
+  else if(nW<cap4&&(o=find(x=>x.isNew&&goal(x.name))))rule=`Unlock goal: ${goal(o.name).why}.`;
+  else if(nW<cap3&&(o=newWeapon()))rule=`You have ${nW} weapon${nW===1?"":"s"}, so take a new one. `+wWhy(o);
   else if(o=opts.filter(x=>x.kind==="passive"&&!avoid(x.name)&&(owned(x)||freeP-1>=reserve||norm(x.name)==="emptytome")).sort((a,b)=>rank(a.name)-rank(b.name)||(owned(b)-owned(a)))[0])
     rule=norm(o.name)==="emptytome"?"Empty Tome: all your weapons fire faster. The endgame guide calls it the best stat in the game.":synA(o.name)?`${o.name} powers your ${synA(o.name)} Arcana${owned(o)?", and you already own it":""}.`:owned(o)?"The best passive on screen, and you already own it, so it costs no new slot.":norm(o.name)==="clover"?"Best passive on screen. Luck also gives a chance of 4 choices per level-up.":"The best passive on screen, and you have a free passive slot.";
-  else if(nW<4&&(o=newWeapon()))rule=`New weapon with an evolution plan (needs ${P[norm(o.name)].passive}).${sTier(o.name)?" Its evolution "+P[norm(o.name)].evo+" is S tier.":""}`;
-  else if(nW<4&&(o=find(x=>x.isNew&&x.kind==="weapon"&&!goal(x.name))))rule="A new weapon: you still have room for a 4th.";
-  else if(nW<6&&(o=opts.find(x=>x.isNew&&x.kind==="weapon"&&P[norm(x.name)]&&!P[norm(x.name)].noevo&&(freeP===0?(x.evo||op.includes(norm(P[norm(x.name)].passive))):x.evo&&op.includes(norm(P[norm(x.name)].passive))))))rule=freeP===0?`Your passive slots are full and you already own ${P[norm(o.name)].passive}, so this weapon can still evolve into ${P[norm(o.name)].evo}.`:`The game marks this card "evo:" and you already own ${P[norm(o.name)].passive}, so it can evolve into ${P[norm(o.name)].evo} without using a passive slot.`;
+  else if(nW<cap4&&(o=newWeapon()))rule=wWhy(o);
+  else if(nW<cap4&&(o=find(x=>x.isNew&&x.kind==="weapon"&&!goal(x.name))))rule="A new weapon: you still have room.";
+  else if(nW<cap6&&(o=opts.find(x=>x.isNew&&x.kind==="weapon"&&P[norm(x.name)]&&!P[norm(x.name)].noevo&&(freeP===0?(x.evo||op.includes(norm(P[norm(x.name)].passive))):x.evo&&op.includes(norm(P[norm(x.name)].passive))))))rule=freeP===0?`Your passive slots are full and you already own ${P[norm(o.name)].passive}, so this weapon can still evolve into ${P[norm(o.name)].evo}.`:`The game marks this card "evo:" and you already own ${P[norm(o.name)].passive}, so it can evolve into ${P[norm(o.name)].evo} without using a passive slot.`;
   if(o&&o.kind==="passive"&&boost(o.name)>=0&&!/^Run goal/.test(rule||""))rule=`Run goal (${obj.label.split(" (")[0]}): ${o.name} helps this goal most. `+rule;
   if(!o&&opts.length){
     const c=rd.controls&&typeof rd.controls==="object"?rd.controls:{},num=k=>c[k]==null||c[k]===""?null:Number(c[k]);
     // The reader saw the other counters but not Skip: the Skip button is used up.
     const left=k=>k==="skip"&&num("skip")==null&&(num("reroll")!=null||num("banish")!=null)?0:num(k);
-    const why=reserve&&opts.some(x=>x.kind==="passive"&&x.isNew)?`Nothing here helps, and your free passive slots are kept for ${missW.map(w=>P[w].passive).join(" and ")}.`:"Nothing here fits your build.";
+    const why=resW&&nW>=cap4&&opts.some(x=>x.isNew&&x.kind==="weapon")?`Your last weapon slots are kept for ${obj.want.filter(w=>!ow.includes(norm(w))).join(" and ")}, which this goal needs.`:wRank.length&&nW>=2?`None of these new weapons helps enough (best: ${wRank[0].o.name}: ${wRank[0].r.join("; ")}).`:reserve&&opts.some(x=>x.kind==="passive"&&x.isNew)?`Nothing here helps, and your free passive slots are kept for ${missW.map(w=>P[w].passive).join(" and ")}.`:"Nothing here fits your build.";
     if(left("skip")!==0){o={name:"Skip"};rule=why+" Skip keeps your build focused (Banish removes a card for the rest of the run)."}
     else if(left("reroll")>0){o={name:"Reroll"};rule=why+" No skips left, so reroll for new cards."}
     else{o=find(owned)||find(x=>x.evo)||opts.slice().sort((a,b)=>{const pp=x=>x.kind==="passive"&&freeP>0?1:0;return (pp(b)-pp(a))||(sTier(b.name)-sTier(a.name))||(rank(a.name)-rank(b.name))})[0];rule="No skips or rerolls left; this is the least harmful card."+(o&&sTier(o.name)&&!owned(o)?" Its evolution is S tier.":"")}
