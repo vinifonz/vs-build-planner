@@ -306,5 +306,12 @@ chk("real 16:06 LB: Heaven Sword Crit over Might", LB.pick==="Heaven Sword: Crit
 // When a Might card does win, the reason must not say it "comes last".
 LB=decideLimit(lb([["Song of Mana","Might","+0.5%",20],["Pentagram","Chance","+5%",9]]),"Poppea",{});
 chk("Might pick does not call itself last", LB.pick==="Song of Mana: Might +0.5%"&&!/comes last/.test(LB.rule));
+// Vini (2026-12-15): a tap by accident takes another card. The guide said Cross; he took Pentagram instead and sent
+// the next screen without marking anything. The guide must go on from what the screen shows.
+{const acc=[{pick:"Cross",verdict:"",read:J({screen:"levelup",options:[{name:"Cross",level:0,isNew:true,kind:"weapon"},{name:"Pentagram",level:0,isNew:true,kind:"weapon"}],ownedWeapons:["Song of Mana","Knife"],ownedPassives:[],weaponCount:2})}];
+ const nxt={screen:"levelup",options:[{name:"Cross",level:0,isNew:true,kind:"weapon"},{name:"Pentagram",level:2,isNew:false,kind:"weapon"},{name:"Spinach",level:0,isNew:true,kind:"passive"}],ownedWeapons:["Song of Mana","Knife","Pentagram"],ownedPassives:[],weaponCount:3,timer:"01:10"};
+ const tk=inferTaken(acc[0],nxt),ai=inventory(acc,P),ad=decide(nxt,"Poppea",{inv:ai,goalsDone:true});
+ chk("accidental pick: guide's card is not counted as taken", !tk&&!ai.w.includes("cross"));
+ chk("accidental pick: the weapon on screen is kept as owned", !(ad.misread||[]).includes("pentagram")&&!/ignored/.test(ad.rule||""));}
 
 process.exit(bad?1:0);
