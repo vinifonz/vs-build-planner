@@ -226,6 +226,9 @@ from the Future. These are player claims, not tested guides. [steam-discussion-b
 - **Mad Forest:** level 20 here unlocks Inlaid Library; its first chest at 1:00 can evolve.
   [steam-3378280655-beginners-first-ceiling, steam-2763945512-evolution-cheat-sheet]
 - **Dairy Plant:** Poppea coffin, Milky Way Map, every chest can evolve.
+  The Stalker (green reaper) has a 30% chance at 8:00 and 12:00 (1% at 0:00) to chase you for 1-2 min; contact
+  deals massive damage; a dairy cart, Pentagram or Rosary kills it instantly; Curse makes it worse. Vini died to it
+  at about 7:00 on 2026-12-15. [vampire.survivors.wiki/w/The_Stalker, /w/Dairy_Plant, read 2026-12-15]
   [steam-3378280655-beginners-first-ceiling, steam-2763945512-evolution-cheat-sheet]
 - **Cappella Magna:** opens at level 80 in Gallo Tower; boss The Ender drops the Great Gospel (Limit Break); every chest can evolve; you can stand out of
   bounds to raise frame rate during farms. [rogueranker-vs-guide, wiki-gold-farming]

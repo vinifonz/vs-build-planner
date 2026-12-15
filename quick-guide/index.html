@@ -229,7 +229,7 @@ end:[
 const STAGES=[
 ["Inlaid Library","Start here. Empty Tome to the left, Stone Mask to the right. Best early gold."],
 ["Mad Forest","Level 20 unlocks Inlaid Library. First chest (1:00) can evolve."],
-["Dairy Plant","Poppea coffin. Milky Way Map (follow the green arrow). Every chest evolves."],
+["Dairy Plant","Poppea coffin. Milky Way Map (follow the green arrow). Every chest evolves. A green reaper (The Stalker) may chase you for 1-2 minutes, mostly at 8:00 and 12:00, and kills on touch: keep running, or lure it onto the dairy cart rails (a cart kills it), and Pentagram kills it too. Curse makes it more dangerous."],
 ["Gallo Tower","Concetta coffin: her level 50 unlocks Boogaloo of Illusions."],
 ["Cappella Magna","Boss unlocks Limit Break. Every chest evolves. Good gold farm."],
 ["Bat Country","Open map, many pickups, AFK gold. Chaos Malachite at 18:02 for one minute."],
@@ -335,15 +335,18 @@ function takenFrom(text,known){
 // What this run already owns, from earlier screens: cards shown as owned, picks marked taken, and "took something else" text.
 function inventory(picks){
   const w=new Set(),p=new Set(),lv={},{W,E}=reg(),known=[...Object.keys(W),...Object.keys(E),...PASS];
+  let maxW=0,maxP=0;const cn=x=>Number.isInteger(x)&&x>=0&&x<=6?x:0;
   const add=(name,level,hint)=>{const n=norm(name),k=kindOf(n,hint);if(!n||!k)return;(k==="weapon"?w:p).add(n);if(level)lv[n]=Math.max(lv[n]||0,level)};
   for(const x of picks||[]){
-    const opts=cleanOpts(parseRead(x&&x.read)),opt=n=>opts.find(o=>norm(o.name)===norm(n));
+    const rr=parseRead(x&&x.read),opts=cleanOpts(rr),opt=n=>opts.find(o=>norm(o.name)===norm(n));
+    if(rr&&rr.screen==="levelup"){maxW=Math.max(maxW,cn(rr.weaponCount));maxP=Math.max(maxP,cn(rr.passiveCount))}
     for(const o of opts)if(!o.isNew)add(o.name,o.level-1,o.kind);
     if(x.verdict==="followed"&&x.pick){const o=opt(x.pick);add(x.pick,o?(o.isNew?1:o.level):0,o&&o.kind)}
     if(x.verdict==="other"&&x.other){const n=takenFrom(x.other,known);if(n){const o=opt(n);add(n,o?(o.isNew?1:o.level):0,o&&o.kind)}}
   }
   for(const n of [...w])if(E[n])for(const b of E[n])w.delete(b); // an evolved weapon replaces its base
-  return {w:[...w],p:[...p],lv};
+  // Slots never empty during a run: the highest count read so far is a floor for later screens.
+  return {w:[...w],p:[...p],lv,maxW,maxP};
 }
 function decide(rd,character,ctx){
   // Nothing evolves before the first boss chest at 10:00: an evolved name in the rows then is a misread of its base.
@@ -375,7 +378,7 @@ function decide(rd,character,ctx){
   const keptP=rowP.filter(n=>{if(confP.includes(n))return true;if(missP>0){missP--;misread.push(n);return false}return true});
   const op=[...new Set([...keptP,...confP])];
   // The reader may drop an icon name but still count the filled slots; trust the larger number.
-  const cnt=x=>Number.isInteger(x)&&x>=0&&x<=6?x:0,nW=Math.max(ow.length,cnt(rd.weaponCount)),nP=Math.max(op.length,cnt(rd.passiveCount));
+  const cnt=x=>Number.isInteger(x)&&x>=0&&x<=6?x:0,nW=Math.max(ow.length,cnt(rd.weaponCount),cnt(inv.maxW)),nP=Math.max(op.length,cnt(rd.passiveCount),cnt(inv.maxP));
   const freeP=Math.max(6-nP,opts.some(o=>o.isNew&&o.kind==="passive")?1:0); // a New! passive card proves a free slot
   const goal=n=>goalsOn&&GOALS.find(g=>norm(g.item)===norm(n));
   const lvOf=n=>{const c=find(o=>owned(o)&&norm(o.name)===n);return Math.max(lvInv[n]||0,c?c.level-1:0)};

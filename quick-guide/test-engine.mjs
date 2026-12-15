@@ -189,6 +189,13 @@ chk("no Arcana: Duplicator over Candelabrador", pc([N("Candelabrador","passive")
 const pw=decide({screen:"levelup",options:[N("Santa Water","weapon"),N("Garlic","weapon"),N("Santa Javelin","weapon")],ownedWeapons:["Shadow Pinion"],ownedPassives:[],weaponCount:1,timer:"00:20",controls:{skip:2}},"Concetta",{inv:{w:[],p:[],lv:{}},goalsDone:true});
 chk("new weapons, no partner owned: the S-tier one (Santa Javelin -> Seraphic Cry) over earlier recipes", pw.pick==="Santa Javelin"&&/S tier/.test(pw.rule));
 chk("run Arcanas come from the run's Arcana screens and the note", runArcanas([{pick:"XIII - Wicked Season",read:J({screen:"arcana",options:[{name:"XIII - Wicked Season"}]})}],"took Boogaloo of Illusions").join()==="Wicked Season,Boogaloo of Illusions");
+// Slot counts never drop in a run (Impostor, Dairy Plant, 2026-12-15): 07:19 read 4 weapons, 08:09 the reader dropped one.
+const imp719={screen:"levelup",options:[N("Mini Impostor","weapon"),N("Cross","weapon"),N("Song of Mana","weapon")],ownedWeapons:["Mini Impostor","Magic Wand","Shadow Pinion","Axe"],ownedPassives:["Wings","Empty Tome","Duplicator","Candelabrador"],weaponCount:4,passiveCount:4,timer:"07:19",controls:{reroll:1,skip:1,banish:6}};
+const imp809={screen:"levelup",options:[N("Mini Impostor","weapon"),N("Hollow Heart","passive"),{name:"Knife",level:0,isNew:true,kind:"weapon",evo:false},N("Whip","weapon")],ownedWeapons:["Magic Wand","Shadow Pinion","Axe"],ownedPassives:["Wings","Duplicator","Candelabrador"],weaponCount:3,passiveCount:5,timer:"08:09",controls:{reroll:1,skip:null,banish:6}};
+const invImp=inventory([{read:J(imp719),pick:"Skip",verdict:""}]);
+chk("inventory keeps the highest slot count seen", invImp.maxW===4&&invImp.maxP===4);
+const d809=decide(imp809,"Impostor",{inv:invImp,goalsDone:true});
+chk("08:09 after a 4-weapon screen: no new weapon while 4 slots are known full", !["Knife","Whip","Mini Impostor"].includes(d809.pick));
 // Arcana suggestion at run start (Vini owns VI, XIII, XVII, XVIII).
 const OWN=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting"];
 chk("Concetta: Wicked Season first, then Boogaloo; never Lost & Found", suggestArcanas("Concetta",OWN,[]).join()==="Wicked Season,Boogaloo of Illusions,Sarabande of Healing");
