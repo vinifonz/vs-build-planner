@@ -271,4 +271,12 @@ const pp=(t,lv)=>({screen:"levelup",options:[{name:"Pentagram",level:lv,isNew:fa
 chk("main weapon level 5 vs its partner Crown at 05:00: take Crown", decide(pp("05:00",5),"Christine",{goalsDone:true}).pick==="Crown");
 chk("main weapon level 2 vs Crown at 00:40: main weapon first (early damage)", decide(pp("00:40",2),"Christine",{goalsDone:true}).pick==="Pentagram");
 
+
+// Real Poppea Mad Forest 06:04 / 06:46 (2026-12-15): Wicked Season items must not outrank Duplicator (+1 Amount to every weapon).
+const ws=(opts,t)=>({screen:"levelup",options:opts,ownedWeapons:["Song of Mana","Knife","Lightning Ring","Cross"],ownedPassives:["Clover","Duplicator","Crown"],weaponCount:4,passiveCount:3,timer:t,controls:{skip:2}});
+const O=(n,l)=>({name:n,level:l,isNew:!l,kind:"passive"});
+chk("real 06:04: Duplicator lv2 over Clover lv5 (Wicked Season)", decide(ws([O("Clover",5),O("Duplicator",2),O("Candelabrador",0),O("Crown",2)],"06:04"),"Poppea",{objective:"r31",arcanas:["Wicked Season"],goalsDone:true}).pick==="Duplicator");
+chk("real 06:46: Duplicator lv2 over Crown lv3 (Wicked Season)", decide(ws([O("Crown",3),O("Bracer",2),{name:"Pentagram",level:0,isNew:true,kind:"weapon",evo:true},O("Duplicator",2)],"06:46"),"Poppea",{objective:"r31",arcanas:["Wicked Season"],goalsDone:true}).pick==="Duplicator");
+chk("Wicked Season still lifts Clover over Candelabrador", decide(ws([O("Clover",3),O("Candelabrador",0)],"05:25"),"Poppea",{arcanas:["Wicked Season"],goalsDone:true}).pick==="Clover");
+
 process.exit(bad?1:0);

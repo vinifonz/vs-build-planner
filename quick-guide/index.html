@@ -421,8 +421,14 @@ function decide(rd,character,ctx){
   const nameOf=w=>(RECS.find(r=>norm(r[0])===w)||[w])[0];
   const reserve=Math.min(new Set(missW.map(w=>norm(P[w].passive))).size,2);
   const syn=new Set((ctx.arcanas||[]).flatMap(a=>ARC_SYN[a]||[]).map(norm)),synA=n=>(ctx.arcanas||[]).find(a=>(ARC_SYN[a]||[]).some(x=>norm(x)===norm(n)));
-  // An Arcana's own items move up to just after Empty Tome.
-  const rank=n=>{const i=RANK.findIndex(r=>norm(r)===norm(n)),b=i<0?RANK.length:i;return boost(n)>=0?-1+boost(n)*0.1:syn.has(norm(n))&&b>0?0.5:b};
+  // An Arcana's own items move up to just after Empty Tome. Wicked Season's (Crown, Clover, Stone Mask) only add a
+  // little Growth/Luck/Greed, so they stop after the top three instead: Duplicator's +1 Amount on every weapon beats
+  // another Clover or Crown level (real Poppea run, 2026-12-15). Boogaloo's Candelabrador stays high: Area is its damage.
+  const lists=(a,n)=>(ARC_SYN[a]||[]).some(x=>norm(x)===norm(n)),arcs=ctx.arcanas||[];
+  const rank=n=>{const i=RANK.findIndex(r=>norm(r)===norm(n)),b=i<0?RANK.length:i;if(boost(n)>=0)return -1+boost(n)*0.1;
+    if(b>0&&arcs.some(a=>a!=="Wicked Season"&&lists(a,n)))return 0.5;
+    if(b>2&&arcs.includes("Wicked Season")&&lists("Wicked Season",n))return 2.5;
+    return b};
   // Score each new weapon: evolution partner owned, S tier, a coverage gap filled, phone aiming, Arcana synergy.
   const baseOf=w=>E[w]&&E[w].length===1?E[w][0]:w,covOf=w=>COVER[baseOf(w)];
   const have=new Set(ow.map(covOf).filter(Boolean));if(have.has("sides"))have.add("front"); // Whip already hits where you face
