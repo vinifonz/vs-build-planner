@@ -67,13 +67,14 @@ details.card>p:first-of-type{margin-top:0}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin-bottom:8px}
 .runon{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .runbtn{width:100%;min-height:52px;font-size:18px}
+.endbtn{display:block;margin:14px 0 0 auto;min-height:44px;padding:0 18px;font-size:15px;opacity:.85}
 .runlabel{margin:0 0 8px}
 .endbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .endbtns button{min-height:52px}
 #runMsg{margin:6px 0 0;min-height:1em}
 #arcBox{margin-top:8px}
 .fb{display:flex;flex-wrap:wrap;gap:8px}
-.fb[hidden],#endForm[hidden],#otherBox[hidden]{display:none}
+.fb[hidden],#endForm[hidden]{display:none}
 select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 10px}
 .logrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .logrow .meta{color:var(--dim);font-size:14px}
@@ -83,7 +84,7 @@ select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var
 </head>
 <body>
 <nav aria-label="Sections">
-  <a href="#pick">Pick</a><a href="#evolve">Evolve</a><a href="#builds">Builds</a><a href="#goals">Goals</a><a href="#tiers">Tiers</a><a href="#rules">Rules</a><a href="#stages">Stages</a><a href="#log">Log</a>
+  <a href="#pick">Pick</a><a href="#goals">Goals</a><a href="#evolve">Evolve</a><a href="#builds">Builds</a><a href="#stages">Stages</a><a href="#rules">Rules</a><a href="#tiers">Tiers</a><a href="#log">Log</a>
 </nav>
 
 <header class="band" id="pick">
@@ -110,14 +111,9 @@ select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var
     <textarea id="extra" placeholder="Optional: character, minute (e.g. Poppea, 12:00)"></textarea>
     <div class="answer" id="ans" aria-live="polite"></div>
     <div class="fb" id="fb" hidden>
-      <button type="button" id="fbYes">Took it</button>
-      <button type="button" id="fbNo">Took something else</button>
       <button type="button" id="fbCopy">Copy for Claude</button>
     </div>
-    <div id="otherBox" hidden>
-      <input type="text" id="otherTxt" placeholder="What did you take, and why?">
-      <button type="button" id="otherSave" style="margin-top:8px">Save</button>
-    </div>
+    <div id="runEnd"></div>
     <p class="note" id="aiNote">Uses Claude to read the screenshot. The first time, the page asks your permission.</p>
   </div>
 
@@ -134,24 +130,6 @@ select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var
 </div>
 </header>
 
-<section class="band" id="evolve">
-<div class="wrap">
-  <h2>Evolve</h2>
-  <div class="rule"><span class="num">8</span><p>Weapon at <b>level 8</b>, own the <b>passive</b> (any level), then open a <b>boss chest after 10:00</b>.</p></div>
-  <p class="note">Any chest evolves in Dairy Plant, Il Molise, Cappella Magna and Boss Rash, plus the first Mad Forest chest at 1:00. Arcana chests (11:00, 21:00) never evolve.</p>
-  <input type="search" id="q" placeholder="Search a weapon or passive, e.g. axe, tome, crown" aria-label="Search recipes">
-  <div class="list" id="recs"></div>
-</div>
-</section>
-
-<section class="band" id="builds">
-<div class="wrap">
-  <h2>Builds</h2>
-  <p class="note">Shown for your save progress. Change it in My setup.</p>
-  <div class="cards" id="bcards"></div>
-</div>
-</section>
-
 <section class="band" id="goals">
 <div class="wrap">
   <h2>Next goals</h2>
@@ -161,16 +139,29 @@ select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var
   <p class="note" style="margin-top:14px">Each character you buy raises the price of the others by 10%, so buy only ones you'll play. Sources: vampire.survivors.wiki pages (Krochi, Clerici, Arcanas, Cappella Magna, Limit Break, Gracia's Mirror, Eudaimonia Machine, Sammy, Mask of the Red Death, Queen Sigma), read 2026-12-14; order from the endgame Steam guide 3221409140.</p>
 </div>
 </section>
-
-<section class="band" id="tiers">
+<section class="band" id="evolve">
 <div class="wrap">
-  <h2>Tiers</h2>
-  <p class="note">What the pick engine uses to break ties: S-tier evolutions first among new weapons, and an Arcana's own items move up the passive list once you take that Arcana.</p>
-  <div class="cards" id="tcards"></div>
-  <p class="note" style="margin-top:14px">Sources: endgame Steam guide 3221409140 (game 1.13.1), choostgames tier list (Apr 2026), Arcana card icons from your own screenshots. No source ranks Bloodmoon content yet.</p>
+  <h2>Evolve</h2>
+  <div class="rule"><span class="num">8</span><p>Weapon at <b>level 8</b>, own the <b>passive</b> (any level), then open a <b>boss chest after 10:00</b>.</p></div>
+  <p class="note">Any chest evolves in Dairy Plant, Il Molise, Cappella Magna and Boss Rash, plus the first Mad Forest chest at 1:00. Arcana chests (11:00, 21:00) never evolve.</p>
+  <input type="search" id="q" placeholder="Search a weapon or passive, e.g. axe, tome, crown" aria-label="Search recipes">
+  <div class="list" id="recs"></div>
 </div>
 </section>
-
+<section class="band" id="builds">
+<div class="wrap">
+  <h2>Builds</h2>
+  <p class="note">Shown for your save progress. Change it in My setup.</p>
+  <div class="cards" id="bcards"></div>
+</div>
+</section>
+<section class="band" id="stages">
+<div class="wrap">
+  <h2>Stages</h2>
+  <div class="cards" id="slist"></div>
+  <p class="note" style="margin-top:14px">Sources: research notes in this project, read 2026-12-14, game version 1.16.111 (Android). Bloodmoon recipes are unconfirmed.</p>
+</div>
+</section>
 <section class="band" id="rules">
 <div class="wrap">
   <h2>Level-up rules</h2>
@@ -183,7 +174,14 @@ select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var
   <div class="rule"><span class="num">7</span><p><b>PowerUps:</b> Amount and Might first, then Growth and Cooldown. Greed once runs pass 15 min. Refunds are free.</p></div>
 </div>
 </section>
-
+<section class="band" id="tiers">
+<div class="wrap">
+  <h2>Tiers</h2>
+  <p class="note">What the pick engine uses to break ties: S-tier evolutions first among new weapons, and an Arcana's own items move up the passive list once you take that Arcana.</p>
+  <div class="cards" id="tcards"></div>
+  <p class="note" style="margin-top:14px">Sources: endgame Steam guide 3221409140 (game 1.13.1), choostgames tier list (Apr 2026), Arcana card icons from your own screenshots. No source ranks Bloodmoon content yet.</p>
+</div>
+</section>
 <section class="band" id="log">
 <div class="wrap">
   <h2>Run log</h2>
@@ -191,15 +189,6 @@ select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var
   <div id="loglist"><p class="note">Loading...</p></div>
 </div>
 </section>
-
-<section class="band" id="stages">
-<div class="wrap">
-  <h2>Stages</h2>
-  <div class="cards" id="slist"></div>
-  <p class="note" style="margin-top:14px">Sources: research notes in this project, read 2026-12-14, game version 1.16.111 (Android). Bloodmoon recipes are unconfirmed.</p>
-</div>
-</section>
-
 <script>
 {
 const DLC=[["mo","Moonspell"],["fo","Foscari"],["em","Emergency Meeting"],["og","Operation Guns"],["cv","Castlevania"],["ed","Emerald Diorama"],["ac","Ante Chamber"],["bm","Bloodmoon"]];
@@ -657,12 +646,12 @@ function wireArc(onChange){document.querySelectorAll(".arcChk").forEach(c=>c.add
 function runMsg(t,err){const m=$("runMsg");if(m){m.textContent=t||"";m.style.color=err?"var(--red)":""}}
 function renderRun(){
   const b=$("runbar");
-  if(!db){b.innerHTML="";b.dataset.mode="";return}
+  if(!db){b.innerHTML="";b.dataset.mode="";$("runEnd").innerHTML="";return}
   const mode=run?"run:"+run.id:"none";
   if(b.dataset.mode===mode){if(run&&$("rLabel"))$("rLabel").textContent=`${run.stage||"?"} · ${run.character||"?"} · ${runPicks.length} picks`;return}
   b.dataset.mode=mode;
   if(!run){
-    b.innerHTML=`<div class="row"><input type="search" id="rStage" list="stgL" autocomplete="off" placeholder="Stage: type to search" aria-label="Stage"><input type="search" id="rChar" list="chrL" autocomplete="off" placeholder="Character: type to search" aria-label="Character"></div><datalist id="stgL">${STG.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="chrL">${CHR.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><select id="rObj" aria-label="Goal for this run" style="width:100%;min-height:44px;margin-bottom:8px">${Object.entries(OBJ).map(([k,v])=>`<option value="${k}">Goal: ${esc(v.label)}</option>`).join("")}</select><p class="note" id="rObjTip" style="margin:0 0 8px"></p><div id="rChrSug"></div><button type="button" class="runbtn" id="rStart">Start run log</button><p class="note" id="runMsg" aria-live="polite"></p><div id="arcPre"></div>`;
+    b.innerHTML=`<select id="rObj" aria-label="Goal for this run" style="width:100%;min-height:44px;margin-bottom:8px">${Object.entries(OBJ).map(([k,v])=>`<option value="${k}">Goal: ${esc(v.label)}</option>`).join("")}</select><p class="note" id="rObjTip" style="margin:0 0 8px"></p><div class="row"><input type="search" id="rStage" list="stgL" autocomplete="off" placeholder="Stage: type to search" aria-label="Stage"><input type="search" id="rChar" list="chrL" autocomplete="off" placeholder="Character: type to search" aria-label="Character"></div><datalist id="stgL">${STG.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="chrL">${CHR.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><div id="rChrSug"></div><div id="arcPre"></div><button type="button" class="runbtn" id="rStart" style="margin-top:10px">Start run log</button><p class="note" id="runMsg" aria-live="polite"></p>`;$("runEnd").innerHTML="";
     $("rStage").value=lsGet("vsqg-lastStage")||lastRunDoc.stage||"";$("rChar").value=lsGet("vsqg-lastChar")||lastRunDoc.character||"";
     ["rStage","rChar"].forEach(id=>$(id).addEventListener("focus",e=>e.target.select()));
     $("rObj").value=OBJ[lsGet("vsqg-lastObj")]?lsGet("vsqg-lastObj"):"strong";
@@ -671,9 +660,9 @@ function renderRun(){
     const pre=()=>{$("arcPre").innerHTML=$("rChar").value.trim()?arcBlock($("rChar").value,pendingArc):"";wireArc(t=>{pendingArc=t;pre()})};
     $("rChar").addEventListener("input",pre);$("rChar").addEventListener("change",pre);pre();
     $("rStart").addEventListener("click",startRun);return}
-  b.innerHTML=`<p class="runlabel"><b>Logging:</b> <span id="rLabel"></span></p>${run.objective&&run.objective!=="strong"&&OBJ[run.objective]?`<p class="note" style="margin:0 0 8px"><b>Goal:</b> ${esc(OBJ[run.objective].tip)}</p>`:""}<button type="button" class="runbtn" id="rEnd" aria-expanded="false">End run</button>
-  <div id="endForm" hidden><div class="row" style="margin-top:8px"><input type="text" id="eMin" placeholder="Time, e.g. 14:30 (optional)" aria-label="Time"><input type="text" id="eNote" placeholder="Note (optional)" aria-label="Note"></div><p class="note" style="margin:0 0 6px">How did it end? Tap one to save:</p><div class="endbtns"><button type="button" data-res="Died">Died</button><button type="button" data-res="Cleared">Cleared</button><button type="button" data-res="Quit">Quit</button></div></div>
-  <p class="note" id="runMsg" aria-live="polite"></p><details id="arcBox"><summary id="arcSum"></summary><div id="arcOn"></div></details>`;
+  b.innerHTML=`<p class="runlabel"><b>Logging:</b> <span id="rLabel"></span></p>${run.objective&&run.objective!=="strong"&&OBJ[run.objective]?`<p class="note" style="margin:0 0 8px"><b>Goal:</b> ${esc(OBJ[run.objective].tip)}</p>`:""}<p class="note" id="runMsg" aria-live="polite"></p><details id="arcBox"><summary id="arcSum"></summary><div id="arcOn"></div></details>`;
+  $("runEnd").innerHTML=`<button type="button" class="endbtn" id="rEnd" aria-expanded="false">End run</button>
+  <div id="endForm" hidden><div class="row" style="margin-top:8px"><input type="text" id="eMin" placeholder="Time, e.g. 14:30 (optional)" aria-label="Time"><input type="text" id="eNote" placeholder="Note (optional)" aria-label="Note"></div><p class="note" style="margin:0 0 6px">How did it end? Tap one to save:</p><div class="endbtns"><button type="button" data-res="Died">Died</button><button type="button" data-res="Cleared">Cleared</button><button type="button" data-res="Quit">Quit</button></div></div>`;
   $("rLabel").textContent=`${run.stage||"?"} · ${run.character||"?"} · ${runPicks.length} picks`;
   const on=()=>{const t=run.arcanas||[];$("arcSum").textContent="Arcanas: "+(t.length?t.join(", "):"none ticked");$("arcOn").innerHTML=arcBlock(run.character,t);wireArc(async t=>{run.arcanas=t;lsSet("vsqg-run",JSON.stringify(run));on();try{await db.doc("runs/"+run.id).update({arcanas:t})}catch(e){runMsg("Could not save the Arcanas. Try again.",true)}})};on();
   $("rEnd").addEventListener("click",()=>{const f=$("endForm");f.hidden=!f.hidden;$("rEnd").setAttribute("aria-expanded",String(!f.hidden));$("rEnd").textContent=f.hidden?"End run":"Keep logging";runMsg("")});
@@ -684,7 +673,7 @@ async function startRun(){
   const btn=$("rStart");btn.disabled=true;btn.textContent="Starting...";
   const r={id:newId(),stage:$("rStage").value.trim().slice(0,60),character:$("rChar").value.trim().slice(0,60),started:Date.now(),arcanas:pendingArc.slice(),objective:$("rObj").value};
   try{await db.doc("runs/"+r.id).set({stage:r.stage,character:r.character,started:r.started,arcanas:r.arcanas,objective:r.objective,dlc:st.dlc,prog:st.prog,result:"",endTime:"",notes:"",ended:0});
-    run=r;runPicks=[];pendingArc=[];lsSet("vsqg-run",JSON.stringify(r));lsSet("vsqg-lastStage",r.stage);lsSet("vsqg-lastChar",r.character);lsSet("vsqg-lastObj",r.objective);renderRun();runMsg("Run log started.");loadLog();
+    run=r;runPicks=[];pendingArc=[];lsSet("vsqg-run",JSON.stringify(r));lsSet("vsqg-lastStage",r.stage);lsSet("vsqg-lastChar",r.character);lsSet("vsqg-lastObj",r.objective);renderRun();runMsg("Run log started.");loadLog();$("pick").scrollIntoView({behavior:"smooth",block:"start"}); // the form shrinks: bring the screenshot buttons back into view
   }catch(e){btn.disabled=false;btn.textContent="Start run log";runMsg("Could not start the run log. Check the connection and tap again.",true)}
 }
 async function endRun(res){
@@ -713,18 +702,9 @@ async function loadLog(){
   }catch(e){$("loglist").innerHTML=`<p class="note">Could not load the log right now.</p>`}
 }
 
-function showFb(on){$("fb").hidden=!on;$("otherBox").hidden=true;$("otherTxt").value=""}
-async function verdict(v,other){
-  if(!db||!lastPid)return;
-  try{await db.doc("picks/"+lastPid).update({verdict:v,other:other||""});
-    const p=runPicks.find(x=>x.pid===lastPid);if(p){p.verdict=v;p.other=other||""}
-    $("fb").hidden=true;$("otherBox").hidden=true;$("aiNote").textContent=v==="followed"?"Saved: you took it.":"Saved: you took something else.";
-  }catch(e){$("aiNote").textContent="Could not save that. Try again."}
-}
+// No "Took it" buttons: the next screenshot shows what was taken (inferTaken), so a mis-tap cannot mislead the guide.
+function showFb(on){$("fb").hidden=!on}
 $("fbCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("ans").textContent+"\n\nRead: "+lastRead);$("aiNote").textContent="Copied. Paste it in the chat."}catch(e){$("aiNote").textContent="Copy was blocked. Long-press the answer to copy it."}});
-$("fbYes").addEventListener("click",()=>verdict("followed"));
-$("fbNo").addEventListener("click",()=>{$("otherBox").hidden=false;$("otherTxt").focus()});
-$("otherSave").addEventListener("click",()=>verdict("other",$("otherTxt").value.trim().slice(0,300)));
 
 $("go").addEventListener("click",()=>$("file").click());
 // In-page camera asks for the back camera itself: Android's camera app ignores capture="environment" and reopens the last-used lens.
