@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 const s=readFileSync(new URL("./index.html",import.meta.url),"utf8");
 const recs=s.match(/const RECS=(\[[\s\S]*?\n\]);/)[1];
 const eng=s.slice(s.indexOf("/*ENGINE*/"),s.indexOf("/*END ENGINE*/"));
-const {decide,inventory,partners,inferTaken,decideArcana,runArcanas,suggestArcanas}=new Function(`const RECS=${recs};\n${eng}\nreturn {decide,inventory,partners,inferTaken,decideArcana:typeof decideArcana==='function'?decideArcana:()=>({}),runArcanas:typeof runArcanas==='function'?runArcanas:()=>[],suggestArcanas:typeof suggestArcanas==='function'?suggestArcanas:()=>[]};`)();
+const {decide,inventory,partners,inferTaken,decideArcana,decideLimit,runArcanas,suggestArcanas}=new Function(`const RECS=${recs};\n${eng}\nreturn {decide,inventory,partners,inferTaken,decideArcana:typeof decideArcana==='function'?decideArcana:()=>({}),decideLimit:typeof decideLimit==='function'?decideLimit:()=>({pick:'',rule:''}),runArcanas:typeof runArcanas==='function'?runArcanas:()=>[],suggestArcanas:typeof suggestArcanas==='function'?suggestArcanas:()=>[]};`)();
 const P=partners();
 const W=["Song of Mana","Whip","King Bible"];
 const J=o=>JSON.stringify(o);
@@ -223,4 +223,27 @@ const OWN=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost 
 chk("Concetta: Wicked Season first, then Boogaloo; never Lost & Found", suggestArcanas("Concetta",OWN,[]).join()==="Wicked Season,Boogaloo of Illusions,Sarabande of Healing");
 chk("Antonio (Whip, on Sarabande's card): Sarabande right after Wicked Season", suggestArcanas("Antonio",OWN,[]).slice(0,2).join()==="Wicked Season,Sarabande of Healing");
 chk("ticked Arcanas drop out of the suggestion", suggestArcanas("Poppea",OWN,["Wicked Season"])[0]==="Boogaloo of Illusions");
+
+// Limit Break cards (2026-12-15): wiki Limit_Break table; Might is only +0.3-1% a pick, Amount +1 is big,
+// and evolving a limit-broken weapon wipes its bonus stats.
+const lb=(opts,extra)=>({screen:"limitbreak",options:opts.map(([w,st,v,l])=>({name:w,stat:st,value:v,level:l||12,kind:"limit"})),ownedWeapons:[],ownedPassives:[],...extra});
+let LB=decideLimit(lb([["Mannajja","Might","+0.5%"],["Mannajja","Amount","+1"],["Unholy Vespers","Area","+2.5%"]]),"Poppea",{});
+chk("Limit Break: Amount beats Might and Area on the main weapon", /Mannajja/.test(LB.pick)&&/Amount/.test(LB.pick));
+LB=decideLimit(lb([["Whip","Amount","+1"],["Unholy Vespers","Speed","+5%"]],{ownedPassives:["Hollow Heart"]}),"Poppea",{});
+chk("Limit Break: skip a weapon that will still evolve (stats reset)", /Unholy Vespers/.test(LB.pick)&&!/Whip/.test(LB.pick));
+LB=decideLimit(lb([["Whip","Amount","+1"],["Unholy Vespers","Might","+0.5%"]],{ownedPassives:["Spinach","Clover","Armor","Wings","Attractorb","Spellbinder"],passiveCount:6}),"Poppea",{});
+chk("Limit Break: a base weapon that can never evolve (partner missing, passives full) is safe", /Whip/.test(LB.pick)&&/Amount/.test(LB.pick));
+LB=decideLimit(lb([["Soul Eater","Might","+0.5%"],["Soul Eater","Area","+2%"],["Soul Eater","Speed","+5%"]]),"Poe Ratcho",{});
+chk("Limit Break: aura weapon takes Area", /Area/.test(LB.pick));
+LB=decideLimit(lb([["La Borra","Duration","+100ms"],["La Borra","Might","+0.5%"]]),"Clerici",{});
+chk("Limit Break: zone weapon takes Duration over Might", /Duration/.test(LB.pick));
+LB=decideLimit(lb([["Thousand Edge","Pierce","+1"],["Thousand Edge","Might","+0.5%"]]),"Gennaro",{});
+chk("Limit Break: projectile weapon takes Pierce over Might", /Pierce/.test(LB.pick));
+LB=decideLimit(lb([["Mannajja","Amount","+1"]]),"Poppea",{objective:"gold"});
+chk("Limit Break on a gold run says to turn it off", /off/i.test(LB.rule));
+LB=decideLimit(lb([["Mannajja","Amount","+1"]]),"Poppea",{});
+chk("Limit Break: never tap RANDOM", /RANDOM/.test(LB.rule));
+LB=decideLimit({screen:"limitbreak",options:[{name:"Bloody Tear",stat:"Might +0.5%",level:14},{name:"Bloody Tear Area +2.5%",level:14}]},"Antonio",{});
+chk("Limit Break: stat read from the name or a combined stat text", /Area/.test(LB.pick));
+
 process.exit(bad?1:0);

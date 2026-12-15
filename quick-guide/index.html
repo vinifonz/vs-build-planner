@@ -29,6 +29,7 @@ header{background:linear-gradient(180deg,#3a0a18,var(--bg));padding-top:28px}
 .big{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;font:600 20px Inter,sans-serif;background:var(--red);color:#fff;border:0;border-radius:12px;cursor:pointer;width:100%}
 .big svg{width:28px;height:28px}
 .shots{display:flex;gap:8px}.shots .big{flex:1;font-size:17px}#goCam{background:#2a2f3a}
+#camBox{position:fixed;inset:0;background:#000;z-index:50;display:none;flex-direction:column}#camBox video{flex:1;min-height:0;width:100%;object-fit:contain}#camBox .row{display:flex;gap:8px;padding:12px}#camBox .row button{flex:1}#camBox .alt{background:#2a2f3a}
 button{font:600 16px Inter,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px;cursor:pointer}
 input[type=text],input[type=search],textarea{font:16px Inter,sans-serif;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px}
 textarea{min-height:64px;resize:vertical}
@@ -104,6 +105,7 @@ select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var
       Photo of other phone
     </button>
     </div>
+    <div id="camBox"><video id="camV" playsinline muted></video><div class="row"><button class="big alt" id="camX" type="button">Cancel</button><button class="big" id="camSnap" type="button">Take photo</button></div><button class="big alt" id="camApp" type="button" style="margin:0 12px 12px;width:auto;min-height:48px;font-size:15px">Use the phone's camera app</button></div>
     <img id="shot" alt="Your screenshot">
     <textarea id="extra" placeholder="Optional: character, minute (e.g. Poppea, 12:00)"></textarea>
     <div class="answer" id="ans" aria-live="polite"></div>
@@ -294,7 +296,7 @@ const OBJ={
  r31:{label:"Survive to 31:00 (Mad Groove, Silent Old Sanctuary, Disco of Gold)",want:["Laurel","Clock Lancet"],boost:["Spellbinder","Tiragisu","Empty Tome","Armor"],avoid:["Skull O'Maniac","Torrona's Box"],
   tip:"Grab Laurel (shield) and Clock Lancet (freezes the Reaper) whenever offered; Spellbinder makes both last longer; no Curse. At 30:00 keep moving, keep the Reaper frozen, and stay alive to 31:00."},
  lvl:{label:"Level up fast (level-50 Arcanas, Gallo Tower level 80)",want:[],boost:["Crown","Attractorb"],avoid:[],tip:"Crown (more XP) and Attractorb (pull gems from afar) come first. Take Wicked Season: its Growth cycle speeds levelling."},
- gold:{label:"Farm gold",want:[],boost:["Stone Mask","Attractorb"],avoid:[],tip:"Stone Mask (more gold) comes first. Turn Hyper on: +50% gold."}
+ gold:{label:"Farm gold",want:[],boost:["Stone Mask","Attractorb"],avoid:[],tip:"Stone Mask (more gold) comes first. Turn Hyper on: +50% gold. Turn Limit Break off: it replaces level-up coin bags and chicken."}
 }; // seed guide: usually better NOT evolved
 // Tiers. S evolutions: choostgames tier list (Apr 2026) + steam-3221409140 "best weapons (S)" (1.13.1),
 // see research/guides/post-1.11-changes.md and steam-3221409140.md.
@@ -466,6 +468,47 @@ function inferTaken(prev,rd){
   const num=(r,x)=>Number.isInteger(r[c])?r[c]:arr(r[f]).length;
   const others=cleanOpts(prd).filter(o=>norm(o.name)!==n).map(o=>norm(o.name));
   return !!k&&Number.isInteger(rd[c])&&num(rd)===num(prd)+1&&!rows(rd).some(x=>others.includes(x));
+}
+// Limit Break cards (wiki Limit_Break, read 2026-12-15): Amount +1 per pick, Area +1-2.5%, Duration +100ms,
+// Speed +5%, Pierce +1, Might only +0.3-1%, Crit +1-2.5%, Chance. Evolving a limit-broken weapon wipes its bonus.
+const LB_STATS=["Amount","Area","Duration","Speed","Pierce","Might","Crit","Chance"];
+const LB_CAT={aura:["Garlic","Soul Eater","Laurel","Crimson Shroud"],orbit:["King Bible","Unholy Vespers"],
+ zone:["Santa Water","La Borra","Song of Mana","Mannajja","Pentagram","Gorgeous Moon","Lightning Ring","Thunder Loop"],
+ proj:["Knife","Thousand Edge","Magic Wand","Holy Wand","Axe","Death Spiral","Cross","Heaven Sword","Fire Wand","Hellfire","Runetracer","NO FUTURE"],
+ crit:["Whip","Bloody Tear","Knife","Thousand Edge"]};
+const LB_BASE={Amount:10,Area:7,Duration:5,Speed:3,Pierce:3,Might:2,Crit:2,Chance:1};
+const LB_ADJ={aura:{Area:10,Duration:3,Speed:1,Amount:2},orbit:{Amount:9,Area:8,Duration:8,Speed:6},zone:{Amount:9,Area:9,Duration:7},proj:{Pierce:6,Speed:5},crit:{Crit:5}};
+const LB_WHY={Amount:"Amount +1 adds a whole extra hit or projectile, the biggest jump a card gives",Area:"Area makes every hit cover more ground",Duration:"Duration keeps it on the field longer",Speed:"Speed makes it travel or spin faster",Pierce:"Pierce lets each shot pass through one more enemy",Might:"Might is only +0.3-1% a pick, so it comes last",Crit:"Crit chance pays off on a weapon that crits",Chance:"a small chance bonus"};
+function decideLimit(rd,character,ctx){
+  ctx=ctx||{};const {P,E}=reg(),a=rd&&Array.isArray(rd.options)?rd.options:[];
+  const mainN=norm(charMain(character)),inv=ctx.inv||{w:[],p:[]};
+  const strs=x=>Array.isArray(x)?x.filter(y=>typeof y==="string").map(norm):[];
+  const op=new Set([...strs(rd&&rd.ownedPassives),...(inv.p||[])]);
+  const nP=Math.max(op.size,Number.isInteger(rd&&rd.passiveCount)?rd.passiveCount:0);
+  const names=a.map(o=>o&&typeof o.name==="string"?o.name:"");
+  const cards=a.filter(o=>o&&typeof o.name==="string"&&o.name.trim()).map(o=>{
+    const txt=String(o.stat||"")+" "+o.name,low=txt.toLowerCase();
+    const stat=LB_STATS.find(k=>low.includes(k.toLowerCase()))||"";
+    const value=(/[+-]\s?\d+(\.\d+)?\s?(%|ms)?/.exec(String(o.value||"")+" "+txt)||[""])[0].replace(/\s/g,"");
+    let w=o.name;for(const k of LB_STATS)w=w.replace(new RegExp("\\s*"+k+"(\\s*chance)?\\b.*$","i"),"");w=w.trim()||o.name.trim();
+    return {w,wn:norm(w),stat,value,level:Number(o.level)||0}}).filter(c=>c.stat);
+  if(!cards.length)return {pick:"",rule:"",need:[]};
+  const cat=(n,c)=>LB_CAT[c].some(x=>norm(x)===n);
+  const pending=c=>{const p=P[c.wn];if(!p||p.noevo)return false;const evo=norm(String(p.evo).split(",")[0]);
+    if(names.some(n=>norm(n).startsWith(evo)))return false;const pn=norm(p.passive);return op.has(pn)||nP<6};
+  const isMain=c=>mainN&&(c.wn===mainN||(E[c.wn]||[]).includes(mainN));
+  // Aura weapons replace the base value (Amount does little there); other kinds can only raise it.
+  const score=c=>{let v=LB_BASE[c.stat]||0;for(const k of ["orbit","zone","proj","crit"])if(cat(c.wn,k)&&LB_ADJ[k][c.stat]!=null)v=Math.max(v,LB_ADJ[k][c.stat]);
+    if(cat(c.wn,"aura")&&LB_ADJ.aura[c.stat]!=null)v=LB_ADJ.aura[c.stat];
+    return v+(isMain(c)?3:0)+(E[c.wn]?1:0)-(pending(c)?20:0)};
+  const best=cards.slice().sort((x,y)=>score(y)-score(x))[0];
+  let rule=`${LB_WHY[best.stat]}${isMain(best)?", and "+best.w+" is your main weapon":""}.`;
+  if(best.stat==="Area")rule+=" Very large Area can slow a phone down; switch to other stats if the game lags.";
+  if(pending(best))rule+=` Every card is on a weapon that will still evolve: its bonus resets when ${best.w} evolves, but it helps until then.`;
+  else if(cards.some(pending))rule+=` Skipped ${[...new Set(cards.filter(pending).map(c=>c.w))].join(", ")}: it will still evolve, and evolving wipes Limit Break stats.`;
+  rule+=" Don't tap RANDOM once or RANDOM always: they pick at random.";
+  if(ctx.objective==="gold")rule="Gold run: turn Limit Break off next time, since it replaces level-up coin bags and chicken. For now: "+rule;
+  return {pick:`${best.w}: ${best.stat}${best.value?" "+best.value:""}`,rule,need:[]};
 }
 /*END ENGINE*/
 function renderTiers(){
@@ -645,11 +688,26 @@ $("fbNo").addEventListener("click",()=>{$("otherBox").hidden=false;$("otherTxt")
 $("otherSave").addEventListener("click",()=>verdict("other",$("otherTxt").value.trim().slice(0,300)));
 
 $("go").addEventListener("click",()=>$("file").click());
-$("goCam").addEventListener("click",()=>$("cam").click());
+// In-page camera asks for the back camera itself: Android's camera app ignores capture="environment" and reopens the last-used lens.
+let camStream=null;
+function camClose(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$("camBox").style.display="none"}
+async function camOpen(){
+  const md=navigator.mediaDevices;if(!md||!md.getUserMedia){$("cam").click();return}
+  try{camStream=await md.getUserMedia({audio:false,video:{facingMode:{exact:"environment"},width:{ideal:1920},height:{ideal:1080}}})}
+  catch(e){try{camStream=await md.getUserMedia({audio:false,video:{facingMode:"environment"}})}catch(e2){camStream=null;$("cam").click();return}}
+  $("camV").srcObject=camStream;$("camBox").style.display="flex";try{await $("camV").play()}catch(e){}
+}
+$("goCam").addEventListener("click",camOpen);
+$("camX").addEventListener("click",camClose);
+$("camApp").addEventListener("click",()=>{camClose();$("cam").click()});
+$("camSnap").addEventListener("click",()=>{
+  const v=$("camV");if(!v.videoWidth)return;const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
+  c.getContext("2d").drawImage(v,0,0);camClose();c.toBlob(b=>{if(b)readShot(null,true,b)},"image/jpeg",0.9);
+});
 $("file").addEventListener("change",()=>readShot($("file"),false));
 $("cam").addEventListener("change",()=>readShot($("cam"),true));
-async function readShot(input,isPhoto){
-  const f=input.files[0];if(!f||busy)return;f.isPhoto=isPhoto;
+async function readShot(input,isPhoto,blob){
+  const f=blob||(input&&input.files[0]);if(!f||busy)return;f.isPhoto=isPhoto;
   $("shot").src=URL.createObjectURL(f);$("shot").style.display="block";showFb(false);
   if(!sample){show("Screenshot reading is not available in this view. Use the Evolve search below.",true);return}
   busy=true;$("go").disabled=true;$("goCam").disabled=true;show("Reading the screenshot...");
@@ -664,7 +722,7 @@ ${isPhoto?"This is a camera photo of ANOTHER phone's screen: it may be tilted, b
 Run character (data): "${run?run.character:"unknown"}"; its starting weapon is ${charMain(run?run.character:$("extra").value)||"unknown: read the icon, do not guess"}${charMain(run?run.character:$("extra").value)==="Song of Mana"?" (a parchment scroll icon, not Magic Wand)":""}. Pentagram is a purple wheel icon.
 Items already owned this run from earlier screens (a hint for reading icons; the screen wins): ${(()=>{const i=inventory(runPicks,partners());return [...i.w,...i.p].join(", ")||"none yet"})()}.${(()=>{const i=inventory(runPicks,partners()),P=partners(),ev=i.w.filter(n=>P[n]&&P[n].evo&&!P[n].noevo).map(n=>n+" may show as its evolution "+P[n].evo);return ev.length?" Only when the timer is past 10:00, an evolved weapon gets a new icon: "+ev.join("; ")+". Before 10:00 nothing has evolved: report base names.":""})()}
 JSON fields:
-{"screen":"levelup"|"arcana"|"chest"|"merchant"|"other",
+{"screen":"levelup"|"limitbreak"|"arcana"|"chest"|"merchant"|"other",
  "options":[{"name":"exact option name","level":number shown after "level:" or 0,"isNew":true if the option says New!,"kind":"weapon"|"passive"|"other","evo":true if the card shows an orange "evo:" label with an icon, else false}],
  "ownedWeapons":["names of weapon icons in the TOP row at the top left"],
  "ownedPassives":["names of passive icons in the SECOND row at the top left"],
@@ -674,6 +732,7 @@ JSON fields:
  "controls":{"reroll":number left or null,"skip":number left or null,"banish":number left or null} (0 when that button is missing, greyed out or shows 0 left),
  "fallbackPick":"for non-levelup screens only: the best option",
  "fallbackWhy":"one sentence"}
+LIMIT BREAK: a level-up whose cards each show a weapon name, "Level:" with a number above 8, and ONE stat line such as "Area +2.5%", "Amount +1", "Might +0.5%", "Duration +100ms" (no description text), often with RANDOM once / RANDOM always buttons. Then screen is "limitbreak" and each option is {"name":"weapon name only","stat":"Amount"|"Area"|"Duration"|"Speed"|"Pierce"|"Might"|"Crit"|"Chance","value":"+1","level":number,"kind":"limit"}; two cards for the same weapon are two options.
 Read each option's level or New! label exactly; isNew is true or false, never a string. Never guess ownership from memory. Icons: King Bible is a blue book in the weapon row; Cross is a white-and-blue crossed boomerang, not a book; Empty Tome is a red-brown book in the passive row; Pummarola is a red tomato-heart. Use exact in-game names.
 Knowledge for the fallback pick only:
 ${KNOW}`;
@@ -686,7 +745,7 @@ ${KNOW}`;
     else{
       const seen=`Seen: ${(Array.isArray(rd.options)?rd.options:[]).filter(o=>o&&o.name).map(o=>o.name+(o.isNew?" (new)":` (lv ${o.level})`)).join(", ")} · weapons: ${(rd.ownedWeapons||[]).join(", ")||"?"} · passives: ${(rd.ownedPassives||[]).join(", ")||"none"} · ${rd.timer||""}`;
       const prevPick=runPicks.length?runPicks[runPicks.length-1]:null;inf=inferTaken(prevPick,rd);if(inf)prevPick.verdict="followed"; // count it before deciding
-      const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:inventory(runPicks,partners()),goalsDone:!!st.christine,arcanas:[...new Set([...(run&&run.arcanas||[]),...runArcanas(runPicks,$("extra").value)])]}):rd.screen==="arcana"?decideArcana(rd):{pick:"",rule:"",need:[]};
+      const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:inventory(runPicks,partners()),goalsDone:!!st.christine,arcanas:[...new Set([...(run&&run.arcanas||[]),...runArcanas(runPicks,$("extra").value)])]}):rd.screen==="arcana"?decideArcana(rd):rd.screen==="limitbreak"?decideLimit(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:inventory(runPicks,partners())}):{pick:"",rule:"",need:[]};
       const mr=d.misread&&d.misread.length?`\nNote: ignored icons that did not match this run (${d.misread.join(", ")}).`:"";
       if(d.pick)text=`PICK: ${d.pick}\nWhy: ${d.rule}\nNext: ${d.need.length?"look for "+d.need.join(", "):"level your weapons to 8, then open a boss chest after 10:00"}\n${seen}${mr}`;
       else text=`PICK: ${rd.fallbackPick||"Your call"}\nWhy: ${rd.fallbackWhy||"No rule matched this screen."}\n${seen}`;
@@ -701,7 +760,7 @@ ${KNOW}`;
     }
   }catch(e){
     show(e&&e.code==="rate_limited"?"Too many requests. Wait a minute and try again.":e&&e.code==="not_granted"?"Screenshot reading was not allowed. Use the Evolve search below.":"Something went wrong reading the screenshot. Try again or use the Evolve search.",true);
-  }finally{busy=false;$("go").disabled=false;$("goCam").disabled=false;input.value=""}
+  }finally{busy=false;$("go").disabled=false;$("goCam").disabled=false;if(input)input.value=""}
 }
 
 (async()=>{
