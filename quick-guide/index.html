@@ -329,7 +329,8 @@ function decideArcana(rd){const opts=cleanOpts(rd).map(o=>({o,a:arcOf(o.name)}))
   const syn=ARC_SYN[best.a];return {pick:best.o.name,rule:`${best.a} is the highest-ranked Arcana on screen${ARC_ORDER.indexOf(best.a)<4?" (S tier in the endgame guide)":""}. Tap it, then GET.${syn?" It works best with "+syn.join(", ")+".":""}`,need:[]}}
 // Weapons that are not a recipe's single base weapon, so ownership still counts them.
 const EXTRA_W=["Peachone","Ebony Wings","Phiera Der Tuphello","Eight The Sparrow","Bone","Cherry Bomb","Laurel","Carrello","Celestial Dusting","La Robba","Shadow Pinion","Vento Sacro","Flames of Misspell","Greatest Jubilee","Sharp Tongue","Bracelet","FireFall","FireBall","FireWall"];
-const norm=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+// "Tirajisú" is how the reader often spells Tiragisú.
+const norm=x=>{const n=String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");return n==="tirajisu"?"tiragisu":n};
 const PASS=new Set(RANK.map(norm));
 let REG=null;
 function reg(){
@@ -416,7 +417,8 @@ function decide(rd,character,ctx){
   const obj=OBJ[ctx.objective]||OBJ.strong,wantW=n=>obj.want.some(x=>norm(x)===norm(n)),avoid=n=>obj.avoid.some(x=>norm(x)===norm(n)),boost=n=>obj.boost.findIndex(x=>norm(x)===norm(n));
   const lvOf=n=>{const c=find(o=>owned(o)&&norm(o.name)===n);return Math.max(lvInv[n]||0,c?c.level-1:0)};
   const plan=ow.filter(w=>P[w]&&!P[w].noevo&&!goal(w));
-  const missW=plan.filter(w=>!op.includes(norm(P[w].passive)));
+  // A partner the run goal avoids (Skull O'Maniac on minute-31 runs) is no plan: no slot is kept for it.
+  const missW=plan.filter(w=>!op.includes(norm(P[w].passive))&&!avoid(P[w].passive));
   const partnerOf=o=>avoid(o.name)?undefined:missW.find(w=>norm(P[w].passive)===norm(o.name));
   const nameOf=w=>(RECS.find(r=>norm(r[0])===w)||[w])[0];
   const reserve=Math.min(new Set(missW.map(w=>norm(P[w].passive))).size,2);

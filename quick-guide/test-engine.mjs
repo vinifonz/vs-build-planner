@@ -279,4 +279,12 @@ chk("real 06:04: Duplicator lv2 over Clover lv5 (Wicked Season)", decide(ws([O("
 chk("real 06:46: Duplicator lv2 over Crown lv3 (Wicked Season)", decide(ws([O("Crown",3),O("Bracer",2),{name:"Pentagram",level:0,isNew:true,kind:"weapon",evo:true},O("Duplicator",2)],"06:46"),"Poppea",{objective:"r31",arcanas:["Wicked Season"],goalsDone:true}).pick==="Duplicator");
 chk("Wicked Season still lifts Clover over Candelabrador", decide(ws([O("Clover",3),O("Candelabrador",0)],"05:25"),"Poppea",{arcanas:["Wicked Season"],goalsDone:true}).pick==="Clover");
 
+
+// Real Poppea Mad Forest r31 12:05-12:44 (2026-12-15): a slot was kept for Skull O'Maniac, which r31 avoids, and Tirajisu was not recognised.
+const r31=(opts,t,c)=>({screen:"levelup",options:opts.map(n=>({name:n,level:0,isNew:true,kind:"passive"})),ownedWeapons:["Song of Mana","Knife","Lightning Ring","Cross","Laurel","Pentagram"],ownedPassives:["Clover","Duplicator","Crown","Bracer","Empty Tome"],weaponCount:6,passiveCount:5,timer:t,controls:c||{reroll:1,skip:2,banish:8}});
+let RR=decide(r31(["Spinach","Armor","Stone Mask","Candelabrador"],"12:05"),"Poppea",{objective:"r31",arcanas:["Wicked Season"],goalsDone:true});
+chk("real 12:05 r31: no slot kept for the avoided Skull O'Maniac; take a passive", RR.pick!=="Skip"&&!/Skull/.test(RR.need.join()));
+RR=decide(r31(["Spinach","Armor","Tirajisú","Stone Mask"],"12:44",{reroll:1,skip:null,banish:8}),"Poppea",{objective:"r31",arcanas:["Wicked Season"],goalsDone:true});
+chk("real 12:44 r31: Tirajisú (read with a j) is the revival the goal wants", RR.pick==="Tirajisú");
+
 process.exit(bad?1:0);
