@@ -476,6 +476,17 @@ const UNLOCKS=[
  ["inverse","Collect all 10 stage relics, then talk to The Directer","The relics open Eudaimonia Machine. Answer \"Too Easy\" to The Directer there to get Gracia's Mirror: Inverse mode (an extra Arcana, more gold) on every stage."],
  ["sigma","Complete the base-game Collection","Unlocks Queen Sigma, the top character in every list. A long-term goal: almost every base-game item must be found."]
 ];
+// Characters Vini owns (character screen, 2026-12-15). Update when he buys more.
+const OWNED_CHR=["Poppea","Christine","Concetta","Giovanna","Cavallo","Clerici","Krochi","Crewmate","Impostor","Antonio","Imelda"];
+// Suggested characters per goal, best first; only owned ones are shown. Reasons: his run log and the wiki.
+const OBJ_CHR={
+ r31:[["Poppea","+1% Duration every level: Laurel's shield and Clock Lancet's freeze last longer; players report her lasting past 31:00"],["Imelda","starts with Empty Tome level 5, so Laurel and Clock Lancet come back faster"]],
+ lvl:[["Imelda","Magic Wand plus a level-5 Empty Tome: a fast, safe start"],["Christine","your best clear: Inlaid Library to minute 30 at level 145+"]],
+ gold:[["Christine","your best clear so far, and long runs earn the most gold"],["Poppea","cleared Gallo Tower in your log"]],
+ strong:[["Christine","your best clear: Inlaid Library to minute 30 at level 145+"],["Poppea","cleared Gallo Tower in your log"],["Concetta","reached about 30:00 in Inlaid Library"]]
+};
+function charSugHtml(ob){const l=(OBJ_CHR[ob]||[]).filter(([c])=>OWNED_CHR.includes(c));
+  return l.length?`<p class="note" style="margin:0 0 6px"><b>Suggested characters:</b></p><div class="chips" style="margin-bottom:8px">${l.map(([c,w])=>`<button type="button" class="chrSug" data-c="${esc(c)}" title="${esc(w)}">${esc(c)}</button>`).join("")}</div><p class="note" style="margin:0 0 8px">${l.map(([c,w])=>`<b>${esc(c)}</b>: ${esc(w)}.`).join(" ")}</p>`:""}
 // "Play this": goal -> [objective, stage, character] for the run form.
 const PLAY={clerici:["lvl","","Clerici"],groove:["r31","Mad Forest","Poppea"],sos:["r31","Dairy Plant","Poppea"],disco:["r31","Inlaid Library","Poppea"],cappella:["lvl","Gallo Tower",""],sammy:["strong","Lake Foscari",""]};
 function playGoal(id){
@@ -545,11 +556,12 @@ function renderRun(){
   if(b.dataset.mode===mode){if(run&&$("rLabel"))$("rLabel").textContent=`${run.stage||"?"} · ${run.character||"?"} · ${runPicks.length} picks`;return}
   b.dataset.mode=mode;
   if(!run){
-    b.innerHTML=`<div class="row"><input type="search" id="rStage" list="stgL" autocomplete="off" placeholder="Stage: type to search" aria-label="Stage"><input type="search" id="rChar" list="chrL" autocomplete="off" placeholder="Character: type to search" aria-label="Character"></div><datalist id="stgL">${STG.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="chrL">${CHR.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><select id="rObj" aria-label="Goal for this run" style="width:100%;min-height:44px;margin-bottom:8px">${Object.entries(OBJ).map(([k,v])=>`<option value="${k}">Goal: ${esc(v.label)}</option>`).join("")}</select><p class="note" id="rObjTip" style="margin:0 0 8px"></p><button type="button" class="runbtn" id="rStart">Start run log</button><p class="note" id="runMsg" aria-live="polite"></p><div id="arcPre"></div>`;
+    b.innerHTML=`<div class="row"><input type="search" id="rStage" list="stgL" autocomplete="off" placeholder="Stage: type to search" aria-label="Stage"><input type="search" id="rChar" list="chrL" autocomplete="off" placeholder="Character: type to search" aria-label="Character"></div><datalist id="stgL">${STG.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="chrL">${CHR.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><select id="rObj" aria-label="Goal for this run" style="width:100%;min-height:44px;margin-bottom:8px">${Object.entries(OBJ).map(([k,v])=>`<option value="${k}">Goal: ${esc(v.label)}</option>`).join("")}</select><p class="note" id="rObjTip" style="margin:0 0 8px"></p><div id="rChrSug"></div><button type="button" class="runbtn" id="rStart">Start run log</button><p class="note" id="runMsg" aria-live="polite"></p><div id="arcPre"></div>`;
     $("rStage").value=lsGet("vsqg-lastStage")||lastRunDoc.stage||"";$("rChar").value=lsGet("vsqg-lastChar")||lastRunDoc.character||"";
     ["rStage","rChar"].forEach(id=>$(id).addEventListener("focus",e=>e.target.select()));
     $("rObj").value=OBJ[lsGet("vsqg-lastObj")]?lsGet("vsqg-lastObj"):"strong";
-    const objTip=()=>{$("rObjTip").textContent=OBJ[$("rObj").value].tip};$("rObj").addEventListener("change",()=>{lsSet("vsqg-lastObj",$("rObj").value);objTip()});objTip();
+    const objTip=()=>{$("rObjTip").textContent=OBJ[$("rObj").value].tip;$("rChrSug").innerHTML=charSugHtml($("rObj").value);
+      document.querySelectorAll(".chrSug").forEach(b=>b.onclick=()=>{$("rChar").value=b.dataset.c;$("rChar").dispatchEvent(new Event("input"));runMsg(b.dataset.c+" selected.")})};$("rObj").addEventListener("change",()=>{lsSet("vsqg-lastObj",$("rObj").value);objTip()});objTip();
     const pre=()=>{$("arcPre").innerHTML=$("rChar").value.trim()?arcBlock($("rChar").value,pendingArc):"";wireArc(t=>{pendingArc=t;pre()})};
     $("rChar").addEventListener("input",pre);$("rChar").addEventListener("change",pre);pre();
     $("rStart").addEventListener("click",startRun);return}

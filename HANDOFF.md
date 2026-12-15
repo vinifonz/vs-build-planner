@@ -128,6 +128,8 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+- 2026-12-15: goal-based character suggestions (OBJ_CHR, filtered by OWNED_CHR; update OWNED_CHR when Vini buys
+  characters). Reasons come from his run log (Christine L145+ clear, Poppea Gallo clear) and wiki starting kits.
 - 2026-12-15: run objectives (Vini: "select an objective and the strategy would adapt"). OBJ table in the engine:
   strong / r31 (want Laurel + Clock Lancet, boost Spellbinder, Tiragisu, Empty Tome, Armor; avoid Skull O'Maniac,
   Torrona's Box) / lvl (Crown, Attractorb) / gold (Stone Mask, Attractorb). Run form has a goal select (saved in the
