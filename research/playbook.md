@@ -144,6 +144,10 @@ once you hold all 10 standard stage relics. [wiki-gold-farming; vampire.survivor
   Not confirmed on Android. [wiki Spells, Forbidden_Scrolls_of_Morbane]
 - Krochi (1-2 revivals) was bad for long runs in Vini's own try, 2026-12-14.
 
+- Minute-31 Arcanas (four): Mad Groove (Mad Forest), Out of Bounds (Gallo Tower), Disco of Gold (Inlaid Library),
+  Silent Old Sanctuary (Dairy Plant). [vampire.survivors.wiki/w/Out_of_Bounds, /w/Arcanas, read 2026-12-15; the
+  Darkanas part of the Arcanas page was not read]
+
 ## Builds
 
 General rules that apply to every build:

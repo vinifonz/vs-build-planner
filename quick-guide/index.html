@@ -470,6 +470,7 @@ const UNLOCKS=[
  ["groove","Reach minute 31 in Mad Forest (easiest stage first)","Unlocks Mad Groove (VIII). The Reaper arrives at 30:00 and kills in one hit, so you must stay alive to 31:00. Best known way: Poppea with Laurel (shield) and Clock Lancet (freezes the Reaper), plus Empty Tome and Spellbinder, and Tirajisú (an extra life) if you find it. No Curse. At 30:00, keep moving and keep it frozen."],
  ["sos","Reach minute 31 in Dairy Plant","Unlocks Silent Old Sanctuary (XX), the guides' best build for a phone. Same Poppea build as above."],
  ["disco","Reach minute 31 in Inlaid Library","Unlocks Disco of Gold (XV), the gold Arcana. Same build; players report Poppea lasting far past 31:00 here."],
+ ["oob","Reach minute 31 in Gallo Tower","Unlocks Out of Bounds (XII). Same Poppea build as above."],
  ["cappella","Reach level 80 in Gallo Tower","Opens Cappella Magna. Its boss, The Ender, drops the Great Gospel; picking it up unlocks Limit Break (weapons keep levelling past 8)."],
  ["sammy","Kill 6,000 Sammies in Lake Foscari, then buy Sammy (50,000 gold)","Kills add up across runs. Sammy is the best gold farmer, which pays for everything else."],
  ["reddeath","Kill the Reaper once","Unlocks Mask of the Red Death, the fastest character and a top pick. Needs a very strong build, so aim for it after Limit Break."],
@@ -488,7 +489,7 @@ const OBJ_CHR={
 function charSugHtml(ob){const l=(OBJ_CHR[ob]||[]).filter(([c])=>OWNED_CHR.includes(c));
   return l.length?`<p class="note" style="margin:0 0 6px"><b>Suggested characters:</b></p><div class="chips" style="margin-bottom:8px">${l.map(([c,w])=>`<button type="button" class="chrSug" data-c="${esc(c)}" title="${esc(w)}">${esc(c)}</button>`).join("")}</div><p class="note" style="margin:0 0 8px">${l.map(([c,w])=>`<b>${esc(c)}</b>: ${esc(w)}.`).join(" ")}</p>`:""}
 // "Play this": goal -> [objective, stage, character] for the run form.
-const PLAY={clerici:["lvl","","Clerici"],groove:["r31","Mad Forest","Poppea"],sos:["r31","Dairy Plant","Poppea"],disco:["r31","Inlaid Library","Poppea"],cappella:["lvl","Gallo Tower",""],sammy:["strong","Lake Foscari",""]};
+const PLAY={clerici:["lvl","","Clerici"],groove:["r31","Mad Forest","Poppea"],sos:["r31","Dairy Plant","Poppea"],disco:["r31","Inlaid Library","Poppea"],oob:["r31","Gallo Tower","Poppea"],cappella:["lvl","Gallo Tower",""],sammy:["strong","Lake Foscari",""]};
 function playGoal(id){
   const [ob,stg,ch]=PLAY[id];
   if(run){location.hash="pick";runMsg("End the current run first, then tap Play this again.",true);return}
