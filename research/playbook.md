@@ -185,6 +185,10 @@ this order: Hurry, Curse, Charm, Inverse. [steam-3221409140]
 10 seconds; the Curse windows around 0:30 and 1:10 can kill a careless early run. A typical
 Arcana stack is Wicked Season + the build's engine Arcana + a damage multiplier (Boogaloo of
 Illusions or Sapphire Mist). [steam-3221409140]
+  In play: the icon under the health bar shows the doubled stat, 10 s each, in the order Growth, Luck, Greed, Curse
+  (wiki Wicked_Season_(XIII), read 2026-12-15; order confirmed in Vini's own game 2026-12-15). Each level-up after
+  you take it adds +0.5% to all four, nothing retroactive. The wiki lists the timer colors (blue, green, yellow, red)
+  and the items Crown, Clover, Stone Mask, Skull O'Maniac but never pairs them with stats.
 
 No-DLC builds that use Arcanas: [steam-3221409140]
 - **Slash crit:** Boogaloo + Slash; Seraphic Cry (Santa Javelin + Clover), Death Spiral,
