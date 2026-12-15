@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-14 — quick guide live with a Goals tab (artifact version 1797294411-f48d; ranked unlock plan, 10 goals, sourced from the wiki read 2026-12-14; 88 engine checks). NEXT: review new runs (standing), refresh Goals when Vini reports unlocks.
+**Status**: OPEN 2026-12-14 — quick guide live with a Goals tab (artifact version 1797297572-da54; ranked unlock plan, 10 goals, sourced from the wiki read 2026-12-14; 90 engine checks). NEXT: review new runs (standing), refresh Goals when Vini reports unlocks.
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -128,6 +128,9 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+- 2026-12-15: run review (Poppea and Impostor, Dairy Plant): run bar fix confirmed working in real use. inventory()
+  now keeps maxW/maxP (slot counts never drop in a run). Green reaper = The Stalker (Dairy Plant tip added).
+  Impostor's starting weapon is still unknown (START lacks it); EM weapons (Mini Impostor, Report!) are not in RECS.
 - 2026-12-14: run bar rebuilt (renderRun now idempotent per run; one-tap Died/Cleared/Quit; inline #runMsg).
   The old bar re-rendered after every pick and closed the End form (reproduced with Playwright + fake db,
   scratch test only). Minute-31 goals now carry the Poppea Laurel + Clock Lancet + Tirajisú recipe (2022 Steam
