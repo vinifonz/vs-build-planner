@@ -108,8 +108,10 @@ once you hold all 10 standard stage relics. [wiki-gold-farming; vampire.survivor
 ## Unlock priorities
 
 - **Stage order:** Inlaid Library, Mad Forest, Dairy Plant, Gallo Tower, Cappella Magna.
-  Cappella Magna opens at level 80 in Gallo Tower; its boss The Ender drops the Great Gospel relic, and
-  picking it up unlocks Limit Break. [vampire.survivors.wiki/w/Cappella_Magna, /w/Limit_Break, read 2026-12-14] Inlaid Library opens after reaching level 20 in
+  Cappella Magna opens at level 80 in Gallo Tower. With the Yellow Sign relic, surviving to 30:00 there
+  fuses five reapers into The Ender (damage shield for its first 90 s; HP scales with your level); it
+  drops the Great Gospel, and picking it up unlocks Limit Break. Without the Yellow Sign it does not
+  drop. [vampire.survivors.wiki/w/Great_Gospel, /w/The_Ender, read 2026-12-15] [vampire.survivors.wiki/w/Cappella_Magna, /w/Limit_Break, read 2026-12-14] Inlaid Library opens after reaching level 20 in
   Mad Forest; Dairy Plant from Inlaid Library. [rogueranker-vs-guide,
   steam-3378280655-beginners-first-ceiling]
 - **Poppea Pecorina first:** coffin in Dairy Plant (stage 3). Her Song of Mana beam
@@ -234,7 +236,7 @@ from the Future. These are player claims, not tested guides. [steam-discussion-b
   deals massive damage; a dairy cart, Pentagram or Rosary kills it instantly; Curse makes it worse. Vini died to it
   at about 7:00 on 2026-12-15. [vampire.survivors.wiki/w/The_Stalker, /w/Dairy_Plant, read 2026-12-15]
   [steam-3378280655-beginners-first-ceiling, steam-2763945512-evolution-cheat-sheet]
-- **Cappella Magna:** opens at level 80 in Gallo Tower; boss The Ender drops the Great Gospel (Limit Break); every chest can evolve; you can stand out of
+- **Cappella Magna:** opens at level 80 in Gallo Tower; boss The Ender (30:00, needs the Yellow Sign) drops the Great Gospel (Limit Break); every chest can evolve; you can stand out of
   bounds to raise frame rate during farms. [rogueranker-vs-guide, wiki-gold-farming]
 - **Bat Country:** open map with many pickups, good for AFK gold. The Chaos Malachite relic
   appears at 18:02 and disappears after a minute. [steam-3540446689-gold-farming,
