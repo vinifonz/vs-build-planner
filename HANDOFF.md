@@ -200,3 +200,4 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
 - 2026-12-14: one ranked passive list replaced the PREF/owned/new tiers, and free passive slots
   are reserved for missing evolution partners (capped at 2) so filler cannot lock out an
   evolution.
+- 2026-12-15: Vini got the Yellow Sign with Clerici. Holy Forbidden is selectable directly from the stage list (2:00 limit, +25% move), no Moongolow pre-stage needed. Goal 'yellow' ticked in prefs/goals. Next goal: Cappella Magna to 30:00, kill The Ender, take the Great Gospel (Limit Break).
