@@ -299,4 +299,12 @@ chk("r31: level Metaglio Left over Empty Tome (Crimson Shroud needs it maxed)", 
 CS=decide(cs([P0("Candelabrador"),P0("Spinach")],["Empty Tome","Clover","Duplicator","Crown"],"16:00"),"Poppea",{objective:"r31",goalsDone:true});
 chk("r31 after 15:00 without Metaglios: stop holding slots", CS.pick!=="Skip");
 
+// Audit of the Poppea Mad Forest r31 run (2026-12-15). Real 16:06 Limit Break screen: Heaven Sword can crit
+// (data.js: "Evolved Cross. Can deal critical damage."), so Crit +2.5% beats a +0.5% Might card.
+LB=decideLimit(lb([["Thunder Loop","Might","+0.5%",5],["Thousand Edge","Might","+0.5%",8],["Heaven Sword","Crit","+2.5%",5]],{ownedWeapons:["Song of Mana","Laurel","Pentagram","Thousand Edge","Thunder Loop","Heaven Sword"]}),"Poppea",{objective:"r31"});
+chk("real 16:06 LB: Heaven Sword Crit over Might", LB.pick==="Heaven Sword: Crit +2.5%");
+// When a Might card does win, the reason must not say it "comes last".
+LB=decideLimit(lb([["Song of Mana","Might","+0.5%",20],["Pentagram","Chance","+5%",9]]),"Poppea",{});
+chk("Might pick does not call itself last", LB.pick==="Song of Mana: Might +0.5%"&&!/comes last/.test(LB.rule));
+
 process.exit(bad?1:0);

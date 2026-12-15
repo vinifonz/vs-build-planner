@@ -514,10 +514,10 @@ const LB_STATS=["Amount","Area","Duration","Speed","Pierce","Might","Crit","Chan
 const LB_CAT={aura:["Garlic","Soul Eater","Laurel","Crimson Shroud"],orbit:["King Bible","Unholy Vespers"],
  zone:["Santa Water","La Borra","Song of Mana","Mannajja","Pentagram","Gorgeous Moon","Lightning Ring","Thunder Loop"],
  proj:["Knife","Thousand Edge","Magic Wand","Holy Wand","Axe","Death Spiral","Cross","Heaven Sword","Fire Wand","Hellfire","Runetracer","NO FUTURE"],
- crit:["Whip","Bloody Tear","Knife","Thousand Edge"]};
+ crit:["Whip","Bloody Tear","Knife","Thousand Edge","Heaven Sword"]};
 const LB_BASE={Amount:10,Area:7,Duration:5,Speed:3,Pierce:3,Might:2,Crit:2,Chance:1};
 const LB_ADJ={aura:{Area:10,Duration:3,Speed:1,Amount:2},orbit:{Amount:9,Area:8,Duration:8,Speed:6},zone:{Amount:9,Area:9,Duration:7},proj:{Pierce:6,Speed:5},crit:{Crit:5}};
-const LB_WHY={Amount:"Amount +1 adds a whole extra hit or projectile, the biggest jump a card gives",Area:"Area makes every hit cover more ground",Duration:"Duration keeps it on the field longer",Speed:"Speed makes it travel or spin faster",Pierce:"Pierce lets each shot pass through one more enemy",Might:"Might is only +0.3-1% a pick, so it comes last",Crit:"Crit chance pays off on a weapon that crits",Chance:"a small chance bonus"};
+const LB_WHY={Amount:"Amount +1 adds a whole extra hit or projectile, the biggest jump a card gives",Area:"Area makes every hit cover more ground",Duration:"Duration keeps it on the field longer",Speed:"Speed makes it travel or spin faster",Pierce:"Pierce lets each shot pass through one more enemy",Might:"Might is only +0.3-1% a pick, a small gain, but nothing better is on screen",Crit:"Crit chance pays off on a weapon that crits",Chance:"a small chance bonus"};
 function decideLimit(rd,character,ctx){
   ctx=ctx||{};const {P,E}=reg(),a=rd&&Array.isArray(rd.options)?rd.options:[];
   const mainN=norm(charMain(character)),inv=ctx.inv||{w:[],p:[]};
