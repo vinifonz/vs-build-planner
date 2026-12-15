@@ -196,6 +196,14 @@ const invImp=inventory([{read:J(imp719),pick:"Skip",verdict:""}]);
 chk("inventory keeps the highest slot count seen", invImp.maxW===4&&invImp.maxP===4);
 const d809=decide(imp809,"Impostor",{inv:invImp,goalsDone:true});
 chk("08:09 after a 4-weapon screen: no new weapon while 4 slots are known full", !["Knife","Whip","Mini Impostor"].includes(d809.pick));
+// Full starting-weapon list from the wiki (2026-12-15).
+const impS={screen:"levelup",options:[N("Crown","passive"),N("Wings","passive"),N("Fire Wand","weapon")],ownedWeapons:["Sharp Tongue"],ownedPassives:[],weaponCount:1,passiveCount:0,timer:"00:38",controls:{skip:2}};
+const dImp=decide(impS,"Impostor",{inv:{w:[],p:[],lv:{}},goalsDone:true});
+chk("Impostor: Sharp Tongue (his own weapon, no recipe) counts as owned, not a misread", dImp.ow.includes("sharptongue")&&!(dImp.misread||[]).includes("sharptongue"));
+const dRam=decide({...impS,ownedWeapons:["Carrello"],options:[{name:"Carréllo",level:2,isNew:false,kind:"weapon"},N("Spinach","passive")]},"Ramba",{inv:{w:[],p:[],lv:{}},goalsDone:true});
+chk("accents: Carréllo on a card and Carrello in the row are one weapon, picked as main", dRam.pick==="Carréllo"&&dRam.ow.length===1);
+const dQS=decide({...impS,ownedWeapons:["Victory Sword"],options:[{name:"Victory Sword",level:3,isNew:false,kind:"weapon"},N("Spinach","passive")]},"Queen Sigma",{inv:{w:[],p:[],lv:{}},goalsDone:true});
+chk("Queen Sigma: her Victory Sword is the main weapon", dQS.pick==="Victory Sword"&&/Main weapon/i.test(dQS.rule||dQS.why||""));
 // Arcana suggestion at run start (Vini owns VI, XIII, XVII, XVIII).
 const OWN=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting"];
 chk("Concetta: Wicked Season first, then Boogaloo; never Lost & Found", suggestArcanas("Concetta",OWN,[]).join()==="Wicked Season,Boogaloo of Illusions,Sarabande of Healing");

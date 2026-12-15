@@ -266,9 +266,8 @@ $("slist").innerHTML=STAGES.map(([n,t])=>`<div class="stage"><b>${esc(n)}</b><sp
 renderRecs();renderBuilds();
 
 /*ENGINE*/
-const START={"poppea":"Song of Mana","giovanna":"Gatti Amari","antonio":"Whip","imelda":"Magic Wand","mortaccio":"Bone","cavallo":"Cherry Bomb","christine":"Pentagram",
-  // Read off the character-select screen (2026-12-14): each portrait shows its starting weapon icon.
-  "concetta":"Shadow Pinion","arca":"Fire Wand","porta":"Lightning Ring","lama":"Axe","poe":"Garlic","clerici":"Santa Water","dommario":"King Bible","krochi":"Cross","pugnala":"Phiera Der Tuphello","ramba":"Carréllo","osole":"Celestial Dusting"};
+// Starting weapons for every character: vampire.survivors.wiki character pages, read 2026-12-15 (18 also seen on Vini's select screen).
+const START={"poppea":"Song of Mana","giovanna":"Gatti Amari","antonio":"Whip","imelda":"Magic Wand","mortaccio":"Bone","cavallo":"Cherry Bomb","crewmate":"Report!","impostor":"Sharp Tongue","pasqualina":"Runetracer","gennaro":"Knife","arca":"Fire Wand","porta":"Lightning Ring","lama":"Axe","poe":"Garlic","clerici":"Santa Water","dommario":"King Bible","krochi":"Cross","christine":"Pentagram","pugnala":"Phiera Der Tuphello + Eight The Sparrow","concetta":"Shadow Pinion","ramba":"Carréllo","osole":"Celestial Dusting","ambrojoe":"La Robba","gallo":"Clock Lancet","divano":"Laurel","ziassunta":"Vento Sacro","sigma":"Victory Sword","robbert":"Pako Battiliar","ziappunta":"Ammo Appalate","troubler":"Unearthly Bolt","shemoon":"Glass Fandango","kooleo":"Penshin Fatcha","santa":"Santa Javelin","gazebo":"Gaze of Gaea","chulareh":"Magi-Stone","spacedude":"Phas3r","miang":"Silver Wind","menya":"Four Seasons","sammy":"Vicious Hunger","rottinghoul":"Party Popper","engineer":"Lucky Swipe","ghost":"Lifesign Scan","shapeshifter":"Just Vent","guardian":"Clear Debris","scientist":"Science Rocks","horse":"Hats","bill":"Long Gun","lance":"Short Gun","ariana":"Spread Shot","lucia":"C-U-Laser","brad":"Firearm","browny":"Sonic Bloom","sheena":"Blade Crossbow","probotector":"Prism Lass","stanley":"Homing Miss","reddeath":"Death Spiral","leda":"Holy Wand","queensigma":"Victory Sword","bigtrouser":"Candybox","avatarinfernas":"Flames of Misspell","exdash":"Ebony Wings","toastie":"Peachone","smith":"Vandalier"};
 const GOALS=[{item:"Pentagram",level:7,why:"getting it to level 7 unlocks Christine, who unlocks Wicked Season"}];
 // One ranked passive list, best first (playbook: Empty Tome #1, Torrona's Box #2).
 const RANK=["Empty Tome","Torrona's Box","Duplicator","Candelabrador","Spinach","Attractorb","Clover","Spellbinder","Crown","Armor","Wings","Bracer","Hollow Heart","Pummarola","Skull O'Maniac","Stone Mask","Tiragisu","Silver Ring","Gold Ring","Metaglio Left","Metaglio Right","Parm Aegis","Karoma's Mana","Mini Ghost","Kyra-Stones","Weapon Power-Up"];
@@ -304,7 +303,7 @@ function decideArcana(rd){const opts=cleanOpts(rd).map(o=>({o,a:arcOf(o.name)}))
   const syn=ARC_SYN[best.a];return {pick:best.o.name,rule:`${best.a} is the highest-ranked Arcana on screen${ARC_ORDER.indexOf(best.a)<4?" (S tier in the endgame guide)":""}. Tap it, then GET.${syn?" It works best with "+syn.join(", ")+".":""}`,need:[]}}
 // Weapons that are not a recipe's single base weapon, so ownership still counts them.
 const EXTRA_W=["Peachone","Ebony Wings","Phiera Der Tuphello","Eight The Sparrow","Bone","Cherry Bomb","Laurel","Carrello","Celestial Dusting","La Robba","Shadow Pinion","Vento Sacro","Flames of Misspell","Greatest Jubilee","Sharp Tongue","Bracelet","FireFall","FireBall","FireWall"];
-const norm=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const norm=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const PASS=new Set(RANK.map(norm));
 let REG=null;
 function reg(){
@@ -313,10 +312,11 @@ function reg(){
     E[norm(r[2].split(",")[0])]=bases;
     if(bases.length===1&&!/union|gift|none/.test(r[1]))P[bases[0]]={passive:r[1].replace(/\s*\(.*\)/,"").split(" + ")[0],evo:r[2],noevo:NOEVO.includes(r[0])||/ \+ |max/.test(r[1])}}
   for(const x of EXTRA_W)W[norm(x)]=1;
+  for(const v of Object.values(START))for(const x of v.split(" + "))if(!E[norm(x)])W[norm(x)]=1; // starting weapons are real weapons even without a recipe
   return REG={W,E,P};
 }
 function partners(){return reg().P}
-function charMain(text){const t=norm(text),k=Object.keys(START).find(k=>t.includes(k));return k?START[k]:""}
+function charMain(text){const t=norm(text),k=Object.keys(START).filter(k=>t.includes(k)).sort((a,b)=>b.length-a.length)[0];return k?START[k].split(" + ")[0]:""}
 function kindOf(name,hint){const n=norm(name),{W,E}=reg();return PASS.has(n)?"passive":(W[n]||E[n])?"weapon":(hint==="weapon"||hint==="passive"?hint:"")}
 function parseRead(s){if(s&&typeof s==="object")return s;try{s=String(s||"");return JSON.parse(s.slice(s.indexOf("{"),s.lastIndexOf("}")+1))}catch(e){return null}}
 // Options as the engine trusts them: an owned card always shows level 2 or more, so "owned" at level 0-1 is a misread New!.
