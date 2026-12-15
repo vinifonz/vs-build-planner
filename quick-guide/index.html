@@ -271,7 +271,16 @@ const START={"poppea":"Song of Mana","giovanna":"Gatti Amari","antonio":"Whip","
 const GOALS=[{item:"Pentagram",level:7,why:"getting it to level 7 unlocks Christine, who unlocks Wicked Season"}];
 // One ranked passive list, best first (playbook: Empty Tome #1, Torrona's Box #2).
 const RANK=["Empty Tome","Torrona's Box","Duplicator","Candelabrador","Spinach","Attractorb","Clover","Spellbinder","Crown","Armor","Wings","Bracer","Hollow Heart","Pummarola","Skull O'Maniac","Stone Mask","Tiragisu","Silver Ring","Gold Ring","Metaglio Left","Metaglio Right","Parm Aegis","Karoma's Mana","Mini Ghost","Kyra-Stones","Weapon Power-Up"];
-const NOEVO=["Gatti Amari"]; // seed guide: usually better NOT evolved
+const NOEVO=["Gatti Amari"];
+// Run objectives: the engine shifts priorities to match (Goals tab, 2026-12-15).
+// want: weapons grabbed when offered; boost: passives moved to the top; avoid: passives never picked.
+const OBJ={
+ strong:{label:"Strongest build",want:[],boost:[],avoid:[],tip:""},
+ r31:{label:"Survive to 31:00 (Mad Groove, Silent Old Sanctuary, Disco of Gold)",want:["Laurel","Clock Lancet"],boost:["Spellbinder","Tiragisu","Empty Tome","Armor"],avoid:["Skull O'Maniac","Torrona's Box"],
+  tip:"Grab Laurel (shield) and Clock Lancet (freezes the Reaper) whenever offered; Spellbinder makes both last longer; no Curse. At 30:00 keep moving, keep the Reaper frozen, and stay alive to 31:00."},
+ lvl:{label:"Level up fast (level-50 Arcanas, Gallo Tower level 80)",want:[],boost:["Crown","Attractorb"],avoid:[],tip:"Crown (more XP) and Attractorb (pull gems from afar) come first. Take Wicked Season: its Growth cycle speeds levelling."},
+ gold:{label:"Farm gold",want:[],boost:["Stone Mask","Attractorb"],avoid:[],tip:"Stone Mask (more gold) comes first. Turn Hyper on: +50% gold."}
+}; // seed guide: usually better NOT evolved
 // Tiers. S evolutions: choostgames tier list (Apr 2026) + steam-3221409140 "best weapons (S)" (1.13.1),
 // see research/guides/post-1.11-changes.md and steam-3221409140.md.
 const TIER_S_EVO=["Bloody Tear","Heaven Sword","Infinite Corridor","Death Spiral","Holy Wand","Hellfire","Thousand Edge","Unholy Vespers","Phieraggi","Paranormal Scan","Seraphic Cry","Greatest Jubilee","Photonstorm","Muramasa","Ophion","Legionnaire","Time Warp","Troll Bomb","Godai Shuffle","Jetstream","Atmo-Torpedo","Dark Iron Shield","Spirit Tornado Tip","Wind Whip","Hats"];
@@ -381,36 +390,40 @@ function decide(rd,character,ctx){
   const cnt=x=>Number.isInteger(x)&&x>=0&&x<=6?x:0,nW=Math.max(ow.length,cnt(rd.weaponCount),cnt(inv.maxW)),nP=Math.max(op.length,cnt(rd.passiveCount),cnt(inv.maxP));
   const freeP=Math.max(6-nP,opts.some(o=>o.isNew&&o.kind==="passive")?1:0); // a New! passive card proves a free slot
   const goal=n=>goalsOn&&GOALS.find(g=>norm(g.item)===norm(n));
+  const obj=OBJ[ctx.objective]||OBJ.strong,wantW=n=>obj.want.some(x=>norm(x)===norm(n)),avoid=n=>obj.avoid.some(x=>norm(x)===norm(n)),boost=n=>obj.boost.findIndex(x=>norm(x)===norm(n));
   const lvOf=n=>{const c=find(o=>owned(o)&&norm(o.name)===n);return Math.max(lvInv[n]||0,c?c.level-1:0)};
   const plan=ow.filter(w=>P[w]&&!P[w].noevo&&!goal(w));
   const missW=plan.filter(w=>!op.includes(norm(P[w].passive)));
-  const partnerOf=o=>missW.find(w=>norm(P[w].passive)===norm(o.name));
+  const partnerOf=o=>avoid(o.name)?undefined:missW.find(w=>norm(P[w].passive)===norm(o.name));
   const nameOf=w=>(RECS.find(r=>norm(r[0])===w)||[w])[0];
   const reserve=Math.min(new Set(missW.map(w=>norm(P[w].passive))).size,2);
   const syn=new Set((ctx.arcanas||[]).flatMap(a=>ARC_SYN[a]||[]).map(norm)),synA=n=>(ctx.arcanas||[]).find(a=>(ARC_SYN[a]||[]).some(x=>norm(x)===norm(n)));
   // An Arcana's own items move up to just after Empty Tome.
-  const rank=n=>{const i=RANK.findIndex(r=>norm(r)===norm(n)),b=i<0?RANK.length:i;return syn.has(norm(n))&&b>0?0.5:b};
+  const rank=n=>{const i=RANK.findIndex(r=>norm(r)===norm(n)),b=i<0?RANK.length:i;return boost(n)>=0?-1+boost(n)*0.1:syn.has(norm(n))&&b>0?0.5:b};
   const newWeapon=()=>opts.filter(x=>x.isNew&&x.kind==="weapon"&&!goal(x.name)&&P[norm(x.name)]&&!P[norm(x.name)].noevo).sort((a,b)=>{
       const pa=a.evo||op.includes(norm(P[norm(a.name)].passive))?1:0,pb=b.evo||op.includes(norm(P[norm(b.name)].passive))?1:0;
       return (pb-pa)||(sTier(b.name)-sTier(a.name))||(RECS.findIndex(r=>norm(r[0])===norm(a.name))-RECS.findIndex(r=>norm(r[0])===norm(b.name)))})[0];
   let o,rule;
-  if(o=find(x=>owned(x)&&x.kind==="weapon"&&x.level>=8&&lvOf(norm(x.name))<8&&P[norm(x.name)]&&!P[norm(x.name)].noevo&&!goal(x.name)&&op.includes(norm(P[norm(x.name)].passive))))rule=`Evolution ready: this takes it to level 8 and you own ${P[norm(o.name)].passive}, so the next boss chest makes ${P[norm(o.name)].evo}.`;
+  if(nW<6&&(o=find(x=>x.isNew&&wantW(x.name))))rule=`Run goal (${obj.label.split(" (")[0]}): grab ${o.name} now. ${obj.tip.split(";")[0]}.`;
+  else if(o=find(x=>owned(x)&&x.kind==="weapon"&&x.level>=8&&lvOf(norm(x.name))<8&&P[norm(x.name)]&&!P[norm(x.name)].noevo&&!goal(x.name)&&op.includes(norm(P[norm(x.name)].passive))))rule=`Evolution ready: this takes it to level 8 and you own ${P[norm(o.name)].passive}, so the next boss chest makes ${P[norm(o.name)].evo}.`;
   else if(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x)&&lvOf(partnerOf(x))>=7))rule=`Completes an evolution: your ${nameOf(partnerOf(o))} is level ${lvOf(partnerOf(o))}; with this passive it becomes ${P[partnerOf(o)].evo} at a boss chest once it reaches level 8.`;
   else if(mainN&&(o=find(x=>owned(x)&&norm(x.name)===mainN)))rule=`Main weapon (${main}), keep it climbing to level 8.`;
+  else if(o=find(x=>owned(x)&&wantW(x.name)&&x.level<=8))rule=`Run goal (${obj.label.split(" (")[0]}): level ${o.name} up; it is key for this goal.`;
   else if(o=find(x=>owned(x)&&goal(x.name)&&x.level<=goal(x.name).level))rule=`Unlock goal: ${goal(o.name).why}.`;
   else if(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x)))rule=`New partner passive: with it, your ${nameOf(partnerOf(o))} can evolve into ${P[partnerOf(o)].evo}.`;
-  else if(o=find(x=>x.kind==="passive"&&x.isNew&&x.evo))rule=`The game marks this card with "evo:": it is the evolution partner of a weapon you already own.`;
+  else if(o=find(x=>x.kind==="passive"&&x.isNew&&x.evo&&!avoid(x.name)))rule=`The game marks this card with "evo:": it is the evolution partner of a weapon you already own.`;
   else if(o=opts.filter(x=>x.kind==="weapon"&&owned(x)).sort((a,b)=>{
       const pa=P[norm(a.name)]&&op.includes(norm(P[norm(a.name)].passive))?1:0,pb=P[norm(b.name)]&&op.includes(norm(P[norm(b.name)].passive))?1:0;
       const ga=goal(a.name)&&a.level>goal(a.name).level?1:0,gb=goal(b.name)&&b.level>goal(b.name).level?1:0;
       return (ga-gb)||(pb-pa)||(b.level-a.level)})[0])rule=P[norm(o.name)]&&op.includes(norm(P[norm(o.name)].passive))?`A weapon you own whose evolution passive you already have; at level 8 it can become ${P[norm(o.name)].evo}.`:"A weapon you own; weapon levels add the most damage.";
   else if(nW<4&&(o=find(x=>x.isNew&&goal(x.name))))rule=`Unlock goal: ${goal(o.name).why}.`;
   else if(nW<3&&(o=newWeapon()))rule=`New weapon with an evolution plan (needs ${P[norm(o.name)].passive}); you only have ${nW} weapon${nW===1?"":"s"}.${sTier(o.name)?" Its evolution "+P[norm(o.name)].evo+" is S tier.":""}`;
-  else if(o=opts.filter(x=>x.kind==="passive"&&(owned(x)||freeP-1>=reserve||norm(x.name)==="emptytome")).sort((a,b)=>rank(a.name)-rank(b.name)||(owned(b)-owned(a)))[0])
+  else if(o=opts.filter(x=>x.kind==="passive"&&!avoid(x.name)&&(owned(x)||freeP-1>=reserve||norm(x.name)==="emptytome")).sort((a,b)=>rank(a.name)-rank(b.name)||(owned(b)-owned(a)))[0])
     rule=norm(o.name)==="emptytome"?"Empty Tome: all your weapons fire faster. The endgame guide calls it the best stat in the game.":synA(o.name)?`${o.name} powers your ${synA(o.name)} Arcana${owned(o)?", and you already own it":""}.`:owned(o)?"The best passive on screen, and you already own it, so it costs no new slot.":norm(o.name)==="clover"?"Best passive on screen. Luck also gives a chance of 4 choices per level-up.":"The best passive on screen, and you have a free passive slot.";
   else if(nW<4&&(o=newWeapon()))rule=`New weapon with an evolution plan (needs ${P[norm(o.name)].passive}).${sTier(o.name)?" Its evolution "+P[norm(o.name)].evo+" is S tier.":""}`;
   else if(nW<4&&(o=find(x=>x.isNew&&x.kind==="weapon"&&!goal(x.name))))rule="A new weapon: you still have room for a 4th.";
   else if(nW<6&&freeP===0&&(o=opts.find(x=>x.isNew&&x.kind==="weapon"&&P[norm(x.name)]&&!P[norm(x.name)].noevo&&(x.evo||op.includes(norm(P[norm(x.name)].passive))))))rule=`Your passive slots are full and you already own ${P[norm(o.name)].passive}, so this weapon can still evolve into ${P[norm(o.name)].evo}.`;
+  if(o&&o.kind==="passive"&&boost(o.name)>=0&&!/^Run goal/.test(rule||""))rule=`Run goal (${obj.label.split(" (")[0]}): ${o.name} helps this goal most. `+rule;
   if(!o&&opts.length){
     const c=rd.controls&&typeof rd.controls==="object"?rd.controls:{},num=k=>c[k]==null||c[k]===""?null:Number(c[k]);
     // The reader saw the other counters but not Skip: the Skip button is used up.
@@ -463,11 +476,21 @@ const UNLOCKS=[
  ["inverse","Collect all 10 stage relics, then talk to The Directer","The relics open Eudaimonia Machine. Answer \"Too Easy\" to The Directer there to get Gracia's Mirror: Inverse mode (an extra Arcana, more gold) on every stage."],
  ["sigma","Complete the base-game Collection","Unlocks Queen Sigma, the top character in every list. A long-term goal: almost every base-game item must be found."]
 ];
+// "Play this": goal -> [objective, stage, character] for the run form.
+const PLAY={clerici:["lvl","","Clerici"],groove:["r31","Mad Forest","Poppea"],sos:["r31","Dairy Plant","Poppea"],disco:["r31","Inlaid Library","Poppea"],cappella:["lvl","Gallo Tower",""],sammy:["strong","Lake Foscari",""]};
+function playGoal(id){
+  const [ob,stg,ch]=PLAY[id];
+  if(run){location.hash="pick";runMsg("End the current run first, then tap Play this again.",true);return}
+  lsSet("vsqg-lastObj",ob);if(stg)lsSet("vsqg-lastStage",stg);if(ch)lsSet("vsqg-lastChar",ch);
+  if($("rObj")){$("rObj").value=ob;$("rObj").dispatchEvent(new Event("change"));if(stg)$("rStage").value=stg;if(ch){$("rChar").value=ch;$("rChar").dispatchEvent(new Event("input"))}runMsg("Goal set. Check the stage and character, then tap Start run log.")}
+  location.hash="pick";
+}
 function renderGoals(){
   let done={};try{done=JSON.parse(lsGet("vsqg-goals")||"{}")}catch(e){done={}}
   const nx=UNLOCKS.find(g=>!done[g[0]]);
   $("gnext").innerHTML=nx?`<p class="answer" style="display:block"><b>Next:</b> ${esc(nx[1])}</p>`:`<p class="note">All done. Ask Claude for the next list.</p>`;
-  $("glist").innerHTML=UNLOCKS.map(([id,t,d],i)=>`<label class="card" style="display:block;${done[id]?"opacity:.5":""}"><h3><input type="checkbox" data-g="${id}" ${done[id]?"checked":""}> ${i+1}. ${esc(t)}</h3><p>${esc(d)}</p></label>`).join("");
+  $("glist").innerHTML=UNLOCKS.map(([id,t,d],i)=>`<div class="card" style="${done[id]?"opacity:.5":""}"><label style="display:block"><h3><input type="checkbox" data-g="${id}" ${done[id]?"checked":""}> ${i+1}. ${esc(t)}</h3><p>${esc(d)}</p></label>${PLAY[id]&&!done[id]?`<button type="button" data-play="${id}">Play this</button>`:""}</div>`).join("");
+  $("glist").querySelectorAll("button[data-play]").forEach(b=>b.onclick=()=>playGoal(b.dataset.play));
   $("glist").querySelectorAll("input[data-g]").forEach(c=>c.onchange=()=>{done[c.dataset.g]=c.checked;if(!c.checked)delete done[c.dataset.g];lsSet("vsqg-goals",JSON.stringify(done));renderGoals()});
 }
 const KNOW=`Evolution rule: base weapon at level 8 + matching passive owned + chest from a boss after 10:00.
@@ -522,13 +545,15 @@ function renderRun(){
   if(b.dataset.mode===mode){if(run&&$("rLabel"))$("rLabel").textContent=`${run.stage||"?"} · ${run.character||"?"} · ${runPicks.length} picks`;return}
   b.dataset.mode=mode;
   if(!run){
-    b.innerHTML=`<div class="row"><input type="search" id="rStage" list="stgL" autocomplete="off" placeholder="Stage: type to search" aria-label="Stage"><input type="search" id="rChar" list="chrL" autocomplete="off" placeholder="Character: type to search" aria-label="Character"></div><datalist id="stgL">${STG.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="chrL">${CHR.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><button type="button" class="runbtn" id="rStart">Start run log</button><p class="note" id="runMsg" aria-live="polite"></p><div id="arcPre"></div>`;
+    b.innerHTML=`<div class="row"><input type="search" id="rStage" list="stgL" autocomplete="off" placeholder="Stage: type to search" aria-label="Stage"><input type="search" id="rChar" list="chrL" autocomplete="off" placeholder="Character: type to search" aria-label="Character"></div><datalist id="stgL">${STG.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="chrL">${CHR.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><select id="rObj" aria-label="Goal for this run" style="width:100%;min-height:44px;margin-bottom:8px">${Object.entries(OBJ).map(([k,v])=>`<option value="${k}">Goal: ${esc(v.label)}</option>`).join("")}</select><p class="note" id="rObjTip" style="margin:0 0 8px"></p><button type="button" class="runbtn" id="rStart">Start run log</button><p class="note" id="runMsg" aria-live="polite"></p><div id="arcPre"></div>`;
     $("rStage").value=lsGet("vsqg-lastStage")||lastRunDoc.stage||"";$("rChar").value=lsGet("vsqg-lastChar")||lastRunDoc.character||"";
     ["rStage","rChar"].forEach(id=>$(id).addEventListener("focus",e=>e.target.select()));
+    $("rObj").value=OBJ[lsGet("vsqg-lastObj")]?lsGet("vsqg-lastObj"):"strong";
+    const objTip=()=>{$("rObjTip").textContent=OBJ[$("rObj").value].tip};$("rObj").addEventListener("change",()=>{lsSet("vsqg-lastObj",$("rObj").value);objTip()});objTip();
     const pre=()=>{$("arcPre").innerHTML=$("rChar").value.trim()?arcBlock($("rChar").value,pendingArc):"";wireArc(t=>{pendingArc=t;pre()})};
     $("rChar").addEventListener("input",pre);$("rChar").addEventListener("change",pre);pre();
     $("rStart").addEventListener("click",startRun);return}
-  b.innerHTML=`<p class="runlabel"><b>Logging:</b> <span id="rLabel"></span></p><button type="button" class="runbtn" id="rEnd" aria-expanded="false">End run</button>
+  b.innerHTML=`<p class="runlabel"><b>Logging:</b> <span id="rLabel"></span></p>${run.objective&&run.objective!=="strong"&&OBJ[run.objective]?`<p class="note" style="margin:0 0 8px"><b>Goal:</b> ${esc(OBJ[run.objective].tip)}</p>`:""}<button type="button" class="runbtn" id="rEnd" aria-expanded="false">End run</button>
   <div id="endForm" hidden><div class="row" style="margin-top:8px"><input type="text" id="eMin" placeholder="Time, e.g. 14:30 (optional)" aria-label="Time"><input type="text" id="eNote" placeholder="Note (optional)" aria-label="Note"></div><p class="note" style="margin:0 0 6px">How did it end? Tap one to save:</p><div class="endbtns"><button type="button" data-res="Died">Died</button><button type="button" data-res="Cleared">Cleared</button><button type="button" data-res="Quit">Quit</button></div></div>
   <p class="note" id="runMsg" aria-live="polite"></p><details id="arcBox"><summary id="arcSum"></summary><div id="arcOn"></div></details>`;
   $("rLabel").textContent=`${run.stage||"?"} · ${run.character||"?"} · ${runPicks.length} picks`;
@@ -539,9 +564,9 @@ function renderRun(){
 async function startRun(){
   if(!$("rChar").value.trim()){$("rChar").focus();runMsg("Pick a character first.",true);return}
   const btn=$("rStart");btn.disabled=true;btn.textContent="Starting...";
-  const r={id:newId(),stage:$("rStage").value.trim().slice(0,60),character:$("rChar").value.trim().slice(0,60),started:Date.now(),arcanas:pendingArc.slice()};
-  try{await db.doc("runs/"+r.id).set({stage:r.stage,character:r.character,started:r.started,arcanas:r.arcanas,dlc:st.dlc,prog:st.prog,result:"",endTime:"",notes:"",ended:0});
-    run=r;runPicks=[];pendingArc=[];lsSet("vsqg-run",JSON.stringify(r));lsSet("vsqg-lastStage",r.stage);lsSet("vsqg-lastChar",r.character);renderRun();runMsg("Run log started.");loadLog();
+  const r={id:newId(),stage:$("rStage").value.trim().slice(0,60),character:$("rChar").value.trim().slice(0,60),started:Date.now(),arcanas:pendingArc.slice(),objective:$("rObj").value};
+  try{await db.doc("runs/"+r.id).set({stage:r.stage,character:r.character,started:r.started,arcanas:r.arcanas,objective:r.objective,dlc:st.dlc,prog:st.prog,result:"",endTime:"",notes:"",ended:0});
+    run=r;runPicks=[];pendingArc=[];lsSet("vsqg-run",JSON.stringify(r));lsSet("vsqg-lastStage",r.stage);lsSet("vsqg-lastChar",r.character);lsSet("vsqg-lastObj",r.objective);renderRun();runMsg("Run log started.");loadLog();
   }catch(e){btn.disabled=false;btn.textContent="Start run log";runMsg("Could not start the run log. Check the connection and tap again.",true)}
 }
 async function endRun(res){
@@ -621,7 +646,7 @@ ${KNOW}`;
     else{
       const seen=`Seen: ${(Array.isArray(rd.options)?rd.options:[]).filter(o=>o&&o.name).map(o=>o.name+(o.isNew?" (new)":` (lv ${o.level})`)).join(", ")} · weapons: ${(rd.ownedWeapons||[]).join(", ")||"?"} · passives: ${(rd.ownedPassives||[]).join(", ")||"none"} · ${rd.timer||""}`;
       const prevPick=runPicks.length?runPicks[runPicks.length-1]:null;inf=inferTaken(prevPick,rd);if(inf)prevPick.verdict="followed"; // count it before deciding
-      const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{inv:inventory(runPicks,partners()),goalsDone:!!st.christine,arcanas:[...new Set([...(run&&run.arcanas||[]),...runArcanas(runPicks,$("extra").value)])]}):rd.screen==="arcana"?decideArcana(rd):{pick:"",rule:"",need:[]};
+      const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:inventory(runPicks,partners()),goalsDone:!!st.christine,arcanas:[...new Set([...(run&&run.arcanas||[]),...runArcanas(runPicks,$("extra").value)])]}):rd.screen==="arcana"?decideArcana(rd):{pick:"",rule:"",need:[]};
       const mr=d.misread&&d.misread.length?`\nNote: ignored icons that did not match this run (${d.misread.join(", ")}).`:"";
       if(d.pick)text=`PICK: ${d.pick}\nWhy: ${d.rule}\nNext: ${d.need.length?"look for "+d.need.join(", "):"level your weapons to 8, then open a boss chest after 10:00"}\n${seen}${mr}`;
       else text=`PICK: ${rd.fallbackPick||"Your call"}\nWhy: ${rd.fallbackWhy||"No rule matched this screen."}\n${seen}`;

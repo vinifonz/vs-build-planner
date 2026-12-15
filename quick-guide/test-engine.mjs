@@ -204,6 +204,18 @@ const dRam=decide({...impS,ownedWeapons:["Carrello"],options:[{name:"Carréllo",
 chk("accents: Carréllo on a card and Carrello in the row are one weapon, picked as main", dRam.pick==="Carréllo"&&dRam.ow.length===1);
 const dQS=decide({...impS,ownedWeapons:["Victory Sword"],options:[{name:"Victory Sword",level:3,isNew:false,kind:"weapon"},N("Spinach","passive")]},"Queen Sigma",{inv:{w:[],p:[],lv:{}},goalsDone:true});
 chk("Queen Sigma: her Victory Sword is the main weapon", dQS.pick==="Victory Sword"&&/Main weapon/i.test(dQS.rule||dQS.why||""));
+// Run objectives (2026-12-15).
+const pop={screen:"levelup",ownedWeapons:["Song of Mana"],ownedPassives:[],weaponCount:1,passiveCount:0,timer:"02:00",controls:{skip:2}};
+const inv0={w:[],p:[],lv:{}};
+const dob=(opts,ob,extra)=>decide({...pop,...(extra||{}),options:opts},"Poppea",{inv:inv0,goalsDone:true,objective:ob});
+chk("survive-31: a new Clock Lancet is grabbed", dob([N("Santa Water","weapon"),N("Clock Lancet","weapon"),N("Spinach","passive")],"r31").pick==="Clock Lancet");
+chk("strongest build: Clock Lancet is not picked", dob([N("Santa Water","weapon"),N("Clock Lancet","weapon"),N("Spinach","passive")],"strong").pick!=="Clock Lancet");
+chk("survive-31: Spellbinder over Empty Tome and Duplicator", dob([N("Duplicator","passive"),N("Empty Tome","passive"),N("Spellbinder","passive")],"r31").pick==="Spellbinder");
+chk("survive-31: never Skull O'Maniac, even as Song of Mana's partner", dob([N("Skull O'Maniac","passive"),N("Armor","passive")],"r31").pick==="Armor");
+chk("strongest build: Skull O'Maniac as Song of Mana's partner", dob([N("Skull O'Maniac","passive"),N("Armor","passive")],"strong").pick==="Skull O'Maniac");
+chk("survive-31: an owned Laurel is levelled before the main weapon's partner search", dob([{name:"Laurel",level:3,isNew:false,kind:"weapon"},N("Spinach","passive")],"r31",{ownedWeapons:["Song of Mana","Laurel"],weaponCount:2}).pick==="Laurel");
+chk("level-up goal: Crown over Empty Tome", dob([N("Empty Tome","passive"),N("Crown","passive")],"lvl").pick==="Crown");
+chk("gold goal: Stone Mask first, and the reason names the goal", (d=>d.pick==="Stone Mask"&&/Run goal/.test(d.rule))(dob([N("Empty Tome","passive"),N("Stone Mask","passive")],"gold")));
 // Arcana suggestion at run start (Vini owns VI, XIII, XVII, XVIII).
 const OWN=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting"];
 chk("Concetta: Wicked Season first, then Boogaloo; never Lost & Found", suggestArcanas("Concetta",OWN,[]).join()==="Wicked Season,Boogaloo of Illusions,Sarabande of Healing");

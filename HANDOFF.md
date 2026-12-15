@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-14 — quick guide live with a Goals tab (artifact version 1797297864-c23b; ranked unlock plan, 10 goals, sourced from the wiki read 2026-12-14; 93 engine checks). NEXT: review new runs (standing), refresh Goals when Vini reports unlocks.
+**Status**: OPEN 2026-12-14 — quick guide live with a Goals tab (artifact version 1797297864-c23b; ranked unlock plan, 10 goals, sourced from the wiki read 2026-12-14; 101 engine checks). NEXT: review new runs (standing), refresh Goals when Vini reports unlocks.
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -128,6 +128,11 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+- 2026-12-15: run objectives (Vini: "select an objective and the strategy would adapt"). OBJ table in the engine:
+  strong / r31 (want Laurel + Clock Lancet, boost Spellbinder, Tiragisu, Empty Tome, Armor; avoid Skull O'Maniac,
+  Torrona's Box) / lvl (Crown, Attractorb) / gold (Stone Mask, Attractorb). Run form has a goal select (saved in the
+  run doc as `objective`); Goals cards have "Play this" (PLAY map: goal -> objective, stage, character).
+  Gallo/Divano not on Vini's screens, so minute-31 goals default to Poppea.
 - 2026-12-15 save (Vini's character screen): 129,090 gold. Owned: Poppea, Christine, Concetta, Giovanna, Cavallo,
   Clerici, Krochi, Crewmate, Impostor. Unlocked not bought: Arca, Porta, Lama, Poe, Dommario, Mortaccio, Ramba,
   O'Sole, Engineer, Ghost. Locked: Pugnala, Sammy, Rottin'Ghoul, Shapeshifter, Guardian, Scientist, Horse, Bill,
