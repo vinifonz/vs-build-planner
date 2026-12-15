@@ -265,4 +265,10 @@ chk("r31 with 4 weapons: even an evo-ready Fire Wand waits, the last 2 slots are
 NW=decide((()=>{const r=nw(["Fire Wand","Knife"],["Song of Mana","Cross","Santa Water","Whip"],["Spinach"]);r.options[0].evo=true;return r})(),"Poppea",{});
 chk("same screen without the r31 goal: evo-ready Fire Wand is fine", NW.pick==="Fire Wand");
 
+
+// Partner passive before main-weapon levels (Vini 2026-12-15): weapon levels come often, a given passive may not.
+const pp=(t,lv)=>({screen:"levelup",options:[{name:"Pentagram",level:lv,isNew:false,kind:"weapon"},{name:"Crown",level:0,isNew:true,kind:"passive"},{name:"Spinach",level:0,isNew:true,kind:"passive"}],ownedWeapons:["Pentagram","Whip"],ownedPassives:["Clover"],weaponCount:2,passiveCount:1,timer:t,controls:{skip:2}});
+chk("main weapon level 5 vs its partner Crown at 05:00: take Crown", decide(pp("05:00",5),"Christine",{goalsDone:true}).pick==="Crown");
+chk("main weapon level 2 vs Crown at 00:40: main weapon first (early damage)", decide(pp("00:40",2),"Christine",{goalsDone:true}).pick==="Pentagram");
+
 process.exit(bad?1:0);

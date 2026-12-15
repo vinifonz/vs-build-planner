@@ -447,15 +447,17 @@ function decide(rd,character,ctx){
   // Weapons the run goal still needs (Laurel, Clock Lancet for minute 31) keep their slots free.
   const resW=obj.want.filter(w=>!ow.includes(norm(w))&&!opts.some(x=>!x.isNew&&norm(x.name)===norm(w))).length;
   const cap3=Math.min(3,6-resW),cap4=Math.min(4,6-resW),cap6=6-resW;
+  const early=mm?+mm[1]<2:false;
   let o,rule;
   if(nW<6&&(o=find(x=>x.isNew&&wantW(x.name))))rule=`Run goal (${obj.label.split(" (")[0]}): grab ${o.name} now. ${obj.tip.split(";")[0]}.`;
   else if(o=find(x=>owned(x)&&x.kind==="weapon"&&x.level>=8&&lvOf(norm(x.name))<8&&P[norm(x.name)]&&!P[norm(x.name)].noevo&&!goal(x.name)&&op.includes(norm(P[norm(x.name)].passive))))rule=`Evolution ready: this takes it to level 8 and you own ${P[norm(o.name)].passive}, so the next boss chest makes ${P[norm(o.name)].evo}.`;
   else if(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x)&&lvOf(partnerOf(x))>=7))rule=`Completes an evolution: your ${nameOf(partnerOf(o))} is level ${lvOf(partnerOf(o))}; with this passive it becomes ${P[partnerOf(o)].evo} at a boss chest once it reaches level 8.`;
+  else if(mainN&&early&&(o=find(x=>owned(x)&&norm(x.name)===mainN&&x.level<=3)))rule=`Main weapon (${main}) first while the run is young; it does most of your early damage.`;
+  else if(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x)))rule=`Evolution passive: take it while it is here (weapon levels show up often, this passive may not). With it, your ${nameOf(partnerOf(o))} can evolve into ${P[partnerOf(o)].evo}.`;
+  else if(o=find(x=>x.kind==="passive"&&x.isNew&&x.evo&&!avoid(x.name)))rule=`The game marks this card with "evo:": it is the evolution partner of a weapon you already own.`;
   else if(mainN&&(o=find(x=>owned(x)&&norm(x.name)===mainN)))rule=`Main weapon (${main}), keep it climbing to level 8.`;
   else if(o=find(x=>owned(x)&&wantW(x.name)&&x.level<=8))rule=`Run goal (${obj.label.split(" (")[0]}): level ${o.name} up; it is key for this goal.`;
   else if(o=find(x=>owned(x)&&goal(x.name)&&x.level<=goal(x.name).level))rule=`Unlock goal: ${goal(o.name).why}.`;
-  else if(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x)))rule=`New partner passive: with it, your ${nameOf(partnerOf(o))} can evolve into ${P[partnerOf(o)].evo}.`;
-  else if(o=find(x=>x.kind==="passive"&&x.isNew&&x.evo&&!avoid(x.name)))rule=`The game marks this card with "evo:": it is the evolution partner of a weapon you already own.`;
   else if(o=opts.filter(x=>x.kind==="weapon"&&owned(x)).sort((a,b)=>{
       const pa=P[norm(a.name)]&&op.includes(norm(P[norm(a.name)].passive))?1:0,pb=P[norm(b.name)]&&op.includes(norm(P[norm(b.name)].passive))?1:0;
       const ga=goal(a.name)&&a.level>goal(a.name).level?1:0,gb=goal(b.name)&&b.level>goal(b.name).level?1:0;
