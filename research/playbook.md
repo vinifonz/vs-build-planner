@@ -140,7 +140,7 @@ once you hold all 10 standard stage relics. [wiki-gold-farming; vampire.survivor
 - Without the Yellow Sign: Poppea with Laurel + Clock Lancet (freeze; Spellbinder, Empty Tome) and Tirajisú
   (revival, stage item). Steam players reported 31:04 to 47:00 with this. Evidence is from 2022 and not re-checked
   for 1.16. [steamcommunity.com/app/1794680/discussions/0/3276942370890128551; wiki Laurel, Tiragisú; read 2026-12-14]
-- With the Yellow Sign (from Holy Forbidden): Crimson Shroud (Laurel + Metaglio Left + Right, stage items guarded
+- With the Yellow Sign (Holy Forbidden, reached by killing Moon Trinacria at 14:00 of a Moongolow lunar-eclipse run with an eligible character, Hyper off; path east, before The Maddener at 1:35) [vampire.survivors.wiki/w/Yellow_Sign, /w/Holy_Forbidden, /w/Moongolow, read 2026-12-15]: Crimson Shroud (Laurel + Metaglio Left + Right, stage items guarded
   west of the start) caps damage at 10 and works on the Reaper. [wiki Crimson_Shroud, Metaglio_Left, Yellow_Sign]
 - Shortcut: Secrets-menu spells unlock the three Arcanas directly; the menu needs the Forbidden Scrolls of Morbane.
   Not confirmed on Android. [wiki Spells, Forbidden_Scrolls_of_Morbane]

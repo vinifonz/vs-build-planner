@@ -471,6 +471,7 @@ const UNLOCKS=[
  ["sos","Reach minute 31 in Dairy Plant","Unlocks Silent Old Sanctuary (XX), the guides' best build for a phone. Same Poppea build as above."],
  ["disco","Reach minute 31 in Inlaid Library","Unlocks Disco of Gold (XV), the gold Arcana. Same build; players report Poppea lasting far past 31:00 here."],
  ["oob","Reach minute 31 in Gallo Tower","Unlocks Out of Bounds (XII). Same Poppea build as above."],
+ ["yellow","Get the Yellow Sign (Moongolow eclipse)","Play Moongolow with Christine, Poppea, Concetta, Clerici, Giovanna or Krochi (blood moon on the stage card), Hyper OFF. At 14:00 kill the angel boss (Moon Trinacria): you are teleported to Holy Forbidden. There you keep only your starting weapon, cannot level up or pause: run east, take the Rosary, then the Yellow Sign, before 1:35. Needs Moongolow unlocked (Hyper on four stages)."],
  ["cappella","Limit Break: beat The Ender in Cappella Magna","Needs the Yellow Sign relic first (Holy Forbidden). Survive to 30:00: five reapers fuse into The Ender, whose shield soaks all damage for its first 90 seconds. Kill it and pick up the Great Gospel it drops. Limit Break lets weapons keep levelling past 8."],
  ["sammy","Kill 6,000 Sammies in Lake Foscari, then buy Sammy (50,000 gold)","Kills add up across runs. Sammy is the best gold farmer, which pays for everything else."],
  ["reddeath","Kill the Reaper once","Unlocks Mask of the Red Death, the fastest character and a top pick. Needs a very strong build, so aim for it after Limit Break."],
@@ -489,7 +490,7 @@ const OBJ_CHR={
 function charSugHtml(ob){const l=(OBJ_CHR[ob]||[]).filter(([c])=>OWNED_CHR.includes(c));
   return l.length?`<p class="note" style="margin:0 0 6px"><b>Suggested characters:</b></p><div class="chips" style="margin-bottom:8px">${l.map(([c,w])=>`<button type="button" class="chrSug" data-c="${esc(c)}" title="${esc(w)}">${esc(c)}</button>`).join("")}</div><p class="note" style="margin:0 0 8px">${l.map(([c,w])=>`<b>${esc(c)}</b>: ${esc(w)}.`).join(" ")}</p>`:""}
 // "Play this": goal -> [objective, stage, character] for the run form.
-const PLAY={clerici:["lvl","","Clerici"],groove:["r31","Mad Forest","Poppea"],sos:["r31","Dairy Plant","Poppea"],disco:["r31","Inlaid Library","Poppea"],oob:["r31","Gallo Tower","Poppea"],cappella:["strong","Cappella Magna","Christine"],sammy:["strong","Lake Foscari",""]};
+const PLAY={clerici:["lvl","","Clerici"],groove:["r31","Mad Forest","Poppea"],sos:["r31","Dairy Plant","Poppea"],disco:["r31","Inlaid Library","Poppea"],oob:["r31","Gallo Tower","Poppea"],yellow:["strong","Moongolow","Christine"],cappella:["strong","Cappella Magna","Christine"],sammy:["strong","Lake Foscari",""]};
 function playGoal(id){
   const [ob,stg,ch]=PLAY[id];
   if(run){location.hash="pick";runMsg("End the current run first, then tap Play this again.",true);return}
