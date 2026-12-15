@@ -67,6 +67,7 @@ details.card>p:first-of-type{margin-top:0}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin-bottom:8px}
 .runon{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .runbtn{width:100%;min-height:52px;font-size:18px}
+.kithow{opacity:.75}
 .endbtn{display:block;margin:14px 0 0 auto;min-height:44px;padding:0 18px;font-size:15px;opacity:.85}
 .runlabel{margin:0 0 8px}
 .endbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -283,7 +284,9 @@ const NOEVO=["Gatti Amari"];
 const OBJ={
  strong:{label:"Strongest build",want:[],boost:[],avoid:[],tip:""},
  r31:{label:"Survive to 31:00 (Mad Groove, Silent Old Sanctuary, Disco of Gold)",want:["Laurel","Clock Lancet"],boost:["Metaglio Left","Metaglio Right","Tiragisu","Spellbinder","Empty Tome","Armor"],floor:["Metaglio Left","Metaglio Right"],avoid:["Skull O'Maniac","Torrona's Box"],
-  tip:"With the Yellow Sign: pick up Metaglio Left (floor, west of the start) and Metaglio Right (east), each guarded by an Atlantean, and max them with Laurel: they evolve into Crimson Shroud, which caps every hit at 10, even the Reaper's. Grab Laurel (shield) and Clock Lancet (freezes the Reaper) whenever offered; Spellbinder makes both last longer; no Curse. At 30:00 keep moving, keep the Reaper frozen, and stay alive to 31:00."},
+  // The Reaper kit, in the order to chase it. The Next line and the run bar show what is still missing.
+  kit:[["Laurel","weapon","take it when offered; part of Crimson Shroud"],["Metaglio Left","floor","floor item: walk west from the start, kill its Atlantean"],["Metaglio Right","floor","floor item: walk east from the start, kill its Atlantean"],["Clock Lancet","weapon","freezes enemies"],["Tiragisu","passive","one extra life against the Reaper's hit"]],
+  tip:"The Reaper comes at 30:00 and kills in one hit. Plan: Crimson Shroud (Laurel at max level plus Metaglio Left and Right at level 9, then a boss chest) caps every hit at 10, the Reaper's too. The Metaglios lie on the floor, Left west of the start and Right east, each guarded by an Atlantean, on every stage except Bat Country, Tiny Bridge and Eudaimonia Machine. Also take Clock Lancet and Tiragisu (an extra life). At 30:00 keep moving until 31:00."},
  lvl:{label:"Level up fast (level-50 Arcanas, Gallo Tower level 80)",want:[],boost:["Crown","Attractorb"],avoid:[],tip:"Crown (more XP) and Attractorb (pull gems from afar) come first. Take Wicked Season: its Growth cycle speeds levelling."},
  gold:{label:"Farm gold",want:[],boost:["Stone Mask","Attractorb"],avoid:[],tip:"Stone Mask (more gold) comes first. Turn Hyper on: +50% gold. Turn Limit Break off: it replaces level-up coin bags and chicken."}
 }; // seed guide: usually better NOT evolved
@@ -448,7 +451,7 @@ function decide(rd,character,ctx){
   const cap3=Math.min(3,6-resW),cap4=Math.min(4,6-resW),cap6=6-resW;
   const early=mm?+mm[1]<2:false;
   let o,rule;
-  if(nW<6&&(o=find(x=>x.isNew&&wantW(x.name))))rule=`Run goal (${obj.label.split(" (")[0]}): grab ${o.name} now. ${obj.tip.split(";")[0]}.`;
+  if(nW<6&&(o=find(x=>x.isNew&&wantW(x.name)))){const kh=(obj.kit||[]).find(k=>norm(k[0])===norm(o.name));rule=`Run goal (${obj.label.split(" (")[0]}): grab ${o.name} now${kh?": "+kh[2]:""}.`}
   else if(o=find(x=>owned(x)&&x.kind==="weapon"&&x.level>=8&&lvOf(norm(x.name))<8&&P[norm(x.name)]&&!P[norm(x.name)].noevo&&!goal(x.name)&&op.includes(norm(P[norm(x.name)].passive))))rule=`Evolution ready: this takes it to level 8 and you own ${P[norm(o.name)].passive}, so the next boss chest makes ${P[norm(o.name)].evo}.`;
   else if(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x)&&lvOf(partnerOf(x))>=7))rule=`Completes an evolution: your ${nameOf(partnerOf(o))} is level ${lvOf(partnerOf(o))}; with this passive it becomes ${P[partnerOf(o)].evo} at a boss chest once it reaches level 8.`;
   else if(mainN&&early&&(o=find(x=>owned(x)&&norm(x.name)===mainN&&x.level<=3)))rule=`Main weapon (${main}) first while the run is young; it does most of your early damage.`;
@@ -478,7 +481,10 @@ function decide(rd,character,ctx){
     else if(left("reroll")>0){o={name:"Reroll"};rule=why+" No skips left, so reroll for new cards."}
     else{o=find(owned)||find(x=>x.evo)||opts.slice().sort((a,b)=>{const pp=x=>x.kind==="passive"&&freeP>0?1:0;return (pp(b)-pp(a))||(sTier(b.name)-sTier(a.name))||(rank(a.name)-rank(b.name))})[0];rule="No skips or rerolls left; this is the least harmful card."+(o&&sTier(o.name)&&!owned(o)?" Its evolution is S tier.":"")}
   }
-  const need=missW.map(w=>`${P[w].passive} (for ${P[w].evo})`).concat(holdFloor?floorMiss.map(n=>`${n} (floor item, ${n.endsWith("Left")?"west":"east"} of the start)`):[]);
+  // The run goal's kit comes first, but only pieces that still fit: both Metaglios need two free passive slots.
+  const kitNeed=(obj.kit||[]).filter(([n,k])=>{const nn=norm(n);if(ow.includes(nn)||op.includes(nn))return false;
+    if(k==="weapon")return nW<6;if(k==="floor")return 6-nP>=floorMiss.length;return 6-nP-(6-nP>=floorMiss.length?floorMiss.length:0)>=1}).map(([n,,how])=>`${n} (${how})`);
+  const need=kitNeed.concat(missW.map(w=>`${P[w].passive} (for ${P[w].evo})`)).concat(holdFloor&&!kitNeed.length?floorMiss.map(n=>`${n} (floor item, ${n.endsWith("Left")?"west":"east"} of the start)`):[]);
   return {pick:o?o.name:"",rule:rule||"",need,misread:[...new Set(misread)],ow,op};
 }
 // The previous pick was taken if this screen shows it as an owned card at a higher level, or a New! pick now sits in the icon rows.
@@ -635,7 +641,13 @@ const STG=["Mad Forest", "Inlaid Library", "Dairy Plant", "Gallo Tower", "Il Mol
 const CHR=["Poppea", "Giovanna", "Antonio", "Imelda", "Mortaccio", "Cavallo", "Crewmate", "Impostor", "Pasqualina", "Gennaro", "Arca", "Porta", "Lama", "Poe", "Clerici", "Dommario", "Krochi", "Christine", "Pugnala", "Concetta", "Ramba", "O'Sole", "Ambrojoe", "Gallo", "Divano", "Zi'Assunta", "Sigma", "Robbert", "Zi'Appunta", "Troubler", "She-Moon", "Kooleo", "Santa", "Gazebo", "Chula-Reh", "Space Dude", "Miang", "Menya", "Sammy", "Rottin'Ghoul", "Engineer", "Ghost", "Shapeshifter", "Guardian", "Scientist", "Horse", "Bill", "Lance", "Ariana", "Lucia", "Brad", "Browny", "Sheena", "Probotector", "Stanley", "Red Death", "Leda", "Queen Sigma", "Big Trouser", "Avatar Infernas", "Exdash", "Toastie", "Smith", "Random"];
 const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 
-let pendingArc=[],lastRunDoc={};
+let pendingArc=[],lastRunDoc={},lastOwned=null;
+// Reaper kit status for goals that have one (minute 31): what the run already has and what is still missing.
+function kitHtml(){
+  const obj=run&&OBJ[run.objective];if(!obj||!obj.kit)return "";
+  const inv=inventory(runPicks,partners()),have=new Set([...(inv.w||[]),...(inv.p||[]),...(lastOwned?[...lastOwned.ow,...lastOwned.op]:[])]);
+  return `<b>Reaper kit:</b> `+obj.kit.map(([n,,how])=>have.has(norm(n))?`✓ ${esc(n)}`:`✗ ${esc(n)} <span class="kithow">(${esc(how)})</span>`).join(" · ");
+}
 const OWNED_ARC=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting"];
 function arcBlock(character,taken){
   const sug=suggestArcanas(character,OWNED_ARC,taken),first=sug[0];
@@ -648,7 +660,7 @@ function renderRun(){
   const b=$("runbar");
   if(!db){b.innerHTML="";b.dataset.mode="";$("runEnd").innerHTML="";return}
   const mode=run?"run:"+run.id:"none";
-  if(b.dataset.mode===mode){if(run&&$("rLabel"))$("rLabel").textContent=`${run.stage||"?"} · ${run.character||"?"} · ${runPicks.length} picks`;return}
+  if(b.dataset.mode===mode){if(run&&$("rLabel"))$("rLabel").textContent=`${run.stage||"?"} · ${run.character||"?"} · ${runPicks.length} picks`;if(run&&$("rKit"))$("rKit").innerHTML=kitHtml();return}
   b.dataset.mode=mode;
   if(!run){
     b.innerHTML=`<select id="rObj" aria-label="Goal for this run" style="width:100%;min-height:44px;margin-bottom:8px">${Object.entries(OBJ).map(([k,v])=>`<option value="${k}">Goal: ${esc(v.label)}</option>`).join("")}</select><p class="note" id="rObjTip" style="margin:0 0 8px"></p><div class="row"><input type="search" id="rStage" list="stgL" autocomplete="off" placeholder="Stage: type to search" aria-label="Stage"><input type="search" id="rChar" list="chrL" autocomplete="off" placeholder="Character: type to search" aria-label="Character"></div><datalist id="stgL">${STG.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="chrL">${CHR.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><div id="rChrSug"></div><div id="arcPre"></div><button type="button" class="runbtn" id="rStart" style="margin-top:10px">Start run log</button><p class="note" id="runMsg" aria-live="polite"></p>`;$("runEnd").innerHTML="";
@@ -660,7 +672,7 @@ function renderRun(){
     const pre=()=>{$("arcPre").innerHTML=$("rChar").value.trim()?arcBlock($("rChar").value,pendingArc):"";wireArc(t=>{pendingArc=t;pre()})};
     $("rChar").addEventListener("input",pre);$("rChar").addEventListener("change",pre);pre();
     $("rStart").addEventListener("click",startRun);return}
-  b.innerHTML=`<p class="runlabel"><b>Logging:</b> <span id="rLabel"></span></p>${run.objective&&run.objective!=="strong"&&OBJ[run.objective]?`<p class="note" style="margin:0 0 8px"><b>Goal:</b> ${esc(OBJ[run.objective].tip)}</p>`:""}<p class="note" id="runMsg" aria-live="polite"></p><details id="arcBox"><summary id="arcSum"></summary><div id="arcOn"></div></details>`;
+  b.innerHTML=`<p class="runlabel"><b>Logging:</b> <span id="rLabel"></span></p>${run.objective&&run.objective!=="strong"&&OBJ[run.objective]?`<p class="note" style="margin:0 0 8px"><b>Goal:</b> ${esc(OBJ[run.objective].tip)}</p>`:""}<p class="note" id="rKit" style="margin:0 0 8px">${kitHtml()}</p><p class="note" id="runMsg" aria-live="polite"></p><details id="arcBox"><summary id="arcSum"></summary><div id="arcOn"></div></details>`;
   $("runEnd").innerHTML=`<button type="button" class="endbtn" id="rEnd" aria-expanded="false">End run</button>
   <div id="endForm" hidden><div class="row" style="margin-top:8px"><input type="text" id="eMin" placeholder="Time, e.g. 14:30 (optional)" aria-label="Time"><input type="text" id="eNote" placeholder="Note (optional)" aria-label="Note"></div><p class="note" style="margin:0 0 6px">How did it end? Tap one to save:</p><div class="endbtns"><button type="button" data-res="Died">Died</button><button type="button" data-res="Cleared">Cleared</button><button type="button" data-res="Quit">Quit</button></div></div>`;
   $("rLabel").textContent=`${run.stage||"?"} · ${run.character||"?"} · ${runPicks.length} picks`;
@@ -673,7 +685,7 @@ async function startRun(){
   const btn=$("rStart");btn.disabled=true;btn.textContent="Starting...";
   const r={id:newId(),stage:$("rStage").value.trim().slice(0,60),character:$("rChar").value.trim().slice(0,60),started:Date.now(),arcanas:pendingArc.slice(),objective:$("rObj").value};
   try{await db.doc("runs/"+r.id).set({stage:r.stage,character:r.character,started:r.started,arcanas:r.arcanas,objective:r.objective,dlc:st.dlc,prog:st.prog,result:"",endTime:"",notes:"",ended:0});
-    run=r;runPicks=[];pendingArc=[];lsSet("vsqg-run",JSON.stringify(r));lsSet("vsqg-lastStage",r.stage);lsSet("vsqg-lastChar",r.character);lsSet("vsqg-lastObj",r.objective);renderRun();runMsg("Run log started.");loadLog();$("pick").scrollIntoView({behavior:"smooth",block:"start"}); // the form shrinks: bring the screenshot buttons back into view
+    run=r;runPicks=[];pendingArc=[];lastOwned=null;lsSet("vsqg-run",JSON.stringify(r));lsSet("vsqg-lastStage",r.stage);lsSet("vsqg-lastChar",r.character);lsSet("vsqg-lastObj",r.objective);renderRun();runMsg("Run log started.");loadLog();$("pick").scrollIntoView({behavior:"smooth",block:"start"}); // the form shrinks: bring the screenshot buttons back into view
   }catch(e){btn.disabled=false;btn.textContent="Start run log";runMsg("Could not start the run log. Check the connection and tap again.",true)}
 }
 async function endRun(res){
@@ -777,6 +789,7 @@ ${KNOW}`;
       const seen=`Seen: ${(Array.isArray(rd.options)?rd.options:[]).filter(o=>o&&o.name).map(o=>o.name+(o.isNew?" (new)":` (lv ${o.level})`)).join(", ")} · weapons: ${(rd.ownedWeapons||[]).join(", ")||"?"} · passives: ${(rd.ownedPassives||[]).join(", ")||"none"} · ${rd.timer||""}`;
       const prevPick=runPicks.length?runPicks[runPicks.length-1]:null;inf=inferTaken(prevPick,rd);if(inf)prevPick.verdict="followed"; // count it before deciding
       const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:inventory(runPicks,partners()),goalsDone:!!st.christine,arcanas:[...new Set([...(run&&run.arcanas||[]),...runArcanas(runPicks,$("extra").value)])]}):rd.screen==="arcana"?decideArcana(rd):rd.screen==="limitbreak"?decideLimit(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:inventory(runPicks,partners())}):{pick:"",rule:"",need:[]};
+      if(d&&d.ow)lastOwned={ow:d.ow,op:d.op||[]};
       const mr=d.misread&&d.misread.length?`\nNote: ignored icons that did not match this run (${d.misread.join(", ")}).`:"";
       if(d.pick)text=`PICK: ${d.pick}\nWhy: ${d.rule}\nNext: ${d.need.length?"look for "+d.need.join(", "):"level your weapons to 8, then open a boss chest after 10:00"}\n${seen}${mr}`;
       else text=`PICK: ${rd.fallbackPick||"Your call"}\nWhy: ${rd.fallbackWhy||"No rule matched this screen."}\n${seen}`;

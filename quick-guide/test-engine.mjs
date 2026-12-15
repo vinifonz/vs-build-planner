@@ -313,5 +313,22 @@ chk("Might pick does not call itself last", LB.pick==="Song of Mana: Might +0.5%
  const tk=inferTaken(acc[0],nxt),ai=inventory(acc,P),ad=decide(nxt,"Poppea",{inv:ai,goalsDone:true});
  chk("accidental pick: guide's card is not counted as taken", !tk&&!ai.w.includes("cross"));
  chk("accidental pick: the weapon on screen is kept as owned", !(ad.misread||[]).includes("pentagram")&&!/ignored/.test(ad.rule||""));}
+// Vini (2026-12-15): on a minute-31 run the guide never told him to look for Laurel, Clock Lancet or the Metaglios.
+// The Next line must carry the Reaper kit that is still missing, first, for the whole run.
+{const r31=(w,p,t,o)=>decide({screen:"levelup",options:o||[P0("Spinach"),P0("Attractorb")],ownedWeapons:w,ownedPassives:p,weaponCount:w.length,passiveCount:p.length,timer:t,controls:{skip:2}},"Poppea",{objective:"r31",goalsDone:true});
+ let k=r31(["Song of Mana","Knife"],["Clover"],"05:00");
+ chk("r31 Next leads with the missing kit: Laurel first", /^Laurel/.test(k.need[0]||""));
+ chk("r31 Next lists Clock Lancet and both Metaglios", k.need.some(x=>/^Clock Lancet/.test(x))&&k.need.some(x=>/^Metaglio Left/.test(x))&&k.need.some(x=>/^Metaglio Right/.test(x)));
+ k=r31(["Song of Mana","Knife","Laurel"],["Clover"],"05:00");
+ chk("r31 Next drops what you own (Laurel)", !k.need.some(x=>/^Laurel/.test(x)));
+ // Real 12:05 screen: 6 weapons without Clock Lancet, 5 passives: Metaglios no longer fit, one slot left.
+ k=r31(["Song of Mana","Knife","Lightning Ring","Cross","Laurel","Pentagram"],["Clover","Duplicator","Crown","Bracer","Empty Tome"],"12:05");
+ chk("r31 late: no Metaglio when both no longer fit", !k.need.some(x=>/Metaglio/.test(x)));
+ chk("r31 late: Tiragisu (extra life) when a passive slot is free", k.need.some(x=>/Tira[gj]is[uú]/i.test(x)));
+ chk("r31 late: no Clock Lancet when weapon slots are full", !k.need.some(x=>/^Clock Lancet/.test(x)));
+ k=r31(["Song of Mana","Knife","Laurel","Pentagram","Cross","Garlic"],["Clover","Tirajisú"],"12:05");
+ chk("r31: owned Tirajisú (reader spelling) is not asked for again", !k.need.some(x=>/Tira[gj]is/i.test(x)));
+ k=decide({screen:"levelup",options:[P0("Spinach")],ownedWeapons:["Song of Mana","Knife"],ownedPassives:["Clover"],weaponCount:2,passiveCount:1,timer:"05:00",controls:{skip:2}},"Poppea",{goalsDone:true});
+ chk("strong build: no Reaper kit in Next", !k.need.some(x=>/Laurel|Metaglio|Clock Lancet/.test(x)));}
 
 process.exit(bad?1:0);
