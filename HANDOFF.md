@@ -128,6 +128,10 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+- 2026-12-15 save (Vini's character screen): 129,090 gold. Owned: Poppea, Christine, Concetta, Giovanna, Cavallo,
+  Clerici, Krochi, Crewmate, Impostor. Unlocked not bought: Arca, Porta, Lama, Poe, Dommario, Mortaccio, Ramba,
+  O'Sole, Engineer, Ghost. Locked: Pugnala, Sammy, Rottin'Ghoul, Shapeshifter, Guardian, Scientist, Horse, Bill,
+  Lance, Ariana, Lucia, Brad. Gallo and Divano rows not seen yet (asked).
 - 2026-12-15: run review (Poppea and Impostor, Dairy Plant): run bar fix confirmed working in real use. inventory()
   now keeps maxW/maxP (slot counts never drop in a run). Green reaper = The Stalker (Dairy Plant tip added).
   START now has all 63 characters (wiki character pages, read 2026-12-15; Impostor = Sharp Tongue); starting
