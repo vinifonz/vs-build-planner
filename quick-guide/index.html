@@ -505,13 +505,20 @@ function playGoal(id){
   if($("rObj")){$("rObj").value=ob;$("rObj").dispatchEvent(new Event("change"));if(stg)$("rStage").value=stg;if(ch){$("rChar").value=ch;$("rChar").dispatchEvent(new Event("input"))}runMsg("Goal set. Check the stage and character, then tap Start run log.")}
   location.hash="pick";
 }
+function saveGoals(done){if(db)db.doc("prefs/goals").set({done,at:Date.now()}).catch(()=>{})}
+async function syncGoals(){
+  if(!db)return;
+  try{const q=await db.collection("prefs").get(),d=q.docs.find(x=>x.id==="goals");
+    if(d&&d.data().done){lsSet("vsqg-goals",JSON.stringify(d.data().done));renderGoals()}
+    else saveGoals(JSON.parse(lsGet("vsqg-goals")||"{}"))}catch(e){}
+}
 function renderGoals(){
   let done={};try{done=JSON.parse(lsGet("vsqg-goals")||"{}")}catch(e){done={}}
   const nx=UNLOCKS.find(g=>!done[g[0]]);
   $("gnext").innerHTML=nx?`<p class="answer" style="display:block"><b>Next:</b> ${esc(nx[1])}</p>`:`<p class="note">All done. Ask Claude for the next list.</p>`;
   $("glist").innerHTML=UNLOCKS.map(([id,t,d],i)=>`<details class="card" style="${done[id]?"opacity:.5":""}" ${nx&&nx[0]===id?"open":""}><summary>${done[id]?"\u2713 ":""}${i+1}. ${esc(t)}</summary><p>${esc(d)}</p><label style="display:block;margin-bottom:8px"><input type="checkbox" data-g="${id}" ${done[id]?"checked":""}> Done</label>${PLAY[id]&&!done[id]?`<button type="button" data-play="${id}">Play this</button>`:""}</details>`).join("");
   $("glist").querySelectorAll("button[data-play]").forEach(b=>b.onclick=()=>playGoal(b.dataset.play));
-  $("glist").querySelectorAll("input[data-g]").forEach(c=>c.onchange=()=>{done[c.dataset.g]=c.checked;if(!c.checked)delete done[c.dataset.g];lsSet("vsqg-goals",JSON.stringify(done));renderGoals()});
+  $("glist").querySelectorAll("input[data-g]").forEach(c=>c.onchange=()=>{done[c.dataset.g]=c.checked;if(!c.checked)delete done[c.dataset.g];lsSet("vsqg-goals",JSON.stringify(done));saveGoals(done);renderGoals()});
 }
 const KNOW=`Evolution rule: base weapon at level 8 + matching passive owned + chest from a boss after 10:00.
 Recipes: ${RECS.map(r=>r[0]+" + "+r[1]+" = "+r[2]+(r[3]?" ("+r[3]+")":"")).join("; ")}.
@@ -696,7 +703,7 @@ ${KNOW}`;
 (async()=>{
   try{db=await window.claude?.use?.("db")}catch(e){db=null}
   try{assets=await window.claude?.use?.("assets")}catch(e){assets=null}
-  renderRun();loadLog();loadRunPicks();
+  renderRun();loadLog();loadRunPicks();syncGoals();
 })();
 }
 </script>
