@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-15 — quick guide live (artifact version 1797335765-33e4; Goals tab with 11 goals incl. all four minute-31 Arcanas, run objectives that change pick priorities, goal-based character suggestions; 103 engine checks). Vini was mid-run at wrap-up (likely a minute-31 goal, Poppea). NEXT: review new runs (standing): check whether the r31 objective picked Laurel and Clock Lancet and whether he reached 31:00; update OWNED_CHR/OWNED_ARC when he reports buys or unlocks. Open questions to him: Yellow Sign relic owned? Buy Lama?
+**Status**: OPEN 2026-12-15 — quick guide live (artifact version 1797336054-90cc; Goals tab with 11 goals incl. all four minute-31 Arcanas, run objectives that change pick priorities, goal-based character suggestions; 103 engine checks). Vini was mid-run at wrap-up (likely a minute-31 goal, Poppea). NEXT: review new runs (standing): check whether the r31 objective picked Laurel and Clock Lancet and whether he reached 31:00; update OWNED_CHR/OWNED_ARC when he reports buys or unlocks. Open questions to him: Yellow Sign relic owned? Buy Lama?
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -128,6 +128,7 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+- 2026-12-15: run log folds into a closed "Last N runs" box (stays open across reloads once opened). Goal ticks now also save to db doc prefs/goals ({done,at}); the page loads them on open (db wins, else it uploads the phone ticks). Read them with db_query collection "prefs". Browser tests: uxtest/log.cjs, gs.cjs.
 - 2026-12-15: lists collapse (Vini: "lists are too long"): Builds, Tiers, Goals, Stages cards are <details class="card">; only the next unticked goal starts open; recipe list folds under "All N recipes" until a search. Browser test: /tmp/.../uxtest/col.cjs; o.cjs now clicks Play this via JS since its card may be closed.
 - 2026-12-15: Yellow Sign route added as a Goals card before Limit Break (Moongolow eclipse with an eligible character, Hyper off, kill Moon Trinacria at 14:00, Holy Forbidden east path before 1:35). Vini believes he never played it; asked whether Moongolow is unlocked.
 - 2026-12-15: reviewed Christine runs (Gallo Tower died; Cappella Magna died 29:33, level 165, opened Zi'Assunta's coffin; Zi'Assunta bought/playable, added to OWNED_CHR). Fix: a new weapon the game marks "evo:" whose partner passive is owned is now taken at 4-5 weapons even with a free passive slot (Gallo 10:36 Cross was skipped twice, then taken anyway); without the game's evo label the 4-weapon default stays. Corrected: Great Gospel/Limit Break needs the Yellow Sign; The Ender forms at 30:00 from five reapers, 90 s damage shield [wiki Great_Gospel, The_Ender, read 2026-12-15].
