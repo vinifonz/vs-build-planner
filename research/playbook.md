@@ -131,6 +131,19 @@ once you hold all 10 standard stage relics. [wiki-gold-farming; vampire.survivor
   "survive 20 min" claim belongs to Lama, per the wiki read 2026-12-14). These are good for learning and
   weak in the late game. [pocketgamer-character-tier-list, rogueranker-vs-guide]
 
+## Surviving to minute 31 (the Reaper)
+
+- The Reaper arrives at 30:00 and hits for 65,535; armor will not save you. Another one spawns every minute.
+  Killing it before 31:00 also counts as reaching 31. [vampire.survivors.wiki/w/The_Reaper, read 2026-12-14]
+- Without the Yellow Sign: Poppea with Laurel + Clock Lancet (freeze; Spellbinder, Empty Tome) and Tirajisú
+  (revival, stage item). Steam players reported 31:04 to 47:00 with this. Evidence is from 2022 and not re-checked
+  for 1.16. [steamcommunity.com/app/1794680/discussions/0/3276942370890128551; wiki Laurel, Tiragisú; read 2026-12-14]
+- With the Yellow Sign (from Holy Forbidden): Crimson Shroud (Laurel + Metaglio Left + Right, stage items guarded
+  west of the start) caps damage at 10 and works on the Reaper. [wiki Crimson_Shroud, Metaglio_Left, Yellow_Sign]
+- Shortcut: Secrets-menu spells unlock the three Arcanas directly; the menu needs the Forbidden Scrolls of Morbane.
+  Not confirmed on Android. [wiki Spells, Forbidden_Scrolls_of_Morbane]
+- Krochi (1-2 revivals) was bad for long runs in Vini's own try, 2026-12-14.
+
 ## Builds
 
 General rules that apply to every build:

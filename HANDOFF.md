@@ -128,6 +128,11 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+- 2026-12-14: run bar rebuilt (renderRun now idempotent per run; one-tap Died/Cleared/Quit; inline #runMsg).
+  The old bar re-rendered after every pick and closed the End form (reproduced with Playwright + fake db,
+  scratch test only). Minute-31 goals now carry the Poppea Laurel + Clock Lancet + Tirajisú recipe (2022 Steam
+  evidence, unverified for 1.16); Krochi dropped as a long-run pick after Vini's try. Open question: does Vini own
+  the Yellow Sign (Crimson Shroud route)?
 - 2026-12-14: unlock facts re-sourced from vampire.survivors.wiki (researcher, then a second fetch). Corrected
   playbook: Krochi = 100,000 total kills (not "survive 20 min"); Inverse = Gracia's Mirror from the first Directer
   talk, no fight; Limit Break = Great Gospel relic dropped in Cappella Magna, which opens at Gallo Tower L80.
