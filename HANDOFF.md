@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-15 — quick guide live (artifact version 1797375842-ce5b; 133 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). No NEXT task: after Vini's next play session, run "Standing: review new runs".
+**Status**: OPEN 2026-12-15 — quick guide live (artifact version 1797376221-9fb0; 133 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). No NEXT task: after Vini's next play session, run "Standing: review new runs".
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -231,3 +231,4 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
 - 2026-12-15: Poppea Mad Forest r31 died 30:05 to the Reaper (Laurel 7, no Metaglios, Tiragisu 1, no Clock Lancet). r31 now plans Crimson Shroud: Metaglio Left/Right boosted to the top, 2 passive slots held until 15:00 while both fit, 'Next' says where they lie. Unverified: whether owned Metaglios show up on level-ups for levelling to 9 (the wiki implies so via max level 9). Artifact 1797374006-031f.
 - 2026-12-15: Audited the Poppea Mad Forest r31 run (40 picks replayed). One new miss: Heaven Sword Crit +2.5% lost to Might +0.5% on a Limit Break screen; Heaven Sword added to the crit weapons and the Might reason reworded. 131 checks; artifact 1797375189-91b3.
 - 2026-12-15: Vini mis-taps cards sometimes and pressed "Took it" by mistake. Removed the "Took it" / "Took something else" buttons: the next screenshot decides what was taken (inferTaken); two tests pin that an accidental pick is followed from the screen. Layout: run form is Goal, Stage, Character, suggestions, Arcanas, then Start (decisions before the button); End run moved below the screenshot buttons as a small button and the page scrolls back up after Start; sections now Pick, Goals, Evolve, Builds, Stages, Rules, Tiers, Log. Artifact 1797375842-ce5b.
+- 2026-12-15: Vini had to scroll past his screenshot to see the answer. The answer now sits right under the Screenshot/Photo buttons, the screenshot (smaller) and note box below it, and the page scrolls to the answer when reading starts. Artifact 1797376221-9fb0.
