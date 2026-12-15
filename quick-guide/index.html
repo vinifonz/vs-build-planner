@@ -759,6 +759,9 @@ async function readShot(input,isPhoto,blob){
   busy=true;$("go").disabled=true;$("goCam").disabled=true;show("Reading the screenshot...");
   try{
     const blob=await shrink(f);
+    // Keep the photo until it is answered: if the page reloads mid-read (a guide update, or Android reclaiming
+    // memory), the next load picks it up again instead of losing it.
+    if(!f.resumed)blobURL(blob).then(d=>{if(busy)lsSet("qg_pending",JSON.stringify({t:Date.now(),photo:!!isPhoto,d}))}).catch(()=>{});
     const upload=assets?assets.upload(blob).then(a=>a.id,()=>""):Promise.resolve("");
     const owned=st.dlc.map(k=>DLC.find(d=>d[0]===k)[1]).join(", ")||"none";
     const prog=PROG.find(p=>p[0]===st.prog)[1];
@@ -796,7 +799,7 @@ ${KNOW}`;
       if(d.pick)text=`PICK: ${d.pick}\nWhy: ${d.rule}\nNext: ${d.need.length?"look for "+d.need.join(", "):"level your weapons to 8, then open a boss chest after 10:00"}\n${seen}${mr}`;
       else text=`PICK: ${rd.fallbackPick||"Your call"}\nWhy: ${rd.fallbackWhy||"No rule matched this screen."}\n${seen}`;
     }
-    show(text);lastRead=(rd?JSON.stringify(rd):raw).slice(0,3000);
+    show(text);lsSet("qg_last",JSON.stringify({t:Date.now(),text}));lastRead=(rd?JSON.stringify(rd):raw).slice(0,3000);
     if(db){
       const m=/^PICK:\s*(.+)$/m.exec(text);const pid=newId();
       const row={pid,runId:run?run.id:"",at:Date.now(),stage:run?run.stage:"",character:run?run.character:"",note:$("extra").value.slice(0,300),dlc:st.dlc,prog:st.prog,answer:text.slice(0,2000),read:lastRead,pick:m?m[1].trim().slice(0,120):"",assetId:await upload,verdict:"",other:""};
@@ -806,20 +809,29 @@ ${KNOW}`;
     }
   }catch(e){
     show(e&&e.code==="rate_limited"?"Too many requests. Wait a minute and try again.":e&&e.code==="not_granted"?"Screenshot reading was not allowed. Use the Evolve search below.":"Something went wrong reading the screenshot. Try again or use the Evolve search.",true);
-  }finally{busy=false;$("go").disabled=false;$("goCam").disabled=false;if(input)input.value=""}
+  }finally{busy=false;lsSet("qg_pending",null);$("go").disabled=false;$("goCam").disabled=false;if(input)input.value=""}
 }
 
-(async()=>{
+const blobURL=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+const sampleReady=(async()=>{
   try{
     const s=await window.claude?.use?.("sample");
     if(s&&(await s.limits()).images){sample=s;$("aiNote").textContent="Uses Claude to read the screenshot. The first time, the page asks your permission."}
     else $("aiNote").textContent="Screenshot reading is off in this view. The rest of the guide works.";
   }catch(e){$("aiNote").textContent="Screenshot reading is off in this view. The rest of the guide works."}
 })();
-(async()=>{
+const dbReady=(async()=>{
   try{db=await window.claude?.use?.("db")}catch(e){db=null}
   try{assets=await window.claude?.use?.("assets")}catch(e){assets=null}
-  renderRun();loadLog();loadRunPicks();syncGoals();
+  renderRun();loadLog();await loadRunPicks();syncGoals();
+})();
+// After a reload: finish a photo that was still being read (once), or show the answer given just before.
+(async()=>{
+  const get=k=>{try{return JSON.parse(lsGet(k)||"null")}catch(e){return null}},fresh=x=>x&&Date.now()-x.t<180000;
+  const pend=get("qg_pending"),last=get("qg_last");lsSet("qg_pending",null);
+  await Promise.all([sampleReady,dbReady]);
+  if(fresh(pend)&&sample&&!busy){try{const b=await (await fetch(pend.d)).blob();b.resumed=true;show("The page reloaded while reading your photo. Reading it again...");readShot(null,pend.photo,b);return}catch(e){}}
+  if(fresh(last)&&!busy&&!$("ans").textContent)show(last.text+"\n\n(Shown again: the page reloaded.)");
 })();
 }
 </script>
