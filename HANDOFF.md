@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-15 — quick guide live (artifact version 1797336054-90cc; Goals tab with 11 goals incl. all four minute-31 Arcanas, run objectives that change pick priorities, goal-based character suggestions; 103 engine checks). Vini was mid-run at wrap-up (likely a minute-31 goal, Poppea). NEXT: review new runs (standing): check whether the r31 objective picked Laurel and Clock Lancet and whether he reached 31:00; update OWNED_CHR/OWNED_ARC when he reports buys or unlocks. Open questions to him: Yellow Sign relic owned? Buy Lama?
+**Status**: OPEN 2026-12-15 — quick guide live (artifact version 1797357649-d428; Goals tab with 11 goals incl. all four minute-31 Arcanas, run objectives that change pick priorities, goal-based character suggestions; 103 engine checks). Vini was mid-run at wrap-up (likely a minute-31 goal, Poppea). NEXT: review new runs (standing): check whether the r31 objective picked Laurel and Clock Lancet and whether he reached 31:00; update OWNED_CHR/OWNED_ARC when he reports buys or unlocks. Open questions to him: Yellow Sign relic owned? Buy Lama?
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -201,3 +201,4 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
   are reserved for missing evolution partners (capped at 2) so filler cannot lock out an
   evolution.
 - 2026-12-15: Vini got the Yellow Sign with Clerici. Holy Forbidden is selectable directly from the stage list (2:00 limit, +25% move), no Moongolow pre-stage needed. Goal 'yellow' ticked in prefs/goals. Next goal: Cappella Magna to 30:00, kill The Ender, take the Great Gospel (Limit Break).
+- 2026-12-15: Vini also plays on a second phone. Added a 'Photo of other phone' button (input capture=environment opens the camera). The read prompt says the image is a tilted camera photo and to use 0 for unreadable labels; photos shrink to 1800 px instead of 1280. Artifact 1797357649-d428.
