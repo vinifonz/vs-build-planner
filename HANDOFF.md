@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-15 — quick guide live (artifact version 1797374006-031f; Goals tab with 11 goals incl. all four minute-31 Arcanas, run objectives that change pick priorities, goal-based character suggestions; 129 engine checks). Vini was mid-run at wrap-up (likely a minute-31 goal, Poppea). NEXT: review new runs (standing): check whether the r31 objective picked Laurel and Clock Lancet and whether he reached 31:00; update OWNED_CHR/OWNED_ARC when he reports buys or unlocks. Open questions to him: Yellow Sign relic owned? Buy Lama?
+**Status**: OPEN 2026-12-15 — quick guide live (artifact version 1797374006-031f; 129 engine checks). Yellow Sign and Limit Break are owned. Vini finished a long Poppea Mad Forest minute-31 run (died 30:05 to the Reaper). NEXT: the section "NEXT: audit the Poppea Mad Forest r31 run" below.
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -96,6 +96,31 @@ Mad Forest (SOS, Disco, Mad Groove), Gallo Tower L80 (Cappella Magna, Great Gosp
 kill the Reaper (Red Death), 10 relics + Directer "Too Easy" (Gracia's Mirror = Inverse), Collection (Queen
 Sigma). Ticks are saved in the phone's localStorage (`vsqg-goals`), so Claude cannot see them: ask Vini.
 When he unlocks a new Arcana, add it to OWNED_ARC (and ARC_LIST/ARC_ORDER if missing) in quick-guide/index.html.
+
+## NEXT: audit the Poppea Mad Forest r31 run
+
+Goal: audit every pick of run `7d05e95b-624b-474b-9d83-f959b79f5072` (Poppea, Mad Forest, objective r31, Wicked
+Season, started 2026-12-15 ~21:17 UTC, died 30:05 to the Reaper) and turn each real miss into a guide improvement.
+
+1. Artifact slug `0bbf070e-734d-46d8-9f2b-6935698e7818`. db_query `picks` where runId == that id (limit 200), sorted by `at`;
+   db_get `runs/7d05e95b-624b-474b-9d83-f959b79f5072` (it may still show ended 0 if Vini did not tap End run).
+2. Replay each pick's stored `read` through the CURRENT engine: load RECS + ENGINE the way test-engine.mjs's prelude does,
+   call decide/decideLimit with ctx {objective:"r31", arcanas:["Wicked Season"], inv: inventory(earlier picks of the run),
+   goalsDone:true}. Compare the live answer, today's answer and what a strong player would take. read_asset the screenshot
+   only where the read looks wrong (misreads such as "Prismatic Missile" for Lightning Ring, "Tirajisú").
+3. Already fixed during the run (do not redo): Knife default for new weapons; Wicked Season items above Duplicator;
+   slot held for the avoided Skull O'Maniac; Tirajisú alias; Limit Break cards; evolution passive before main weapon;
+   Crimson Shroud plan (Metaglio floor items); reload resume.
+4. Look specifically at: how the 6th weapon slot went to Pentagram (no logged pick: a chest or an unlogged screen?)
+   while r31 reserved it for Clock Lancet; Limit Break picks on weapons that later evolved; whether Laurel was levelled
+   fast enough (ended at 7); late-game Skips and Rerolls; the live 'Prismatic Missile' misread at 04:48 that a replay
+   catches (live inventory vs replay).
+5. Each confirmed miss: a failing case in quick-guide/test-engine.mjs first, then the fix, prove red on HEAD, publish once
+   at the end (Vini may be playing: batch publishes), then update this file and the Decisions log.
+
+Final results (his photo): survived 30:05, level 196; Knife, Lightning Ring, Cross, Pentagram, Song of Mana at 8; Thousand Edge,
+Thunder Loop, Heaven Sword, Gorgeous Moon evolved; Sarabande of Healing; Laurel 7, Tiragisu 1. Total damage about 45M; the
+Reaper's HP at level 196 is about 128M (655,350 x level), so only Crimson Shroud, revivals or Infinite Corridor get past it.
 
 ## Standing: review new runs (after every play session)
 
