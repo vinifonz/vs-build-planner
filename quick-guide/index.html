@@ -210,7 +210,7 @@ const RECS=[
 ["Axe","Candelabrador","Death Spiral"],["Cross","Clover","Heaven Sword"],["King Bible","Spellbinder","Unholy Vespers"],
 ["Fire Wand","Spinach","Hellfire"],["Garlic","Pummarola","Soul Eater"],["Santa Water","Attractorb","La Borra"],
 ["Lightning Ring","Duplicator","Thunder Loop"],["Runetracer","Armor","NO FUTURE"],["Pentagram","Crown","Gorgeous Moon"],
-["Clock Lancet","Silver Ring + Gold Ring (both max)","Infinite Corridor"],["Santa Javelin","Clover","Seraphic Cry"],
+["Clock Lancet","Silver Ring + Gold Ring (both max)","Infinite Corridor"],["Laurel","Metaglio Left + Metaglio Right (both max)","Crimson Shroud"],["Santa Javelin","Clover","Seraphic Cry"],
 ["Peachone + Ebony Wings","both level 8 (union)","Vandalier"],["Phiera Der Tuphello + Eight The Sparrow","both level 8 (union)","Phieraggi"],
 ["Prismatic Missile","Crown","Luminaire","Foscari"],["Gatti Amari","Stone Mask","Vicious Hunger","Base. Seed guide: often better NOT evolved"],
 ["Night Sword","Stone Mask","Muramasa","Moonspell"],["Hex","Skull O'Maniac","Nightmare"],["Eskizzibur","Armor","Legionnaire","Castlevania"],
@@ -293,8 +293,8 @@ const NOEVO=["Gatti Amari"];
 // want: weapons grabbed when offered; boost: passives moved to the top; avoid: passives never picked.
 const OBJ={
  strong:{label:"Strongest build",want:[],boost:[],avoid:[],tip:""},
- r31:{label:"Survive to 31:00 (Mad Groove, Silent Old Sanctuary, Disco of Gold)",want:["Laurel","Clock Lancet"],boost:["Spellbinder","Tiragisu","Empty Tome","Armor"],avoid:["Skull O'Maniac","Torrona's Box"],
-  tip:"Grab Laurel (shield) and Clock Lancet (freezes the Reaper) whenever offered; Spellbinder makes both last longer; no Curse. At 30:00 keep moving, keep the Reaper frozen, and stay alive to 31:00."},
+ r31:{label:"Survive to 31:00 (Mad Groove, Silent Old Sanctuary, Disco of Gold)",want:["Laurel","Clock Lancet"],boost:["Metaglio Left","Metaglio Right","Tiragisu","Spellbinder","Empty Tome","Armor"],floor:["Metaglio Left","Metaglio Right"],avoid:["Skull O'Maniac","Torrona's Box"],
+  tip:"With the Yellow Sign: pick up Metaglio Left (floor, west of the start) and Metaglio Right (east), each guarded by an Atlantean, and max them with Laurel: they evolve into Crimson Shroud, which caps every hit at 10, even the Reaper's. Grab Laurel (shield) and Clock Lancet (freezes the Reaper) whenever offered; Spellbinder makes both last longer; no Curse. At 30:00 keep moving, keep the Reaper frozen, and stay alive to 31:00."},
  lvl:{label:"Level up fast (level-50 Arcanas, Gallo Tower level 80)",want:[],boost:["Crown","Attractorb"],avoid:[],tip:"Crown (more XP) and Attractorb (pull gems from afar) come first. Take Wicked Season: its Growth cycle speeds levelling."},
  gold:{label:"Farm gold",want:[],boost:["Stone Mask","Attractorb"],avoid:[],tip:"Stone Mask (more gold) comes first. Turn Hyper on: +50% gold. Turn Limit Break off: it replaces level-up coin bags and chicken."}
 }; // seed guide: usually better NOT evolved
@@ -421,7 +421,9 @@ function decide(rd,character,ctx){
   const missW=plan.filter(w=>!op.includes(norm(P[w].passive))&&!avoid(P[w].passive));
   const partnerOf=o=>avoid(o.name)?undefined:missW.find(w=>norm(P[w].passive)===norm(o.name));
   const nameOf=w=>(RECS.find(r=>norm(r[0])===w)||[w])[0];
-  const reserve=Math.min(new Set(missW.map(w=>norm(P[w].passive))).size,2);
+  // Floor items the goal needs (Metaglio Left/Right for Crimson Shroud) keep passive slots free until 15:00.
+  const floorMiss=(obj.floor||[]).filter(n=>!op.includes(norm(n))),holdFloor=floorMiss.length&&6-nP>=floorMiss.length&&!(mm&&+mm[1]>=15)?floorMiss.length:0; // only while both still fit
+  const reserve=Math.min(new Set(missW.map(w=>norm(P[w].passive))).size,2)+holdFloor;
   const syn=new Set((ctx.arcanas||[]).flatMap(a=>ARC_SYN[a]||[]).map(norm)),synA=n=>(ctx.arcanas||[]).find(a=>(ARC_SYN[a]||[]).some(x=>norm(x)===norm(n)));
   // An Arcana's own items move up to just after Empty Tome. Wicked Season's (Crown, Clover, Stone Mask) only add a
   // little Growth/Luck/Greed, so they stop after the top three instead: Duplicator's +1 Amount on every weapon beats
@@ -487,7 +489,7 @@ function decide(rd,character,ctx){
     else if(left("reroll")>0){o={name:"Reroll"};rule=why+" No skips left, so reroll for new cards."}
     else{o=find(owned)||find(x=>x.evo)||opts.slice().sort((a,b)=>{const pp=x=>x.kind==="passive"&&freeP>0?1:0;return (pp(b)-pp(a))||(sTier(b.name)-sTier(a.name))||(rank(a.name)-rank(b.name))})[0];rule="No skips or rerolls left; this is the least harmful card."+(o&&sTier(o.name)&&!owned(o)?" Its evolution is S tier.":"")}
   }
-  const need=missW.map(w=>`${P[w].passive} (for ${P[w].evo})`);
+  const need=missW.map(w=>`${P[w].passive} (for ${P[w].evo})`).concat(holdFloor?floorMiss.map(n=>`${n} (floor item, ${n.endsWith("Left")?"west":"east"} of the start)`):[]);
   return {pick:o?o.name:"",rule:rule||"",need,misread:[...new Set(misread)],ow,op};
 }
 // The previous pick was taken if this screen shows it as an owned card at a higher level, or a New! pick now sits in the icon rows.

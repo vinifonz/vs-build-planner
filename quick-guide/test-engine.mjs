@@ -287,4 +287,16 @@ chk("real 12:05 r31: no slot kept for the avoided Skull O'Maniac; take a passive
 RR=decide(r31(["Spinach","Armor","Tirajisú","Stone Mask"],"12:44",{reroll:1,skip:null,banish:8}),"Poppea",{objective:"r31",arcanas:["Wicked Season"],goalsDone:true});
 chk("real 12:44 r31: Tirajisú (read with a j) is the revival the goal wants", RR.pick==="Tirajisú");
 
+
+// Crimson Shroud plan for minute 31 (2026-12-15, Yellow Sign owned): Laurel + Metaglio Left + Right (floor items) caps
+// damage at 10, even the Reaper's 65,535 (wiki Crimson_Shroud, Metaglio_Left/Right, The_Reaper).
+const cs=(opts,op,t)=>({screen:"levelup",options:opts,ownedWeapons:["Song of Mana","Cross","Laurel"],ownedPassives:op,weaponCount:3,passiveCount:op.length,timer:t,controls:{skip:2}});
+const P0=(n,l)=>({name:n,level:l||0,isNew:!l,kind:"passive"});
+let CS=decide(cs([P0("Candelabrador"),P0("Spinach")],["Empty Tome","Clover","Duplicator","Crown"],"05:00"),"Poppea",{objective:"r31",goalsDone:true});
+chk("r31 before 15:00: the last 2 passive slots wait for Metaglio Left and Right", CS.pick==="Skip"&&/Metaglio/.test(CS.need.join()));
+CS=decide(cs([P0("Metaglio Left",3),P0("Empty Tome",4)],["Empty Tome","Clover","Duplicator","Crown","Metaglio Left"],"12:00"),"Poppea",{objective:"r31",goalsDone:true});
+chk("r31: level Metaglio Left over Empty Tome (Crimson Shroud needs it maxed)", CS.pick==="Metaglio Left");
+CS=decide(cs([P0("Candelabrador"),P0("Spinach")],["Empty Tome","Clover","Duplicator","Crown"],"16:00"),"Poppea",{objective:"r31",goalsDone:true});
+chk("r31 after 15:00 without Metaglios: stop holding slots", CS.pick!=="Skip");
+
 process.exit(bad?1:0);

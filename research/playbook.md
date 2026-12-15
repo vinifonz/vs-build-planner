@@ -145,6 +145,17 @@ once you hold all 10 standard stage relics. [wiki-gold-farming; vampire.survivor
 - Shortcut: Secrets-menu spells unlock the three Arcanas directly; the menu needs the Forbidden Scrolls of Morbane.
   Not confirmed on Android. [wiki Spells, Forbidden_Scrolls_of_Morbane]
 - Krochi (1-2 revivals) was bad for long runs in Vini's own try, 2026-12-14.
+- Reaper facts (wiki The_Reaper, Crimson_Shroud, Metaglio_Left, Metaglio_Right, read 2026-12-15): 65,535 damage; HP 655,350 times
+  your level; one more spawns each minute after 30:00; killing it before 31:00 counts as surviving to 31.
+  - Crimson Shroud = Laurel + Metaglio Left + Metaglio Right, both at max level 9 (the Reaper page says level 7 Laurel). It caps every
+    hit at 10, the Reaper's too, and its retaliation hits the Reaper for 1% of its max HP.
+  - Metaglio Left and Right unlock with the Yellow Sign and are never offered as new items on level-up: pick them up on the floor,
+    Left west of the start (guarded by a City Atlantean), Right east (Volcano Atlantean), on most stages. Right adds Curse +5% a level.
+  - Infinite Corridor (Clock Lancet + Silver Ring + Gold Ring, also Yellow Sign items) can kill the Reaper too. Freezing it with
+    Clock Lancet is listed, but the same page also lists freeze resistance: unverified.
+  - Tiragisu revivals only let you take a few more Reaper hits.
+- Vini's Poppea Mad Forest r31 run, 2026-12-15: died at 30:05 to the Reaper with Laurel 7 (no Metaglios), Tiragisu 1, no Clock Lancet
+  (the 6th weapon slot went to Pentagram).
 
 - Minute-31 Arcanas (four): Mad Groove (Mad Forest), Out of Bounds (Gallo Tower), Disco of Gold (Inlaid Library),
   Silent Old Sanctuary (Dairy Plant). [vampire.survivors.wiki/w/Out_of_Bounds, /w/Arcanas, read 2026-12-15; the
