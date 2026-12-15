@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-14 — quick guide live with a Goals tab (artifact version 1797298525-f64c; ranked unlock plan, 10 goals, sourced from the wiki read 2026-12-14; 101 engine checks). NEXT: review new runs (standing), refresh Goals when Vini reports unlocks.
+**Status**: OPEN 2026-12-15 — quick guide live (artifact version 1797298525-f64c; Goals tab with 11 goals incl. all four minute-31 Arcanas, run objectives that change pick priorities, goal-based character suggestions; 101 engine checks, all passing at wrap-up 2026-12-15). Vini was mid-run at wrap-up (likely a minute-31 goal, Poppea). NEXT: review new runs (standing): check whether the r31 objective picked Laurel and Clock Lancet and whether he reached 31:00; update OWNED_CHR/OWNED_ARC when he reports buys or unlocks. Open questions to him: Yellow Sign relic owned? Buy Lama?
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
