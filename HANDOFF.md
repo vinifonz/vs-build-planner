@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797437558-d5f0; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
+**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797442113-b74f; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -166,6 +166,8 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+
+- 2026-12-16: Build panel. During a run the guide shows the build like the game inventory: 6 weapon and 6 passive slots with icons, level number and pips, MAX, EVO (evolved) and READY (level 8 plus its passive owned: open a boss chest). Source: the latest screenshot's icon rows, levels from every screen of the run. Icons come from the upstream planner (game art, no license; the artifact stays private) via `node quick-guide/make-icons.mjs` into `quick-guide/icons.css`, now a second artifact file: publish index.html and icons.css together. Items without an icon show two letters.
 
 - 2026-12-16: Start run and End run now clear the last answer, the screenshot and the saved answer (Vini: they stayed across runs). A read still running when the run changes is dropped instead of showing later. Browser test: scratchpad uxtest/reset.cjs (old build kept the answer after end, start and reload).
 
