@@ -238,6 +238,9 @@ LB=decideLimit(lb([["Whip","Amount","+1"],["Unholy Vespers","Speed","+5%"]],{own
 chk("Limit Break: skip a weapon that will still evolve (stats reset)", /Unholy Vespers/.test(LB.pick)&&!/Whip/.test(LB.pick));
 LB=decideLimit(lb([["Whip","Amount","+1"],["Unholy Vespers","Might","+0.5%"]],{ownedPassives:["Spinach","Clover","Armor","Wings","Attractorb","Spellbinder"],passiveCount:6}),"Poppea",{});
 chk("Limit Break: a base weapon that can never evolve (partner missing, passives full) is safe", /Whip/.test(LB.pick)&&/Amount/.test(LB.pick));
+// Real miss 2026-12-16 18:58 (Red Death, Inlaid Library): photo showed only the RANDOM buttons, and the reader's fallback said "RANDOM always".
+LB=decideLimit({screen:"limitbreak",options:[],ownedWeapons:["Death Spiral"],ownedPassives:[],fallbackPick:"RANDOM always"},"Red Death",{});
+chk("Limit Break with no readable cards: retake, never RANDOM", /retake/i.test(LB.pick)&&!/random always/i.test(LB.pick));
 LB=decideLimit(lb([["Soul Eater","Might","+0.5%"],["Soul Eater","Area","+2%"],["Soul Eater","Speed","+5%"]]),"Poe Ratcho",{});
 chk("Limit Break: aura weapon takes Area", /Area/.test(LB.pick));
 LB=decideLimit(lb([["La Borra","Duration","+100ms"],["La Borra","Might","+0.5%"]]),"Clerici",{});

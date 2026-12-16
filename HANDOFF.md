@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797442515-53e8; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
+**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797444942-31bc; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -166,6 +166,8 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+
+- 2026-12-16: Audit of run 041db65d (Red Death, Inlaid Library, r31, Wicked Season, Cleared 31:00; 29 screenshots). Crimson Shroud formed by 17:01; Clock Lancet still unevolved at 18:58 with both rings owned (Infinite Corridor not seen). Two real misses fixed: (1) a Limit Break photo showing only the RANDOM buttons got "PICK: RANDOM always" from the reader fallback; now "Retake the picture" (test added, red before). (2) The end Results screen got "Next page arrow"; the reader now has a "results" screen and the guide says "Run over: tap End run". The Next line now shows only on level-ups.
 
 - 2026-12-16: Build panel "Look for" row (Vini asked): the missing half of each evolution already started. Owned weapon: its passive(s), weapon closest to level 8 first, two-part evolutions included (rings, Metaglios). Owned passive: the weapon that uses it. Capped by free slots, at most 5 chips with icons.
 

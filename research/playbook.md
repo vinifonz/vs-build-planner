@@ -162,6 +162,7 @@ once you hold all 10 standard stage relics. [wiki-gold-farming; vampire.survivor
 - Vini's Poppea Mad Forest r31 run, 2026-12-16 (Wicked Season): CLEARED minute 31. Both Metaglios picked up and levelled
   to 9 with Laurel, Crimson Shroud formed; Clock Lancet taken and evolved into Infinite Corridor; Vini says it froze the
   Reaper. The full Reaper kit works as planned on mobile 1.16.111.
+- **Red Death in Vini's log:** cleared minute 31 in Inlaid Library with Wicked Season and the Reaper kit (Crimson Shroud formed), 2026-12-16; died in Dairy Plant earlier that day.
 - **Unlock Red Death (Mask of the Red Death): kill one Reaper.** Surviving to 31 is not enough; the kill unlocks it
   (wiki Mask_of_the_Red_Death, edited 2026-12-15; price 666 gold, scaling). Low-level method from a pre-1.0 video
   [yt-aGgxqDWT4po-red-death]: refund PowerUps and skip Magnet, Growth, Curse; Clerici (temporary Area +300% at level 2)

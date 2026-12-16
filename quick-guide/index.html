@@ -577,7 +577,8 @@ function decideLimit(rd,character,ctx){
     const value=(/[+-]\s?\d+(\.\d+)?\s?(%|ms)?/.exec(String(o.value||"")+" "+txt)||[""])[0].replace(/\s/g,"");
     let w=o.name;for(const k of LB_STATS)w=w.replace(new RegExp("\\s*"+k+"(\\s*chance)?\\b.*$","i"),"");w=w.trim()||o.name.trim();
     return {w,wn:norm(w),stat,value,level:Number(o.level)||0}}).filter(c=>c.stat);
-  if(!cards.length)return {pick:"",rule:"",need:[]};
+  // No readable card (only the RANDOM buttons in the picture): never fall back to RANDOM.
+  if(!cards.length)return {pick:"Retake the picture",rule:"The Limit Break cards were not readable. Send a picture that shows the cards; don't tap RANDOM once or RANDOM always.",need:[]};
   const cat=(n,c)=>LB_CAT[c].some(x=>norm(x)===n);
   const pending=c=>{const p=P[c.wn];if(!p||p.noevo)return false;const evo=norm(String(p.evo).split(",")[0]);
     if(names.some(n=>norm(n).startsWith(evo)))return false;const pn=norm(p.passive);return op.has(pn)||nP<6};
@@ -854,7 +855,7 @@ ${isPhoto?"This is a camera photo of ANOTHER phone's screen: it may be tilted, b
 Run character (data): "${run?run.character:"unknown"}"; its starting weapon is ${charMain(run?run.character:$("extra").value)||"unknown: read the icon, do not guess"}${charMain(run?run.character:$("extra").value)==="Song of Mana"?" (a parchment scroll icon, not Magic Wand)":""}. Pentagram is a purple wheel icon.
 Items already owned this run from earlier screens (a hint for reading icons; the screen wins): ${(()=>{const i=inventory(runPicks,partners());return [...i.w,...i.p].join(", ")||"none yet"})()}.${(()=>{const i=inventory(runPicks,partners()),P=partners(),ev=i.w.filter(n=>P[n]&&P[n].evo&&!P[n].noevo).map(n=>n+" may show as its evolution "+P[n].evo);return ev.length?" Only when the timer is past 10:00, an evolved weapon gets a new icon: "+ev.join("; ")+". Before 10:00 nothing has evolved: report base names.":""})()}
 JSON fields:
-{"screen":"levelup"|"limitbreak"|"arcana"|"chest"|"merchant"|"other",
+{"screen":"levelup"|"limitbreak"|"arcana"|"chest"|"merchant"|"results" (the end-of-run Results screen)|"other",
  "options":[{"name":"exact option name","level":number shown after "level:" or 0,"isNew":true if the option says New!,"kind":"weapon"|"passive"|"other","evo":true if the card shows an orange "evo:" label with an icon, else false}],
  "ownedWeapons":["names of weapon icons in the TOP row at the top left"],
  "ownedPassives":["names of passive icons in the SECOND row at the top left"],
@@ -877,10 +878,10 @@ ${KNOW}`;
     else{
       const seen=`Seen: ${(Array.isArray(rd.options)?rd.options:[]).filter(o=>o&&o.name).map(o=>o.name+(o.isNew?" (new)":` (lv ${o.level})`)).join(", ")} · weapons: ${(rd.ownedWeapons||[]).join(", ")||"?"} · passives: ${(rd.ownedPassives||[]).join(", ")||"none"} · ${rd.timer||""}`;
       const prevPick=runPicks.length?runPicks[runPicks.length-1]:null;inf=inferTaken(prevPick,rd);if(inf)prevPick.verdict="followed"; // count it before deciding
-      const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:inventory(runPicks,partners()),goalsDone:!!st.christine,arcanas:[...new Set([...(run&&run.arcanas||[]),...runArcanas(runPicks,$("extra").value)])]}):rd.screen==="arcana"?decideArcana(rd,run&&run.objective):rd.screen==="limitbreak"?decideLimit(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:inventory(runPicks,partners())}):{pick:"",rule:"",need:[]};
+      const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:inventory(runPicks,partners()),goalsDone:!!st.christine,arcanas:[...new Set([...(run&&run.arcanas||[]),...runArcanas(runPicks,$("extra").value)])]}):rd.screen==="arcana"?decideArcana(rd,run&&run.objective):rd.screen==="results"?{pick:"Run over",rule:run?"This is the Results screen. Tap End run below and choose how it ended.":"This is the Results screen.",need:[]}:rd.screen==="limitbreak"?decideLimit(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:inventory(runPicks,partners())}):{pick:"",rule:"",need:[]};
       if(d&&d.ow)lastOwned={ow:d.ow,op:d.op||[]};
       const mr=d.misread&&d.misread.length?`\nNote: ignored icons that did not match this run (${d.misread.join(", ")}).`:"";
-      if(d.pick)text=`PICK: ${d.pick}\nWhy: ${d.rule}\nNext: ${d.need.length?"look for "+d.need.join(", "):"level your weapons to 8, then open a boss chest after 10:00"}\n${seen}${mr}`;
+      if(d.pick)text=`PICK: ${d.pick}\nWhy: ${d.rule}\n${d.need.length?"Next: look for "+d.need.join(", ")+"\n":rd.screen==="levelup"?"Next: level your weapons to 8, then open a boss chest after 10:00\n":""}${seen}${mr}`;
       else text=`PICK: ${rd.fallbackPick||"Your call"}\nWhy: ${rd.fallbackWhy||"No rule matched this screen."}\n${seen}`;
     }
     if(gen!==pickGen)return;
