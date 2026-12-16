@@ -398,7 +398,7 @@ function decide(rd,character,ctx){
   let missing=conf.filter(c=>!covers(rowW,c)&&!(E[c]&&rowW.includes(c))).length;
   const keptW=rowW.filter(n=>{if(conf.includes(n)||(E[n]&&E[n].some(b=>conf.includes(b))))return true;if(missing>0){missing--;misread.push(n);return false}return true});
   let ow=[...new Set([...keptW,...conf])];
-  ow=ow.filter(n=>!ow.some(x=>x!==n&&E[x]&&E[x].includes(n))); // evolved form replaces its base
+  ow=ow.filter(n=>!ow.some(x=>x!==n&&x!==mainN&&E[x]&&E[x].includes(n))); // evolved form replaces its base, except a starting evolved weapon (Red Death keeps a taken Axe beside Death Spiral)
   const confP=[...new Set([...(inv.p||[]).filter(n=>!newN.has(n)),...opts.filter(o=>owned(o)&&o.kind==="passive").map(o=>norm(o.name))])];
   // Same 1:1 misread rule for passives: a confirmed passive missing from the row replaces one unconfirmed name.
   let missP=confP.filter(c=>!rowP.includes(c)).length;
@@ -436,10 +436,13 @@ function decide(rd,character,ctx){
   const baseOf=w=>E[w]&&E[w].length===1?E[w][0]:w,covOf=w=>COVER[baseOf(w)];
   const have=new Set(ow.map(covOf).filter(Boolean));if(have.has("sides"))have.add("front"); // Whip already hits where you face
   const wScore=x=>{const n=norm(x.name),p=P[n],r=[];let v=0;const c=COVER[n];
-    if(x.evo||op.includes(norm(p.passive))){v+=4;r.push(`you own ${p.passive}, so it becomes ${p.evo} at level 8`)}
+    const evoName=String(p.evo).split(",")[0];
+    // Already holding the evolved form (Red Death starts with Death Spiral): this copy never evolves (wiki Death_Spiral, Tips).
+    if(ow.includes(norm(evoName))){v-=2;r.push(`you already have ${evoName}; another ${x.name} cannot evolve into a second one`)}
+    else if(x.evo||op.includes(norm(p.passive))){v+=4;r.push(`you own ${p.passive}, so it becomes ${p.evo} at level 8`)}
     else if(RANK.slice(0,6).some(q=>norm(q)===norm(p.passive))){v+=1;r.push(`its partner ${p.passive} is a strong passive anyway`)}
     else r.push(`needs ${p.passive} to evolve`);
-    if(sTier(x.name)){v+=2;r.push(`${String(p.evo).split(",")[0]} is S tier`)}
+    if(sTier(x.name)&&!ow.includes(norm(evoName))){v+=2;r.push(`${String(p.evo).split(",")[0]} is S tier`)}
     if(c&&!have.has(c)){v+=2;r.push(c==="front"?"nothing in your build hits straight ahead yet":`it covers ${COVER_TXT[c]}, which your weapons leave open`)}
     else if(c&&have.has(c)){r.push(`it overlaps what you have (${COVER_TXT[c]})`)}
     if(c==="close"&&!have.has("close")&&ctx.objective==="r31"){v+=1;r.push("close defense matters most for a minute-31 run")}

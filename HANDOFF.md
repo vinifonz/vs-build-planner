@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797434927-6114; 147 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
+**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797435270-3e63; 149 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -258,3 +258,4 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
 - 2026-12-16: Red Death video digested. Core build read from screen: Santa Water, Runetracer, Clock Lancet, Song of Mana + Empty Tome, Spinach, Pummarola (unconfirmed icon), Spellbinder. "Frantic" = Hyper checkbox. Video is pre-1.0; wiki confirms kill-one-Reaper unlock, HP x level, red gem past 400 gems. Asked Vini whether he already owns Red Death and wants it as a guide goal.
 - 2026-12-16: Vini: "let's keep our strategy" for Red Death. No Clerici level-2 video route; the unlock comes from killing a Reaper with the r31 kit (Crimson Shroud + Infinite Corridor) by staying past 30:00 until one dies. Pending: Vini checks whether Red Death already shows as buyable (his 2026-12-16 minute-31 clear may have killed one).
 - 2026-12-16: Vini owns Red Death (bought). Added to OWNED_CHR and as the first gold-run suggestion (fastest character; wiki-gold-farming Eudaimonia clears); goal 'reddeath' ticked in prefs/goals. Artifact 1797434927-6114.
+- 2026-12-16: Vini asked to double-stack Axe + Death Spiral on Red Death. Wiki Death_Spiral (Tips, read 2026-12-16): Red Death can take Axe beside his starting Death Spiral, but it never evolves into a second one. Engine: a new weapon whose evolution is already held gets -2 and no evolution or S-tier credit; a starting evolved weapon no longer hides a taken base Axe from the slot count. 2 checks, both red before the fix.
