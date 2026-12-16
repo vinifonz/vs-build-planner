@@ -283,10 +283,12 @@ const NOEVO=["Gatti Amari"];
 // want: weapons grabbed when offered; boost: passives moved to the top; avoid: passives never picked.
 const OBJ={
  strong:{label:"Strongest build",want:[],boost:[],avoid:[],tip:""},
- r31:{label:"Survive to 31:00 (Mad Groove, Silent Old Sanctuary, Disco of Gold)",want:["Laurel","Clock Lancet"],boost:["Metaglio Left","Metaglio Right","Tiragisu","Spellbinder","Empty Tome","Armor"],floor:["Metaglio Left","Metaglio Right"],avoid:["Skull O'Maniac","Torrona's Box"],
+ r31:{label:"Survive to 31:00 (Mad Groove, Silent Old Sanctuary, Disco of Gold)",want:["Laurel","Clock Lancet"],boost:["Metaglio Left","Metaglio Right","Tiragisu","Spellbinder","Empty Tome","Armor"],floor:["Metaglio Left","Metaglio Right"],
+  // Vini (2026-12-16): the minute-31 goal is Crimson Shroud and Infinite Corridor; their ingredients come before anything else.
+  ingr:{"Metaglio Left":["Laurel","Crimson Shroud"],"Metaglio Right":["Laurel","Crimson Shroud"],"Silver Ring":["Clock Lancet","Infinite Corridor"],"Gold Ring":["Clock Lancet","Infinite Corridor"]},avoid:["Skull O'Maniac","Torrona's Box"],
   // The Reaper kit, in the order to chase it. The Next line and the run bar show what is still missing.
-  kit:[["Laurel","weapon","take it when offered; part of Crimson Shroud"],["Metaglio Left","floor","floor item: walk west from the start, kill its Atlantean"],["Metaglio Right","floor","floor item: walk east from the start, kill its Atlantean"],["Clock Lancet","weapon","freezes enemies"],["Tiragisu","passive","one extra life against the Reaper's hit"]],
-  tip:"The Reaper comes at 30:00 and kills in one hit. Plan: Crimson Shroud (Laurel at max level plus Metaglio Left and Right at level 9, then a boss chest) caps every hit at 10, the Reaper's too. The Metaglios lie on the floor, Left west of the start and Right east, each guarded by an Atlantean, on every stage except Bat Country, Tiny Bridge and Eudaimonia Machine. Also take Clock Lancet and Tiragisu (an extra life). At 30:00 keep moving until 31:00."},
+  kit:[["Laurel","weapon","take it when offered; part of Crimson Shroud"],["Metaglio Left","floor","floor item: walk west from the start, kill its Atlantean"],["Metaglio Right","floor","floor item: walk east from the start, kill its Atlantean"],["Clock Lancet","weapon","freezes enemies, even the Reaper; part of Infinite Corridor"],["Silver Ring","passive","part of Infinite Corridor; level it to 9"],["Gold Ring","passive","part of Infinite Corridor; level it to 9"],["Tiragisu","passive","one extra life against the Reaper's hit"]],
+  tip:"The Reaper comes at 30:00 and kills in one hit. Plan: Crimson Shroud (Laurel at max level plus Metaglio Left and Right at level 9, then a boss chest) caps every hit at 10, the Reaper's too. The Metaglios lie on the floor, Left west of the start and Right east, each guarded by an Atlantean, on every stage except Bat Country, Tiny Bridge and Eudaimonia Machine. Second goal: Infinite Corridor (Clock Lancet at max plus Silver Ring and Gold Ring at level 9, then a boss chest); Clock Lancet freezes the Reaper. The guide puts these pieces before everything else. Tiragisu adds an extra life. At 30:00 keep moving until 31:00."},
  lvl:{label:"Level up fast (level-50 Arcanas, Gallo Tower level 80)",want:[],boost:["Crown","Attractorb"],avoid:[],tip:"Crown (more XP) and Attractorb (pull gems from afar) come first. Take Wicked Season: its Growth cycle speeds levelling."},
  gold:{label:"Farm gold",want:[],boost:["Stone Mask","Attractorb"],avoid:[],tip:"Stone Mask (more gold) comes first. Turn Hyper on: +50% gold. Turn Limit Break off: it replaces level-up coin bags and chicken."}
 }; // seed guide: usually better NOT evolved
@@ -415,7 +417,12 @@ function decide(rd,character,ctx){
   const nameOf=w=>(RECS.find(r=>norm(r[0])===w)||[w])[0];
   // Floor items the goal needs (Metaglio Left/Right for Crimson Shroud) keep passive slots free until 15:00.
   const floorMiss=(obj.floor||[]).filter(n=>!op.includes(norm(n))),holdFloor=floorMiss.length&&6-nP>=floorMiss.length&&!(mm&&+mm[1]>=15)?floorMiss.length:0; // only while both still fit
-  const reserve=Math.min(new Set(missW.map(w=>norm(P[w].passive))).size,2)+holdFloor;
+  // Level-up ingredients of the goal's evolutions (Silver and Gold Ring for Infinite Corridor) also keep their slots,
+  // once their weapon is owned, until 20:00 (taken when offered while the weapon can still come).
+  const ingr=obj.ingr||{},ingOf=n=>{const k=Object.keys(ingr).find(k=>norm(k)===norm(n));return k?ingr[k]:null},canOwn=w=>ow.includes(norm(w))||nW<6;
+  const ringMiss=Object.keys(ingr).filter(n=>!(obj.floor||[]).includes(n)&&!op.includes(norm(n))&&canOwn(ingr[n][0]));
+  const ringHold=ringMiss.length&&ringMiss.every(n=>ow.includes(norm(ingr[n][0])))&&6-nP-holdFloor>=ringMiss.length&&!(mm&&+mm[1]>=20)?ringMiss.length:0,kitHold=holdFloor+ringHold;
+  const reserve=Math.min(new Set(missW.map(w=>norm(P[w].passive))).size,2)+kitHold;
   const syn=new Set((ctx.arcanas||[]).flatMap(a=>ARC_SYN[a]||[]).map(norm)),synA=n=>(ctx.arcanas||[]).find(a=>(ARC_SYN[a]||[]).some(x=>norm(x)===norm(n)));
   // An Arcana's own items move up to just after Empty Tome. Wicked Season's (Crown, Clover, Stone Mask) only add a
   // little Growth/Luck/Greed, so they stop after the top three instead: Duplicator's +1 Amount on every weapon beats
@@ -452,11 +459,17 @@ function decide(rd,character,ctx){
   const early=mm?+mm[1]<2:false;
   let o,rule;
   if(nW<6&&(o=find(x=>x.isNew&&wantW(x.name)))){const kh=(obj.kit||[]).find(k=>norm(k[0])===norm(o.name));rule=`Run goal (${obj.label.split(" (")[0]}): grab ${o.name} now${kh?": "+kh[2]:""}.`}
+  else if(o=find(x=>x.kind==="passive"&&x.isNew&&ingOf(x.name)&&canOwn(ingOf(x.name)[0])&&(freeP-1>=holdFloor||(obj.floor||[]).some(f=>norm(f)===norm(x.name))))){const [w,e]=ingOf(o.name);
+    rule=`Run goal: ${o.name} is part of ${e} (${w} + its rings or Metaglios, all maxed). ${ow.includes(norm(w))?`You own ${w}`:`${w} can still come`}, so take it now and level it to 9.`}
   else if(o=find(x=>owned(x)&&x.kind==="weapon"&&x.level>=8&&lvOf(norm(x.name))<8&&P[norm(x.name)]&&!P[norm(x.name)].noevo&&!goal(x.name)&&op.includes(norm(P[norm(x.name)].passive))))rule=`Evolution ready: this takes it to level 8 and you own ${P[norm(o.name)].passive}, so the next boss chest makes ${P[norm(o.name)].evo}.`;
-  else if(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x)&&lvOf(partnerOf(x))>=7))rule=`Completes an evolution: your ${nameOf(partnerOf(o))} is level ${lvOf(partnerOf(o))}; with this passive it becomes ${P[partnerOf(o)].evo} at a boss chest once it reaches level 8.`;
+  else if(freeP-1>=kitHold&&(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x)&&lvOf(partnerOf(x))>=7)))rule=`Completes an evolution: your ${nameOf(partnerOf(o))} is level ${lvOf(partnerOf(o))}; with this passive it becomes ${P[partnerOf(o)].evo} at a boss chest once it reaches level 8.`;
   else if(mainN&&early&&(o=find(x=>owned(x)&&norm(x.name)===mainN&&x.level<=3)))rule=`Main weapon (${main}) first while the run is young; it does most of your early damage.`;
-  else if(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x)))rule=`Evolution passive: take it while it is here (weapon levels show up often, this passive may not). With it, your ${nameOf(partnerOf(o))} can evolve into ${P[partnerOf(o)].evo}.`;
-  else if(o=find(x=>x.kind==="passive"&&x.isNew&&x.evo&&!avoid(x.name)))rule=`The game marks this card with "evo:": it is the evolution partner of a weapon you already own.`;
+  else if(o=opts.filter(x=>owned(x)&&((x.kind==="passive"&&ingOf(x.name)&&x.level<=9)||(x.kind==="weapon"&&wantW(x.name)&&x.level<=8)))
+      .sort((a,b)=>(obj.kit||[]).findIndex(k=>norm(k[0])===norm(a.name))-(obj.kit||[]).findIndex(k=>norm(k[0])===norm(b.name)))[0]){
+    const e=ingOf(o.name)?ingOf(o.name)[1]:(Object.values(ingr).find(v=>norm(v[0])===norm(o.name))||[])[1];
+    rule=`Run goal: level ${o.name}. ${e?`${e} needs it maxed, and it`:"It"} matters more on this run than your main weapon.`}
+  else if(freeP-1>=kitHold&&(o=find(x=>x.kind==="passive"&&x.isNew&&partnerOf(x))))rule=`Evolution passive: take it while it is here (weapon levels show up often, this passive may not). With it, your ${nameOf(partnerOf(o))} can evolve into ${P[partnerOf(o)].evo}.`;
+  else if(freeP-1>=kitHold&&(o=find(x=>x.kind==="passive"&&x.isNew&&x.evo&&!avoid(x.name))))rule=`The game marks this card with "evo:": it is the evolution partner of a weapon you already own.`;
   else if(mainN&&(o=find(x=>owned(x)&&norm(x.name)===mainN)))rule=`Main weapon (${main}), keep it climbing to level 8.`;
   else if(o=find(x=>owned(x)&&wantW(x.name)&&x.level<=8))rule=`Run goal (${obj.label.split(" (")[0]}): level ${o.name} up; it is key for this goal.`;
   else if(o=find(x=>owned(x)&&goal(x.name)&&x.level<=goal(x.name).level))rule=`Unlock goal: ${goal(o.name).why}.`;
@@ -483,7 +496,9 @@ function decide(rd,character,ctx){
   }
   // The run goal's kit comes first, but only pieces that still fit: both Metaglios need two free passive slots.
   const kitNeed=(obj.kit||[]).filter(([n,k])=>{const nn=norm(n);if(ow.includes(nn)||op.includes(nn))return false;
-    if(k==="weapon")return nW<6;if(k==="floor")return 6-nP>=floorMiss.length;return 6-nP-(6-nP>=floorMiss.length?floorMiss.length:0)>=1}).map(([n,,how])=>`${n} (${how})`);
+    if(k==="weapon")return nW<6;if(k==="floor")return 6-nP>=floorMiss.length;
+    const fl=6-nP>=floorMiss.length?floorMiss.length:0,rg=ringMiss.length&&6-nP-fl>=ringMiss.length?ringMiss.length:0;
+    if(ingOf(n))return ringMiss.includes(n)&&rg>0;return 6-nP-fl-rg>=1}).map(([n,,how])=>`${n} (${how})`);
   const need=kitNeed.concat(missW.map(w=>`${P[w].passive} (for ${P[w].evo})`)).concat(holdFloor&&!kitNeed.length?floorMiss.map(n=>`${n} (floor item, ${n.endsWith("Left")?"west":"east"} of the start)`):[]);
   return {pick:o?o.name:"",rule:rule||"",need,misread:[...new Set(misread)],ow,op};
 }

@@ -331,4 +331,22 @@ chk("Might pick does not call itself last", LB.pick==="Song of Mana: Might +0.5%
  k=decide({screen:"levelup",options:[P0("Spinach")],ownedWeapons:["Song of Mana","Knife"],ownedPassives:["Clover"],weaponCount:2,passiveCount:1,timer:"05:00",controls:{skip:2}},"Poppea",{goalsDone:true});
  chk("strong build: no Reaper kit in Next", !k.need.some(x=>/Laurel|Metaglio|Clock Lancet/.test(x)));}
 
+// Vini (2026-12-16) cleared minute 31 with Crimson Shroud and Infinite Corridor, then set the rule: on a minute-31 run
+// both evolutions are the goal, so their ingredients come before anything else.
+{const W=(n,l)=>({name:n,level:l||0,isNew:!l,kind:"weapon"});
+ const k31=(opts,w,p,t)=>decide({screen:"levelup",options:opts,ownedWeapons:w,ownedPassives:p,weaponCount:w.length,passiveCount:p.length,timer:t,controls:{skip:2}},"Poppea",{objective:"r31",goalsDone:true});
+ const wl=["Song of Mana","Cross","Laurel","Clock Lancet"];
+ let k=k31([W("Song of Mana",4),P0("Silver Ring"),P0("Spinach")],wl,["Empty Tome","Metaglio Left","Metaglio Right"],"08:00");
+ chk("r31: new Silver Ring beats the main weapon (Infinite Corridor ingredient)", k.pick==="Silver Ring"&&/Infinite Corridor/.test(k.rule));
+ k=k31([W("Song of Mana",5),P0("Gold Ring",5),P0("Spinach")],wl,["Empty Tome","Metaglio Left","Metaglio Right","Gold Ring"],"12:00");
+ chk("r31: level owned Gold Ring over the main weapon", k.pick==="Gold Ring");
+ k=k31([W("Song of Mana",5),W("Laurel",6),P0("Spinach")],wl,["Empty Tome","Metaglio Left","Metaglio Right"],"12:00");
+ chk("r31: level owned Laurel over the main weapon", k.pick==="Laurel");
+ k=k31([P0("Candelabrador"),P0("Spinach")],wl,["Empty Tome","Clover","Metaglio Left","Metaglio Right"],"10:00");
+ chk("r31: last 2 passive slots wait for Silver Ring and Gold Ring", k.pick==="Skip"&&k.need.some(x=>/^Silver Ring/.test(x))&&k.need.some(x=>/^Gold Ring/.test(x)));
+ k=k31([P0("Silver Ring"),P0("Spinach")],["Song of Mana","Knife","Cross","Laurel","Pentagram","Garlic"],["Empty Tome","Clover"],"10:00");
+ chk("r31: no Clock Lancet possible (6 weapons): Silver Ring is not chased", k.pick!=="Silver Ring"&&!k.need.some(x=>/Ring/.test(x)));
+ k=k31([P0("Silver Ring"),P0("Spinach")],["Song of Mana","Knife"],["Clover"],"03:00");
+ chk("r31: Silver Ring taken early while Clock Lancet can still come", k.pick==="Silver Ring");}
+
 process.exit(bad?1:0);

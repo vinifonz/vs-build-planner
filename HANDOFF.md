@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-15 — quick guide live (artifact version 1797376875-57a0; 141 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). No NEXT task: after Vini's next play session, run "Standing: review new runs".
+**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797429297-7ae9; 147 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). No NEXT task: after Vini's next play session, run "Standing: review new runs".
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -124,7 +124,10 @@ test-engine.mjs, ctx {objective:"r31", inv, goalsDone:true, arcanas from the run
 3. START now covers every character on the select screen (2026-12-14); add others from a real screen.
 Arcana screens and multi-passive max recipes (Clock Lancet = no early plan) are handled since 2026-12-14;
 merchant screens still fall back to the reader's own pick.
-4. Reaper kit confirmed 2026-12-16 (Vini cleared minute 31 in Mad Forest with Poppea): owned Metaglios
+4. Since 2026-12-16 (Vini: "the goals must be forming crimson shroud and infinity corridor, so its ingredients are
+   paramount"), r31 puts Laurel, Metaglios, Clock Lancet, Silver Ring and Gold Ring before the main weapon and keeps
+   slots for them (rings only once Clock Lancet is owned, until 20:00).
+5. Reaper kit confirmed 2026-12-16 (Vini cleared minute 31 in Mad Forest with Poppea): owned Metaglios
    level on level-ups, Crimson Shroud formed, Clock Lancet (evolved to Infinite Corridor) froze the Reaper.
 
 ## Done: three-reviewer pass on the pick system (2026-12-14)
@@ -234,4 +237,5 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
 - 2026-12-15: Audited the Poppea Mad Forest r31 run (40 picks replayed). One new miss: Heaven Sword Crit +2.5% lost to Might +0.5% on a Limit Break screen; Heaven Sword added to the crit weapons and the Might reason reworded. 131 checks; artifact 1797375189-91b3.
 - 2026-12-15: Vini mis-taps cards sometimes and pressed "Took it" by mistake. Removed the "Took it" / "Took something else" buttons: the next screenshot decides what was taken (inferTaken); two tests pin that an accidental pick is followed from the screen. Layout: run form is Goal, Stage, Character, suggestions, Arcanas, then Start (decisions before the button); End run moved below the screenshot buttons as a small button and the page scrolls back up after Start; sections now Pick, Goals, Evolve, Builds, Stages, Rules, Tiers, Log. Artifact 1797375842-ce5b.
 - 2026-12-15: Vini had to scroll past his screenshot to see the answer. The answer now sits right under the Screenshot/Photo buttons, the screenshot (smaller) and note box below it, and the page scrolls to the answer when reading starts. Artifact 1797376221-9fb0.
-- 2026-12-15: Vini: the minute-31 goal never pointed him at Clock Lancet or the Metaglios (replay: the Next line only named evolution partners, then nothing after 10:00). r31 now has a Reaper kit (Laurel, Metaglio Left, Metaglio Right, Clock Lancet, Tiragisu): the Next line leads with the missing pieces that still fit (weapon slot free; both Metaglios only while two passive slots are free; Tiragisu with a slot left), and the run bar shows the kit with ✓/✗ from the run's picks and the latest screen. The r31 tip is rewritten as plain steps; Metaglios exist on every stage except Bat Country, Tiny Bridge and Eudaimonia Machine (wiki, edited 2026-10-19). Open: whether owned Metaglios show up on level-ups (wiki silent). Artifact 1797376875-57a0.
+- 2026-12-15: Vini: the minute-31 goal never pointed him at Clock Lancet or the Metaglios (replay: the Next line only named evolution partners, then nothing after 10:00). r31 now has a Reaper kit (Laurel, Metaglio Left, Metaglio Right, Clock Lancet, Tiragisu): the Next line leads with the missing pieces that still fit (weapon slot free; both Metaglios only while two passive slots are free; Tiragisu with a slot left), and the run bar shows the kit with ✓/✗ from the run's picks and the latest screen. The r31 tip is rewritten as plain steps; Metaglios exist on every stage except Bat Country, Tiny Bridge and Eudaimonia Machine (wiki, edited 2026-10-19). Open: whether owned Metaglios show up on level-ups (wiki silent). Artifact 1797429297-7ae9.
+- 2026-12-16: Vini cleared minute 31 (Crimson Shroud + Infinite Corridor) and set both evolutions as the r31 goal. Engine: ingredient cards (new rings, owned kit levels) beat the main weapon; ring slots held once Clock Lancet is owned, until 20:00; other evolution passives wait for kit slots. 6 new checks, 5 red before the fix.
