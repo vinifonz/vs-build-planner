@@ -370,4 +370,10 @@ chk("Might pick does not call itself last", LB.pick==="Song of Mana: Might +0.5%
  chk("Randomazzo on a gold run: Disco of Gold over Wicked Season", /Disco/.test(decideArcana(rz(["XIII - Wicked Season","XV - Disco of Gold"]),"gold").pick||""));
  chk("run log recognises Game Killer", runArcanas([{pick:"0 - Game Killer",read:J(rz(["0 - Game Killer"]))}],"").includes("Game Killer"));}
 
+// Real run 2026-12-16 Dairy Plant (Red Death, r31, Wicked Season): died at 21:20 on revivals, with no Armor,
+// Hollow Heart or Pummarola; Spinach and Crown took the passive slots. On a survival goal, defense comes first.
+const DP=(opts,w,p,t)=>({screen:"levelup",options:opts,ownedWeapons:w,ownedPassives:p,timer:t,weaponCount:w.length,passiveCount:p.length});
+chk("real Dairy 02:44: Hollow Heart over owned Spinach on r31", decide(DP([{name:"Spinach",level:3,kind:"passive"},{name:"Fire Wand",isNew:true,kind:"weapon",evo:true},{name:"Garlic",isNew:true,kind:"weapon"},{name:"Hollow Heart",isNew:true,kind:"passive"}],["Death Spiral","Cross","Clock Lancet"],["Spinach","Empty Tome","Clover"],"02:44"),"Red Death",{objective:"r31",arcanas:["Wicked Season"]}).pick==="Hollow Heart");
+chk("r31: Armor over a Wicked Season Crown", decide(DP([{name:"Crown",isNew:true,kind:"passive"},{name:"Armor",isNew:true,kind:"passive"},{name:"Whip",isNew:true,kind:"weapon"}],["Death Spiral","Cross","Clock Lancet"],["Spinach","Empty Tome","Clover"],"05:30"),"Red Death",{objective:"r31",arcanas:["Wicked Season"]}).pick==="Armor");
+chk("r31: Empty Tome still beats Armor", decide(DP([{name:"Spinach",level:2,kind:"passive"},{name:"Empty Tome",isNew:true,kind:"passive"},{name:"Armor",isNew:true,kind:"passive"}],["Death Spiral","Cross"],["Spinach","Clover"],"01:13"),"Red Death",{objective:"r31",arcanas:["Wicked Season"]}).pick==="Empty Tome");
 process.exit(bad?1:0);

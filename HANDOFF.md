@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797444942-31bc; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
+**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797449639-c015; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -166,6 +166,8 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+
+- 2026-12-16: Audit of run f72ff92a (Red Death, Dairy Plant, r31, Wicked Season, Died 21:20 on revivals; 11 pictures, none between 09:06 and the end). Passives were Spinach, Clover, Empty Tome, Attractorb, Crown: no Armor, Hollow Heart or Pummarola, no Metaglios, no rings. Fix: r31 boost list now ends with Armor, Hollow Heart, Pummarola, so defense beats Spinach and Wicked Season's Crown (test from the 02:44 screen, red before). Results screen now opens End run filled in: time, suggested result (Cleared at 31:00+ on r31, else Died), and level/kills/gold read from the screen in the note; the answer adds how short of 31:00 and which Reaper kit items were missing. Vini still taps the result.
 
 - 2026-12-16: Audit of run 041db65d (Red Death, Inlaid Library, r31, Wicked Season, Cleared 31:00; 29 screenshots). Crimson Shroud formed by 17:01; Clock Lancet still unevolved at 18:58 with both rings owned (Infinite Corridor not seen). Two real misses fixed: (1) a Limit Break photo showing only the RANDOM buttons got "PICK: RANDOM always" from the reader fallback; now "Retake the picture" (test added, red before). (2) The end Results screen got "Next page arrow"; the reader now has a "results" screen and the guide says "Run over: tap End run". The Next line now shows only on level-ups.
 

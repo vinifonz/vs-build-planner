@@ -99,6 +99,7 @@ details.card>p:first-of-type{margin-top:0}
 .runlabel{margin:0 0 8px}
 .endbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .endbtns button{min-height:52px}
+.endbtns button.sug{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
 #runMsg{margin:6px 0 0;min-height:1em}
 #arcBox{margin-top:8px}
 .fb{display:flex;flex-wrap:wrap;gap:8px}
@@ -310,7 +311,7 @@ const NOEVO=["Gatti Amari"];
 // want: weapons grabbed when offered; boost: passives moved to the top; avoid: passives never picked.
 const OBJ={
  strong:{label:"Strongest build",want:[],boost:[],avoid:[],tip:""},
- r31:{label:"Survive to 31:00 (Mad Groove, Silent Old Sanctuary, Disco of Gold)",want:["Laurel","Clock Lancet"],boost:["Metaglio Left","Metaglio Right","Tiragisu","Spellbinder","Empty Tome","Armor"],floor:["Metaglio Left","Metaglio Right"],
+ r31:{label:"Survive to 31:00 (Mad Groove, Silent Old Sanctuary, Disco of Gold)",want:["Laurel","Clock Lancet"],boost:["Metaglio Left","Metaglio Right","Tiragisu","Spellbinder","Empty Tome","Armor","Hollow Heart","Pummarola"],floor:["Metaglio Left","Metaglio Right"],
   // Vini (2026-12-16): the minute-31 goal is Crimson Shroud and Infinite Corridor; their ingredients come before anything else.
   ingr:{"Metaglio Left":["Laurel","Crimson Shroud"],"Metaglio Right":["Laurel","Crimson Shroud"],"Silver Ring":["Clock Lancet","Infinite Corridor"],"Gold Ring":["Clock Lancet","Infinite Corridor"]},avoid:["Skull O'Maniac","Torrona's Box"],
   // The Reaper kit, in the order to chase it. The Next line and the run bar show what is still missing.
@@ -727,6 +728,25 @@ function invHtml(){
   const lookHtml=look.length?`<div class="lf"><b>Look for</b>${look.map(chip).join("")}</div>`:"";
   return `<div class="inv"><p class="invh">Your build<span>${timer?timer+" · ":""}${w.length} weapons · ${pz.length} passives</span></p>${row(w,"weapon")}${row(pz,"passive")}${rd.length?`<p class="invn">Ready to evolve: ${esc(rd.map(dispName).join(", "))}. Open a boss chest (after 10:00).</p>`:!runPicks.length?`<p class="invn">Fills in from your screenshots.</p>`:""}${lookHtml}</div>`;
 }
+// Results screen: fill in End run (time, result, the screen's numbers) so the player only checks it, adds a note and taps.
+function resultsText(rd){
+  const t=String(rd.timer||""),m=/^(\d+):(\d+)/.exec(t),min=m?+m[1]:0,goal=run.objective==="r31"?31:30;
+  const res=m&&min>=goal?"Cleared":"Died";
+  const obj=OBJ[run.objective],inv=inventory(runPicks,partners()),have=new Set([...(inv.w||[]),...(inv.p||[]),...(lastOwned?[...lastOwned.ow,...lastOwned.op].map(norm):[])]);
+  const miss=obj&&obj.kit?obj.kit.filter(([n])=>!have.has(norm(n))).map(([n])=>n):[];
+  const nums=[rd.resultLevel>0?"level "+rd.resultLevel:"",rd.kills>0?Number(rd.kills).toLocaleString()+" kills":"",rd.gold>0?Number(rd.gold).toLocaleString()+" gold":""].filter(Boolean).join(" · ");
+  let why=`You lasted ${t||"?"}${nums?" ("+nums+")":""}. I filled in End run below: check it, add a note, and tap ${res}.`;
+  if(res==="Died"&&run.objective==="r31")why+=` ${goal-min} minutes short of 31:00.`;
+  if(miss.length&&res==="Died")why+=` Reaper kit still missing: ${miss.join(", ")}.`;
+  return {res,text:`PICK: Run over\nWhy: ${why}\n${runPicks.length} pictures logged this run.`};
+}
+function prefillEnd(rd,res){
+  const f=$("endForm");if(!f)return;f.hidden=false;$("rEnd").setAttribute("aria-expanded","true");$("rEnd").textContent="Keep logging";
+  if(rd.timer)$("eMin").value=String(rd.timer).slice(0,10);
+  const nums=[rd.resultLevel>0?"level "+rd.resultLevel:"",rd.kills>0?rd.kills+" kills":"",rd.gold>0?rd.gold+" gold":""].filter(Boolean).join(", ");
+  if(nums&&!$("eNote").value)$("eNote").value=nums;
+  document.querySelectorAll(".endbtns button").forEach(b=>b.classList.toggle("sug",b.dataset.res===res));
+}
 function kitHtml(){
   const obj=run&&OBJ[run.objective];if(!obj||!obj.kit)return "";
   const inv=inventory(runPicks,partners()),have=new Set([...(inv.w||[]),...(inv.p||[]),...(lastOwned?[...lastOwned.ow,...lastOwned.op]:[])]);
@@ -863,6 +883,9 @@ JSON fields:
  "passiveCount":number of filled passive slots in that panel's BOTTOM row,
  "timer":"mm:ss, or empty if no timer is visible",
  "controls":{"reroll":number left or null,"skip":number left or null,"banish":number left or null} (0 when that button is missing, greyed out or shows 0 left),
+ "resultLevel":the LEVEL shown on a Results screen, else 0,
+ "kills":the ENEMIES DEFEATED number on a Results screen, else 0,
+ "gold":the GOLD EARNED number on a Results screen, else 0,
  "fallbackPick":"for non-levelup screens only: the best option",
  "fallbackWhy":"one sentence"}
 LIMIT BREAK: a level-up whose cards each show a weapon name, "Level:" with a number above 8, and ONE stat line such as "Area +2.5%", "Amount +1", "Might +0.5%", "Duration +100ms" (no description text), often with RANDOM once / RANDOM always buttons. Then screen is "limitbreak" and each option is {"name":"weapon name only","stat":"Amount"|"Area"|"Duration"|"Speed"|"Pierce"|"Might"|"Crit"|"Chance","value":"+1","level":number,"kind":"limit"}; two cards for the same weapon are two options.
@@ -885,7 +908,8 @@ ${KNOW}`;
       else text=`PICK: ${rd.fallbackPick||"Your call"}\nWhy: ${rd.fallbackWhy||"No rule matched this screen."}\n${seen}`;
     }
     if(gen!==pickGen)return;
-    show(text);lsSet("qg_last",JSON.stringify({t:Date.now(),text}));lastRead=(rd?JSON.stringify(rd):raw).slice(0,3000);
+    const endSug=rd&&rd.screen==="results"&&run?resultsText(rd):null;if(endSug)text=endSug.text;
+    show(text);if(endSug)prefillEnd(rd,endSug.res);lsSet("qg_last",JSON.stringify({t:Date.now(),text}));lastRead=(rd?JSON.stringify(rd):raw).slice(0,3000);
     if(db){
       const m=/^PICK:\s*(.+)$/m.exec(text);const pid=newId();
       const row={pid,runId:run?run.id:"",at:Date.now(),stage:run?run.stage:"",character:run?run.character:"",note:$("extra").value.slice(0,300),dlc:st.dlc,prog:st.prog,answer:text.slice(0,2000),read:lastRead,pick:m?m[1].trim().slice(0,120):"",assetId:await upload,verdict:"",other:""};
