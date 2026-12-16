@@ -35,6 +35,9 @@ const cases=[
  ["real 09:54: Crown only evolves the goal Pentagram -> Empty Tome", {options:[{name:"Clover",level:2},{name:"Crown",isNew:true},{name:"Empty Tome",isNew:true},{name:"Ebony Wings",isNew:true}],ownedWeapons:["Song of Mana","Whip","King Bible","Pentagram"],ownedPassives:["Hollow Heart","Candelabrador","Clover"]},{inv}, "Empty Tome"],
  ["goal done: Crown is a real partner again", {options:[{name:"Crown",isNew:true},{name:"Empty Tome",isNew:true}],ownedWeapons:["Song of Mana","Whip","King Bible","Pentagram"],ownedPassives:["Hollow Heart"]},{inv,goalsDone:true}, "Crown"],
  ["character found inside a note", {options:[{name:"Song of Mana",level:3},{name:"Whip",level:6}],ownedWeapons:W,ownedPassives:[]},{char:"Poppea, 12:00"}, "Song of Mana"],
+ // Red Death starts with Death Spiral; a second Axe cannot evolve into another (wiki Death_Spiral, Tips, read 2026-12-16).
+ ["Red Death: new Axe gets no Death Spiral credit", {options:[{name:"Axe",isNew:true},{name:"Garlic",isNew:true}],ownedWeapons:["Death Spiral"],ownedPassives:[]},{char:"Red Death"}, "Garlic"],
+ ["Red Death: a taken Axe still fills a weapon slot", {options:[{name:"Knife",isNew:true},{name:"Garlic",isNew:true}],ownedWeapons:["Death Spiral","Axe","Whip","Cross"],ownedPassives:[]},{char:"Red Death",goalsDone:true}, "Skip"],
 ];
 let bad=0;
 for(const [n,rd,ctx,want] of cases){const d=decide({screen:"levelup",...rd},ctx.char||"Poppea",ctx);const ok=d.pick===want;if(!ok)bad++;console.log((ok?"PASS":"FAIL")+"  "+n+" -> "+d.pick+" | "+d.rule)}
