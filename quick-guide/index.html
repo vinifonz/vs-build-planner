@@ -328,15 +328,17 @@ const TIER_P={S:["Empty Tome","Torrona's Box"],A:["Academy Badge","Duplicator","
 // Arcana order: the S Arcanas of steam-3221409140 (Wicked Season in almost every build), then Boogaloo / Sapphire Mist (playbook).
 // Awake (+3 Revivals, each used one adds Max Health, Armor, Might, Area, Duration, Speed) and Disco of Gold (gold heals)
 // come after (Vini owns both, 2026-12-16). Game Killer stops all XP and is never suggested.
-const ARC_ORDER=["Wicked Season","Hail from the Future","Moonlight Bolero","Crystal Cries","Boogaloo of Illusions","Sapphire Mist","Sarabande of Healing","Awake","Disco of Gold"];
+// Silent Old Sanctuary (+20% Might, -8% Cooldown per EMPTY weapon slot, +3 Reroll/Banish/Skip) is last: this engine
+// fills all 6 weapon slots, which leaves it nothing to give (unlocked 2026-12-16, Dairy Plant minute 31).
+const ARC_ORDER=["Wicked Season","Hail from the Future","Moonlight Bolero","Crystal Cries","Boogaloo of Illusions","Sapphire Mist","Sarabande of Healing","Awake","Disco of Gold","Silent Old Sanctuary"];
 // The run goal moves one Arcana up: Awake's extra lives right after Wicked Season for minute 31, Disco of Gold first for gold.
 function arcOrder(objective){const o=ARC_ORDER.slice(),mv=(a,i)=>{o.splice(o.indexOf(a),1);o.splice(i,0,a)};
   if(objective==="r31")mv("Awake",1);if(objective==="gold")mv("Disco of Gold",0);return o}
 // Items the game itself shows under each Arcana card (Vini's screenshots, 2026-12-14).
 const ARC_SYN={"Wicked Season":["Crown","Clover","Stone Mask","Skull O'Maniac"],"Boogaloo of Illusions":["Candelabrador"],"Sarabande of Healing":["Pummarola","Whip"]};
 // Arcana chips on the run log: the two main ones first, then the rest Vini owns (4/22 on 2026-12-14), then the S tier.
-const ARC_LIST=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Awake","Disco of Gold","Lost & Found Painting","Game Killer","Hail from the Future","Moonlight Bolero","Crystal Cries","Sapphire Mist"];
-const ARC_NUM={"Wicked Season":"XIII","Boogaloo of Illusions":"XVIII","Sarabande of Healing":"VI","Lost & Found Painting":"XVII","Awake":"IV","Disco of Gold":"XV","Game Killer":"0"}; // numbers only for cards seen in screenshots
+const ARC_LIST=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Awake","Disco of Gold","Lost & Found Painting","Game Killer","Hail from the Future","Moonlight Bolero","Crystal Cries","Sapphire Mist","Silent Old Sanctuary"];
+const ARC_NUM={"Wicked Season":"XIII","Boogaloo of Illusions":"XVIII","Sarabande of Healing":"VI","Lost & Found Painting":"XVII","Awake":"IV","Disco of Gold":"XV","Game Killer":"0","Silent Old Sanctuary":"XX"}; // numbers only for cards seen in screenshots
 // Which Arcanas to take, in order, for this character. Lost & Found swings Duration and is never suggested.
 // Sarabande moves up when the character's starting weapon is one of its own items (shown on the card).
 function suggestArcanas(character,owned,taken,objective){
@@ -752,7 +754,7 @@ function kitHtml(){
   const inv=inventory(runPicks,partners()),have=new Set([...(inv.w||[]),...(inv.p||[]),...(lastOwned?[...lastOwned.ow,...lastOwned.op]:[])]);
   return `<b>Reaper kit:</b> `+obj.kit.map(([n,,how])=>have.has(norm(n))?`✓ ${esc(n)}`:`✗ ${esc(n)} <span class="kithow">(${esc(how)})</span>`).join(" · ");
 }
-const OWNED_ARC=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting","Awake","Disco of Gold","Game Killer"]; // 7/22, 2026-12-16
+const OWNED_ARC=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting","Awake","Disco of Gold","Game Killer","Silent Old Sanctuary"]; // 8/22, 2026-12-16
 function arcBlock(character,taken,objective){
   const sug=suggestArcanas(character,OWNED_ARC,taken,objective),first=sug[0];
   const tip=first?`<p class="note" style="margin:8px 0 6px"><b>${taken.length?"Take next":"Take first"}:</b> ${esc((ARC_NUM[first]?ARC_NUM[first]+" ":"")+first)}${sug[1]?` · <b>then:</b> ${esc(sug.slice(1,3).join(", "))}`:""}. Tick what you took:</p>`:`<p class="note" style="margin:8px 0 6px">Arcanas taken:</p>`;

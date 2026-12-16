@@ -237,6 +237,11 @@ From the seed guide (written for 1.13.1, so stale on later content). [steam-3221
 | **Crystal Cries** (freeze everything) | Wicked Season, Crystal Cries, Jail of Crystal | Time Warp, Celestial Voulge, Infinite Corridor | Empty Tome, Wings, Silver Ring, Gold Ring, Clover | |
 | **Wandering the Jet Black** | Wicked Season, WJB, Sapphire Mist | Muramasa (Night Sword + Stone Mask) + Paranormal Scan | Empty Tome, Stone Mask, Attractorb | Self-damage source |
 
+Vini unlocked SOS on 2026-12-16 (Red Death, Dairy Plant, minute 31 with the Reaper killed: level 258,
+66,028 kills, 26,124 gold). Effect: +20% Might and -8% Cooldown for each EMPTY weapon slot, plus +3 Reroll,
+Banish and Skip [primagames all-arcana list; destructoid patch 0.7.3; one Prima page says -6%]. The quick
+guide ranks it last because its engine fills all 6 weapon slots; a few-weapon SOS build would need its own goal.
+
 SOS is the best phone fit: few weapons with Limit Break reach the cooldown cap, and the
 guide says it improves performance. [steam-3221409140]
 

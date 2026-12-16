@@ -369,6 +369,11 @@ chk("Might pick does not call itself last", LB.pick==="Song of Mana: Might +0.5%
  chk("Randomazzo: Game Killer alone is not picked", !/Game Killer/.test(decideArcana(rz(["0 - Game Killer"])).pick||""));
  chk("Randomazzo on a gold run: Disco of Gold over Wicked Season", /Disco/.test(decideArcana(rz(["XIII - Wicked Season","XV - Disco of Gold"]),"gold").pick||""));
  chk("run log recognises Game Killer", runArcanas([{pick:"0 - Game Killer",read:J(rz(["0 - Game Killer"]))}],"").includes("Game Killer"));}
+// Silent Old Sanctuary unlocked 2026-12-16 (Dairy Plant minute 31): pays only for empty weapon slots, so last.
+{const OWN8=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting","Awake","Disco of Gold","Game Killer","Silent Old Sanctuary"];
+ for(const g of [undefined,"r31","gold","lvl"]){const s=suggestArcanas("Red Death",OWN8,[],g);chk("SOS last on goal "+g, s[s.length-1]==="Silent Old Sanctuary");}
+ const rz=n=>({screen:"arcana",options:n.map(x=>({name:x,level:0,isNew:true,kind:"other"}))});
+ chk("Randomazzo: Awake over Silent Old Sanctuary", /Awake/.test(decideArcana(rz(["XX - Silent Old Sanctuary","IV - Awake"]),"r31").pick||""));}
 
 // Real run 2026-12-16 Dairy Plant (Red Death, r31, Wicked Season): died at 21:20 on revivals, with no Armor,
 // Hollow Heart or Pummarola; Spinach and Crown took the passive slots. On a survival goal, defense comes first.
