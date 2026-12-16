@@ -159,6 +159,9 @@ once you hold all 10 standard stage relics. [wiki-gold-farming; vampire.survivor
   - Tiragisu revivals only let you take a few more Reaper hits.
 - Vini's Poppea Mad Forest r31 run, 2026-12-15: died at 30:05 to the Reaper with Laurel 7 (no Metaglios), Tiragisu 1, no Clock Lancet
   (the 6th weapon slot went to Pentagram).
+- Vini's Poppea Mad Forest r31 run, 2026-12-16 (Wicked Season): CLEARED minute 31. Both Metaglios picked up and levelled
+  to 9 with Laurel, Crimson Shroud formed; Clock Lancet taken and evolved into Infinite Corridor; Vini says it froze the
+  Reaper. The full Reaper kit works as planned on mobile 1.16.111.
 
 - Minute-31 Arcanas (four): Mad Groove (Mad Forest), Out of Bounds (Gallo Tower), Disco of Gold (Inlaid Library),
   Silent Old Sanctuary (Dairy Plant). [vampire.survivors.wiki/w/Out_of_Bounds, /w/Arcanas, read 2026-12-15; the
