@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797436818-0086; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
+**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797437558-d5f0; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -166,6 +166,8 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+
+- 2026-12-16: Start run and End run now clear the last answer, the screenshot and the saved answer (Vini: they stayed across runs). A read still running when the run changes is dropped instead of showing later. Browser test: scratchpad uxtest/reset.cjs (old build kept the answer after end, start and reload).
 
 - 2026-12-16: Screenshot restarts. Fix receipt: symptom, the page restarts after a picture is sent and never reads it. Cause found: the resume-after-reload path rebuilt the saved photo with fetch() of a data: URL, which the artifact security policy can block, so it failed silently (old build shows a blank answer in the browser test with data: fetch blocked; new build answers). Fix: decode the saved photo with atob, no fetch. Also new: a flag set when the gallery or camera app opens; if the page restarts before the picture arrives (Android freeing memory), the page now says so instead of showing nothing. Test: scratchpad uxtest/reload2.cjs. Caveat for agents: publishing a new guide version while Vini plays can reload his open page; avoid publishing mid-run unless he asks.
 

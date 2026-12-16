@@ -704,19 +704,22 @@ function renderRun(){
   $("rEnd").addEventListener("click",()=>{const f=$("endForm");f.hidden=!f.hidden;$("rEnd").setAttribute("aria-expanded",String(!f.hidden));$("rEnd").textContent=f.hidden?"End run":"Keep logging";runMsg("")});
   document.querySelectorAll(".endbtns button").forEach(x=>x.addEventListener("click",()=>endRun(x.dataset.res)));
 }
+// A new or ended run starts clean: no answer, screenshot or saved answer from the last run.
+let pickGen=0; // bumped by clearPick: a read still running when the run starts or ends is dropped, not shown later
+function clearPick(){pickGen++;ans.textContent="";ans.style.display="none";const sh=$("shot");if(sh.src.startsWith("blob:"))URL.revokeObjectURL(sh.src);sh.removeAttribute("src");sh.style.display="none";showFb(false);lsSet("qg_last",null);lsSet("qg_pending",null);lastRead="";lastPid=null}
 async function startRun(){
   if(!$("rChar").value.trim()){$("rChar").focus();runMsg("Pick a character first.",true);return}
   const btn=$("rStart");btn.disabled=true;btn.textContent="Starting...";
   const r={id:newId(),stage:$("rStage").value.trim().slice(0,60),character:$("rChar").value.trim().slice(0,60),started:Date.now(),arcanas:pendingArc.slice(),objective:$("rObj").value};
   try{await db.doc("runs/"+r.id).set({stage:r.stage,character:r.character,started:r.started,arcanas:r.arcanas,objective:r.objective,dlc:st.dlc,prog:st.prog,result:"",endTime:"",notes:"",ended:0});
-    run=r;runPicks=[];pendingArc=[];lastOwned=null;lsSet("vsqg-run",JSON.stringify(r));lsSet("vsqg-lastStage",r.stage);lsSet("vsqg-lastChar",r.character);lsSet("vsqg-lastObj",r.objective);renderRun();runMsg("Run log started.");loadLog();$("pick").scrollIntoView({behavior:"smooth",block:"start"}); // the form shrinks: bring the screenshot buttons back into view
+    run=r;runPicks=[];pendingArc=[];lastOwned=null;clearPick();lsSet("vsqg-run",JSON.stringify(r));lsSet("vsqg-lastStage",r.stage);lsSet("vsqg-lastChar",r.character);lsSet("vsqg-lastObj",r.objective);renderRun();runMsg("Run log started.");loadLog();$("pick").scrollIntoView({behavior:"smooth",block:"start"}); // the form shrinks: bring the screenshot buttons back into view
   }catch(e){btn.disabled=false;btn.textContent="Start run log";runMsg("Could not start the run log. Check the connection and tap again.",true)}
 }
 async function endRun(res){
   const bs=[...document.querySelectorAll(".endbtns button")];bs.forEach(x=>x.disabled=true);runMsg("Saving...");
   const old=run;
   try{await db.doc("runs/"+old.id).update({result:res,endTime:$("eMin").value.trim().slice(0,10),notes:$("eNote").value.trim().slice(0,500),ended:Date.now()});
-    lsSet("vsqg-lastStage",old.stage||"");lsSet("vsqg-lastChar",old.character||"");lastRunDoc={stage:old.stage||"",character:old.character||""};run=null;runPicks=[];lsSet("vsqg-run",null);renderRun();runMsg(`Saved: ${old.stage||"run"} · ${old.character||""} · ${res}.`);loadLog();
+    lsSet("vsqg-lastStage",old.stage||"");lsSet("vsqg-lastChar",old.character||"");lastRunDoc={stage:old.stage||"",character:old.character||""};run=null;runPicks=[];lsSet("vsqg-run",null);clearPick();renderRun();runMsg(`Saved: ${old.stage||"run"} · ${old.character||""} · ${res}.`);loadLog();
   }catch(e){bs.forEach(x=>x.disabled=false);runMsg("Could not save. Check the connection and tap again.",true)}
 }
 async function loadRunPicks(){
@@ -777,11 +780,12 @@ async function readShot(input,isPhoto,blob){
   $("shot").src=URL.createObjectURL(f);$("shot").style.display="block";showFb(false);
   if(!sample){show("Screenshot reading is not available in this view. Use the Evolve search below.",true);return}
   busy=true;$("go").disabled=true;$("goCam").disabled=true;show("Reading the screenshot...");ans.scrollIntoView({behavior:"smooth",block:"start"}); // answer sits right under the buttons, screenshot below it
+  const gen=pickGen;
   try{
     const blob=await shrink(f);
     // Keep the photo until it is answered: if the page reloads mid-read (a guide update, or Android reclaiming
     // memory), the next load picks it up again instead of losing it.
-    if(!f.resumed)blobURL(blob).then(d=>{if(busy)lsSet("qg_pending",JSON.stringify({t:Date.now(),photo:!!isPhoto,d}))}).catch(()=>{});
+    if(!f.resumed)blobURL(blob).then(d=>{if(busy&&gen===pickGen)lsSet("qg_pending",JSON.stringify({t:Date.now(),photo:!!isPhoto,d}))}).catch(()=>{});
     const upload=assets?assets.upload(blob).then(a=>a.id,()=>""):Promise.resolve("");
     const owned=st.dlc.map(k=>DLC.find(d=>d[0]===k)[1]).join(", ")||"none";
     const prog=PROG.find(p=>p[0]===st.prog)[1];
@@ -820,6 +824,7 @@ ${KNOW}`;
       if(d.pick)text=`PICK: ${d.pick}\nWhy: ${d.rule}\nNext: ${d.need.length?"look for "+d.need.join(", "):"level your weapons to 8, then open a boss chest after 10:00"}\n${seen}${mr}`;
       else text=`PICK: ${rd.fallbackPick||"Your call"}\nWhy: ${rd.fallbackWhy||"No rule matched this screen."}\n${seen}`;
     }
+    if(gen!==pickGen)return;
     show(text);lsSet("qg_last",JSON.stringify({t:Date.now(),text}));lastRead=(rd?JSON.stringify(rd):raw).slice(0,3000);
     if(db){
       const m=/^PICK:\s*(.+)$/m.exec(text);const pid=newId();
