@@ -152,8 +152,8 @@ once you hold all 10 standard stage relics. [wiki-gold-farming; vampire.survivor
   - Metaglio Left and Right unlock with the Yellow Sign and are never offered as new items on level-up: pick them up on the floor,
     Left west of the start (guarded by a City Atlantean), Right east (Volcano Atlantean), on every stage except Bat Country, Tiny Bridge and Eudaimonia Machine
     (wiki Metaglio_Left/Right, last edited 2026-10-19, read 2026-12-15). Level 1 gives no stats; levels 2-9: Left +0.1 HP/s
-    Recovery and +5% Max Health, Right +5% Curse. Not offered as a new item on level-up; whether owned ones show up
-    on level-ups to be levelled is not stated (the guide assumes yes; confirm in a run).
+    Recovery and +5% Max Health, Right +5% Curse. Not offered as a new item on level-up, but once picked up from the floor
+    they DO show up on level-ups and level normally (confirmed by Vini in his own run, 2026-12-16).
   - Infinite Corridor (Clock Lancet + Silver Ring + Gold Ring, also Yellow Sign items) can kill the Reaper too. Freezing it with
     Clock Lancet is listed, but the same page also lists freeze resistance: unverified.
   - Tiragisu revivals only let you take a few more Reaper hits.

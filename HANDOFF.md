@@ -124,9 +124,9 @@ test-engine.mjs, ctx {objective:"r31", inv, goalsDone:true, arcanas from the run
 3. START now covers every character on the select screen (2026-12-14); add others from a real screen.
 Arcana screens and multi-passive max recipes (Clock Lancet = no early plan) are handled since 2026-12-14;
 merchant screens still fall back to the reader's own pick.
-4. Open game questions to settle from his next minute-31 run (ask Vini or read his screens):
-   do owned Metaglio Left/Right show up on level-ups so they can reach level 9? Does Clock
-   Lancet freeze the Reaper? The Reaper kit and the Crimson Shroud plan depend on both.
+4. Open game question to settle from his next minute-31 run (ask Vini or read his screens):
+   does Clock Lancet freeze the Reaper? The Reaper kit depends on it. Settled 2026-12-16 (Vini):
+   owned Metaglio Left/Right do show up on level-ups and level normally, as the engine assumes.
 
 ## Done: three-reviewer pass on the pick system (2026-12-14)
 
