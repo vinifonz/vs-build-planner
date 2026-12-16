@@ -88,6 +88,12 @@ details.card>p:first-of-type{margin-top:0}
 .pips i.on{background:var(--gem)}
 .slot.max .pips i.on{background:var(--gold)}
 .invn{margin:8px 0 0;font-size:13px;color:var(--dim)}
+.lf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;align-items:center;font-size:13px}
+.lf b{color:var(--gold);font-weight:600}
+.lfc{display:inline-flex;align-items:center;gap:4px;background:#0f070b;border:1px solid var(--line);border-radius:8px;padding:3px 8px 3px 4px;color:var(--ink)}
+.lfc .ic{width:20px;height:20px;background-size:contain;background-repeat:no-repeat;image-rendering:pixelated;flex:none}
+.lfc .ic .ab{display:none}
+.lfc small{color:var(--dim);font-size:12px}
 @media(prefers-reduced-motion:no-preference){.slot.ready{animation:rdy 1.6s ease-in-out infinite}@keyframes rdy{50%{box-shadow:0 0 2px #4cb3ff44}}}
 .endbtn{display:block;margin:14px 0 0 auto;min-height:44px;padding:0 18px;font-size:15px;opacity:.85}
 .runlabel{margin:0 0 8px}
@@ -708,7 +714,17 @@ function invHtml(){
     return `<div class="slot ${cls}" title="${esc(name)}${lv?" level "+lv:""}" role="img" aria-label="${esc(name)}${evo?", evolved":lv?", level "+lv+(max?" of "+max:""):""}">${tag?`<span class="tag">${tag}</span>`:""}<div class="ic ic-${n}"><span class="ab">${esc(ab)}</span></div>${lv&&!evo?`<span class="lv">${lv}</span>`:""}${max?`<div class="pips">${Array.from({length:max},(_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</div>`:""}</div>`};
   const row=(l,kind)=>`<div class="invr">${Array.from({length:6},(_,i)=>slot(l[i],kind)).join("")}</div>`;
   const rd=w.filter(n=>{const p=P[n];return p&&!p.noevo&&!E[n]&&(inv.lv[n]||0)>=8&&pz.includes(norm(p.passive))});
-  return `<div class="inv"><p class="invh">Your build<span>${timer?timer+" · ":""}${w.length} weapons · ${pz.length} passives</span></p>${row(w,"weapon")}${row(pz,"passive")}${rd.length?`<p class="invn">Ready to evolve: ${esc(rd.map(dispName).join(", "))}. Open a boss chest (after 10:00).</p>`:!runPicks.length?`<p class="invn">Fills in from your screenshots.</p>`:""}</div>`;
+  // Look for: the missing half of each evolution you have started, only while there is a free slot for it.
+  const wantP=[],wantW=[],has=n=>w.includes(n)||pz.includes(n);
+  for(const r of RECS){if(/ \+ /.test(r[0])||/union|gift|none/i.test(r[1])||NOEVO.includes(r[0]))continue;
+    const base=norm(r[0]),evo=norm(r[2].split(",")[0]),parts=r[1].replace(/\s*\(.*\)/,"").split(" + ").map(norm);if(has(evo)||!kindOf(base))continue;
+    if(w.includes(base)){for(const pn of parts)if(!has(pn)&&!wantP.some(x=>x[0]===pn))wantP.push([pn,`for ${dispName(base)}`,inv.lv[base]||0])}
+    else{const mine=parts.find(pn=>pz.includes(pn));if(mine&&!wantW.some(x=>x[0]===base))wantW.push([base,`uses your ${dispName(mine)}`])}}
+  wantP.sort((a,b)=>b[2]-a[2]); // the weapon closest to level 8 first
+  const look=[...wantP.slice(0,6-pz.length),...wantW.slice(0,Math.min(2,6-w.length))].slice(0,5);
+  const chip=([n,why])=>`<span class="lfc"><span class="ic ic-${n}"><span class="ab"></span></span>${esc(dispName(n))} <small>${esc(why)}</small></span>`;
+  const lookHtml=look.length?`<div class="lf"><b>Look for</b>${look.map(chip).join("")}</div>`:"";
+  return `<div class="inv"><p class="invh">Your build<span>${timer?timer+" · ":""}${w.length} weapons · ${pz.length} passives</span></p>${row(w,"weapon")}${row(pz,"passive")}${rd.length?`<p class="invn">Ready to evolve: ${esc(rd.map(dispName).join(", "))}. Open a boss chest (after 10:00).</p>`:!runPicks.length?`<p class="invn">Fills in from your screenshots.</p>`:""}${lookHtml}</div>`;
 }
 function kitHtml(){
   const obj=run&&OBJ[run.objective];if(!obj||!obj.kit)return "";
