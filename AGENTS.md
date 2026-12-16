@@ -22,6 +22,8 @@ Status: **POC, personal use** (spec-first exemption until it serves anyone else)
 - `research/guides/<source-slug>.md`: one file per source digested.
 - `research/playbook.md`: the "if you only read one thing" synthesis.
 - `HANDOFF.md`: current status, next steps, decisions log.
+- `quick-guide/index.html`: the live "VS quick guide" artifact; `quick-guide/test-engine.mjs` tests its pick rules.
+- `quick-guide/impact.mjs` + `quick-guide/reviewed.json`: the update map and review ledger.
 
 ## Rules
 
@@ -34,4 +36,9 @@ Status: **POC, personal use** (spec-first exemption until it serves anyone else)
 - Note mobile differences (controls, DLC availability, performance) whenever a source assumes PC.
 - YouTube: use the yt-transcript / watch skill (Webshare proxy), never raw unproxied yt-dlp.
 - Summarize in our own words; do not copy whole guides verbatim.
+- Quick guide changes: when anything is added (character, Arcana, item, goal, stage), run
+  `node quick-guide/impact.mjs <kind> "<name>"` and go through every place it lists, then record
+  the review in `quick-guide/reviewed.json`. Before publishing, both `node quick-guide/impact.mjs`
+  (must print OK) and `node quick-guide/test-engine.mjs` must pass. A new goal makes every owned
+  character and Arcana due for review again; that is intended.
 - Upstream has no license: keep this fork personal and do not republish upstream code as ours.

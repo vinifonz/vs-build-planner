@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797436160-02f5; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
+**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797436371-0e1c; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -166,6 +166,8 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+
+- 2026-12-16: Update map. Vini asked for a deterministic way to know what else to update when something is added. `node quick-guide/impact.mjs <kind> "<name>"` prints the checklist of tables for a character, Arcana, item, goal or stage, plus every line that names it; `node quick-guide/impact.mjs` checks links between tables and fails until every owned character and Arcana is reviewed against every goal (ledger `quick-guide/reviewed.json`). The first run found Lost & Found's "never suggest" lived only in a comment (now in the ledger) and led to Red Death joining the strongest-build list (#2). Rule is in AGENTS.md.
 
 - 2026-12-16: Red Death added to the "Survive to 31:00" character suggestions, second after Poppea (Poppea has the proven clear in his log). Reason: fastest character to outrun the Reaper, and his starting Death Spiral needs no Candelabrador, leaving a passive slot for the Metaglios and rings. Vini asked why he was missing; he had only been added to the gold list.
 - 2026-12-15: run log folds into a closed "Last N runs" box (stays open across reloads once opened). Goal ticks now also save to db doc prefs/goals ({done,at}); the page loads them on open (db wins, else it uploads the phone ticks). Read them with db_query collection "prefs". Browser tests: uxtest/log.cjs, gs.cjs.

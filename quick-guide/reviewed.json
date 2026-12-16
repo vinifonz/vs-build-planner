@@ -1,0 +1,192 @@
+{
+ "_how": "Each owned character and Arcana, with the goals it was reviewed against. node quick-guide/impact.mjs fails until every owned one covers every goal in OBJ.",
+ "characters": {
+  "Poppea": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ]
+  },
+  "Christine": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ]
+  },
+  "Concetta": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ]
+  },
+  "Giovanna": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ]
+  },
+  "Cavallo": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ]
+  },
+  "Clerici": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ]
+  },
+  "Krochi": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ],
+   "note": "not suggested: bad in long runs in Vini's try, 2026-12-14"
+  },
+  "Crewmate": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ]
+  },
+  "Impostor": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ]
+  },
+  "Antonio": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ]
+  },
+  "Imelda": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ]
+  },
+  "Zi'Assunta Belpaese": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ],
+   "note": "no evidence yet for any goal"
+  },
+  "Red Death": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ],
+   "note": "r31 #2 and strong #2 added 2026-12-16; untested in his log"
+  }
+ },
+ "arcanas": {
+  "Wicked Season": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ]
+  },
+  "Boogaloo of Illusions": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ]
+  },
+  "Sarabande of Healing": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ]
+  },
+  "Awake": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ]
+  },
+  "Disco of Gold": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ]
+  },
+  "Lost & Found Painting": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ],
+   "never": "swings Duration up and down; never suggested"
+  },
+  "Game Killer": {
+   "reviewed": "2026-12-16",
+   "goals": [
+    "strong",
+    "r31",
+    "lvl",
+    "gold"
+   ],
+   "never": "stops all XP"
+  }
+ }
+}
