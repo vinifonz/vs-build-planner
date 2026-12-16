@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797429297-7ae9; 147 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). NEXT: "Kill the Reaper (Red Death) goal" below, step 1 done 2026-12-16, step 2 waits on Vini's answer; then, after Vini's next play session, run "Standing: review new runs".
+**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797434927-6114; 147 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -114,7 +114,7 @@ test-engine.mjs, ctx {objective:"r31", inv, goalsDone:true, arcanas from the run
 - Open judgement calls, left as is: at 00:21 the engine now prefers Fire Wand over Cross for coverage; with one passive slot
   left, Armor (r31 boost) beats Candelabrador (Boogaloo boost).
 
-## NEXT: Kill the Reaper (Red Death) goal (2026-12-16)
+## Done: Kill the Reaper (Red Death) goal (2026-12-16; Vini already owns Red Death, no OBJ entry needed)
 Vini asked if a video is worth trying: https://youtu.be/aGgxqDWT4po (transcript fetched with yt-transcript 2026-12-16;
 re-fetch it, do not trust this summary alone). Goal: kill one Reaper to unlock Mask of the Red Death. He owns Clerici.
 Video method: refund PowerUps and skip Magnet, Growth, Curse; stay at level 2 until 30:00 (Reaper HP is about 655,350 per
@@ -257,3 +257,4 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
 - 2026-12-16: Vini cleared minute 31 (Crimson Shroud + Infinite Corridor) and set both evolutions as the r31 goal. Engine: ingredient cards (new rings, owned kit levels) beat the main weapon; ring slots held once Clock Lancet is owned, until 20:00; other evolution passives wait for kit slots. 6 new checks, 5 red before the fix.
 - 2026-12-16: Red Death video digested. Core build read from screen: Santa Water, Runetracer, Clock Lancet, Song of Mana + Empty Tome, Spinach, Pummarola (unconfirmed icon), Spellbinder. "Frantic" = Hyper checkbox. Video is pre-1.0; wiki confirms kill-one-Reaper unlock, HP x level, red gem past 400 gems. Asked Vini whether he already owns Red Death and wants it as a guide goal.
 - 2026-12-16: Vini: "let's keep our strategy" for Red Death. No Clerici level-2 video route; the unlock comes from killing a Reaper with the r31 kit (Crimson Shroud + Infinite Corridor) by staying past 30:00 until one dies. Pending: Vini checks whether Red Death already shows as buyable (his 2026-12-16 minute-31 clear may have killed one).
+- 2026-12-16: Vini owns Red Death (bought). Added to OWNED_CHR and as the first gold-run suggestion (fastest character; wiki-gold-farming Eudaimonia clears); goal 'reddeath' ticked in prefs/goals. Artifact 1797434927-6114.
