@@ -742,16 +742,17 @@ async function loadLog(){
 function showFb(on){$("fb").hidden=!on}
 $("fbCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("ans").textContent+"\n\nRead: "+lastRead);$("aiNote").textContent="Copied. Paste it in the chat."}catch(e){$("aiNote").textContent="Copy was blocked. Long-press the answer to copy it."}});
 
-$("go").addEventListener("click",()=>$("file").click());
+const picking=()=>lsSet("qg_picking",String(Date.now()));
+$("go").addEventListener("click",()=>{picking();$("file").click()});
 // In-page camera asks for the back camera itself: Android's camera app ignores capture="environment" and reopens the last-used lens.
 let camStream=null,camIds=[],camIdx=-1;
 function camClose(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$("camBox").style.display="none"}
 async function camStart(c){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:c});$("camV").srcObject=camStream;$("camV").play().catch(()=>{})} // never await play(): it can stay pending
 const isFront=st=>{const t=st&&st.getVideoTracks()[0],f=t&&t.getSettings&&t.getSettings().facingMode,l=t?t.label:"";return f==="user"||/front|frontal|selfie|facing front/i.test(l)};
 async function camOpen(){
-  const md=navigator.mediaDevices;if(!md||!md.getUserMedia){$("cam").click();return}
+  const md=navigator.mediaDevices;if(!md||!md.getUserMedia){picking();$("cam").click();return}
   try{await camStart({facingMode:{exact:"environment"},width:{ideal:1920},height:{ideal:1080}})}
-  catch(e){try{await camStart({facingMode:"environment"})}catch(e2){camStream=null;$("cam").click();return}}
+  catch(e){try{await camStart({facingMode:"environment"})}catch(e2){camStream=null;picking();$("cam").click();return}}
   $("camBox").style.display="flex";
   // Some Android views ignore facingMode: after permission the lens names are readable, so pick the back one by name.
   try{const ds=(await md.enumerateDevices()).filter(d=>d.kind==="videoinput");camIds=ds.map(d=>d.deviceId);
@@ -763,7 +764,7 @@ async function camOpen(){
 $("camFlip").addEventListener("click",async()=>{if(camIds.length<2)return;camIdx=(camIdx+1)%camIds.length;try{await camStart({deviceId:{exact:camIds[camIdx]},width:{ideal:1920},height:{ideal:1080}})}catch(e){}});
 $("goCam").addEventListener("click",camOpen);
 $("camX").addEventListener("click",camClose);
-$("camApp").addEventListener("click",()=>{camClose();$("cam").click()});
+$("camApp").addEventListener("click",()=>{camClose();picking();$("cam").click()});
 $("camSnap").addEventListener("click",()=>{
   const v=$("camV");if(!v.videoWidth)return;const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
   c.getContext("2d").drawImage(v,0,0);camClose();c.toBlob(b=>{if(b)readShot(null,true,b)},"image/jpeg",0.9);
@@ -771,6 +772,7 @@ $("camSnap").addEventListener("click",()=>{
 $("file").addEventListener("change",()=>readShot($("file"),false));
 $("cam").addEventListener("change",()=>readShot($("cam"),true));
 async function readShot(input,isPhoto,blob){
+  lsSet("qg_picking",null);
   const f=blob||(input&&input.files[0]);if(!f||busy)return;f.isPhoto=isPhoto;
   $("shot").src=URL.createObjectURL(f);$("shot").style.display="block";showFb(false);
   if(!sample){show("Screenshot reading is not available in this view. Use the Evolve search below.",true);return}
@@ -847,9 +849,10 @@ const dbReady=(async()=>{
 // After a reload: finish a photo that was still being read (once), or show the answer given just before.
 (async()=>{
   const get=k=>{try{return JSON.parse(lsGet(k)||"null")}catch(e){return null}},fresh=x=>x&&Date.now()-x.t<180000;
-  const pend=get("qg_pending"),last=get("qg_last");lsSet("qg_pending",null);
+  const pend=get("qg_pending"),last=get("qg_last"),pk=Number(lsGet("qg_picking")||0);lsSet("qg_pending",null);lsSet("qg_picking",null);
   await Promise.all([sampleReady,dbReady]);
-  if(fresh(pend)&&sample&&!busy){try{const b=await (await fetch(pend.d)).blob();b.resumed=true;show("The page reloaded while reading your photo. Reading it again...");readShot(null,pend.photo,b);return}catch(e){}}
+  if(fresh(pend)&&sample&&!busy){try{const [h,b64]=pend.d.split(","),bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const b=new Blob([u],{type:(h.match(/data:([^;]+)/)||[])[1]||"image/jpeg"});b.resumed=true;show("The page reloaded while reading your photo. Reading it again...");readShot(null,pend.photo,b);return}catch(e){}}
+  if(pk&&Date.now()-pk<180000&&!busy){show("The page restarted while you were choosing the picture, so it never reached the guide. Your phone closes the page to free memory when the gallery or camera app opens. Tap the button again; closing other apps helps. For photos, the in-page camera avoids this.",true);return}
   if(fresh(last)&&!busy&&!$("ans").textContent)show(last.text+"\n\n(Shown again: the page reloaded.)");
 })();
 }

@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797436371-0e1c; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
+**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797436818-0086; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -166,6 +166,8 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+
+- 2026-12-16: Screenshot restarts. Fix receipt: symptom, the page restarts after a picture is sent and never reads it. Cause found: the resume-after-reload path rebuilt the saved photo with fetch() of a data: URL, which the artifact security policy can block, so it failed silently (old build shows a blank answer in the browser test with data: fetch blocked; new build answers). Fix: decode the saved photo with atob, no fetch. Also new: a flag set when the gallery or camera app opens; if the page restarts before the picture arrives (Android freeing memory), the page now says so instead of showing nothing. Test: scratchpad uxtest/reload2.cjs. Caveat for agents: publishing a new guide version while Vini plays can reload his open page; avoid publishing mid-run unless he asks.
 
 - 2026-12-16: Update map. Vini asked for a deterministic way to know what else to update when something is added. `node quick-guide/impact.mjs <kind> "<name>"` prints the checklist of tables for a character, Arcana, item, goal or stage, plus every line that names it; `node quick-guide/impact.mjs` checks links between tables and fails until every owned character and Arcana is reviewed against every goal (ledger `quick-guide/reviewed.json`). The first run found Lost & Found's "never suggest" lived only in a comment (now in the ledger) and led to Red Death joining the strongest-build list (#2). Rule is in AGENTS.md.
 
