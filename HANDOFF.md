@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797429297-7ae9; 147 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). No NEXT task: after Vini's next play session, run "Standing: review new runs".
+**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797429297-7ae9; 147 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). NEXT: "Kill the Reaper (Red Death) goal" below; then, after Vini's next play session, run "Standing: review new runs".
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -113,6 +113,22 @@ test-engine.mjs, ctx {objective:"r31", inv, goalsDone:true, arcanas from the run
   evolved were forced: every card on those screens was on a weapon still to evolve, and skips were gone.
 - Open judgement calls, left as is: at 00:21 the engine now prefers Fire Wand over Cross for coverage; with one passive slot
   left, Armor (r31 boost) beats Candelabrador (Boogaloo boost).
+
+## NEXT: Kill the Reaper (Red Death) goal (2026-12-16)
+Vini asked if a video is worth trying: https://youtu.be/aGgxqDWT4po (transcript fetched with yt-transcript 2026-12-16;
+re-fetch it, do not trust this summary alone). Goal: kill one Reaper to unlock Mask of the Red Death. He owns Clerici.
+Video method: refund PowerUps and skip Magnet, Growth, Curse; stay at level 2 until 30:00 (Reaper HP is about 655,350 per
+player level, matches the playbook); Clerici on the library stage (Inlaid Library); Rune Tracer on the first level-up or
+restart; Clock Lancet freezes the Reaper; avoid Lightning Ring, Fire Wand, Axe, Skull O'Maniac (they miss the main
+Reaper / add HP); suggested extras Knife, Bone, Candelabrador, Duplicator (or Magic Wand, Cross, Tiragisu, Clover);
+note where the red XP gem (merged XP) is and grab it at 30:00 to jump 100+ levels. Unverified: what "frantic mode" is;
+the 4+4 core build is only shown on screen (watch it with the watch skill to read the icons).
+Do:
+1. Watch the video with the `watch` skill; read the core build icons and the "frantic" setting; check claims against
+   the wiki (Mask of the Red Death unlock, Reaper HP scaling, red gem) and note them in research/playbook.md with sources.
+2. Ask Vini whether he wants it as a guide goal. If yes: add an OBJ entry ("Kill the Reaper (Red Death)") with want,
+   avoid, kit and tip, plus a "stay low level" rule (skip XP passives, prefer Skip over levelling when allowed?) only if
+   the engine can express it; failing tests first, then fix, browser tests, publish, handoff status, commit, wt done.
 
 ## Standing: review new runs (after every play session)
 
