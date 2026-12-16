@@ -116,7 +116,7 @@ test-engine.mjs, ctx {objective:"r31", inv, goalsDone:true, arcanas from the run
 
 ## Standing: review new runs (after every play session)
 
-1. db_query `runs` (-started) and `picks` for runs newer than 46c6a610; read_asset the
+1. db_query `runs` (-started) and `picks` for runs newer than 7d05e95b (Poppea Mad Forest r31, audited 2026-12-15); read_asset the
    screenshot of every pick with verdict "other" or an obviously wrong answer.
 2. Each real miss becomes a case in `quick-guide/test-engine.mjs` (fails first), then the
    engine fix, then `node quick-guide/test-engine.mjs`, then publish_files (base_version from
@@ -124,6 +124,9 @@ test-engine.mjs, ctx {objective:"r31", inv, goalsDone:true, arcanas from the run
 3. START now covers every character on the select screen (2026-12-14); add others from a real screen.
 Arcana screens and multi-passive max recipes (Clock Lancet = no early plan) are handled since 2026-12-14;
 merchant screens still fall back to the reader's own pick.
+4. Open game questions to settle from his next minute-31 run (ask Vini or read his screens):
+   do owned Metaglio Left/Right show up on level-ups so they can reach level 9? Does Clock
+   Lancet freeze the Reaper? The Reaper kit and the Crimson Shroud plan depend on both.
 
 ## Done: three-reviewer pass on the pick system (2026-12-14)
 
