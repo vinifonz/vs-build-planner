@@ -680,12 +680,17 @@ function show(text,isErr){ans.style.display="block";ans.className="answer"+(isEr
   if(m&&!isErr){const p=document.createElement("span");p.className="pick";p.textContent=m[1];ans.appendChild(p);ans.appendChild(document.createTextNode(text.replace(m[0],"").trim()))}
   else ans.textContent=text;}
 
+// Memory: a 4000px phone photo is ~36 MB once decoded. Free the decoded bitmap and the canvas as soon as the
+// small copy exists, so Android is less likely to close the page when the camera app opens next.
 async function shrink(file){
   const img=await createImageBitmap(file,{imageOrientation:"from-image"});const s=Math.min(1,(file.isPhoto?1800:1280)/Math.max(img.width,img.height));
   const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
-  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-  return new Promise(r=>c.toBlob(r,"image/jpeg",0.85));
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);if(img.close)img.close();
+  return new Promise(r=>c.toBlob(b=>{c.width=c.height=0;r(b)},"image/jpeg",0.85));
 }
+// Only one picture is ever kept: the old one is released before a new one is shown or the camera opens.
+function setShot(b){const sh=$("shot");if(sh.src.startsWith("blob:"))URL.revokeObjectURL(sh.src);
+  if(b){sh.src=URL.createObjectURL(b);sh.style.display="block"}else{sh.removeAttribute("src");sh.style.display="none"}}
 
 let sample=null,db=null,assets=null,busy=false,runPicks=[],lastPid=null,lastRead="";
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -788,7 +793,7 @@ function renderRun(){
 }
 // A new or ended run starts clean: no answer, screenshot or saved answer from the last run.
 let pickGen=0; // bumped by clearPick: a read still running when the run starts or ends is dropped, not shown later
-function clearPick(){pickGen++;ans.textContent="";ans.style.display="none";const sh=$("shot");if(sh.src.startsWith("blob:"))URL.revokeObjectURL(sh.src);sh.removeAttribute("src");sh.style.display="none";showFb(false);lsSet("qg_last",null);lsSet("qg_pending",null);lastRead="";lastPid=null}
+function clearPick(){pickGen++;ans.textContent="";ans.style.display="none";setShot(null);showFb(false);lsSet("qg_last",null);lsSet("qg_pending",null);lastRead="";lastPid=null}
 async function startRun(){
   if(!$("rChar").value.trim()){$("rChar").focus();runMsg("Pick a character first.",true);return}
   const btn=$("rStart");btn.disabled=true;btn.textContent="Starting...";
@@ -827,14 +832,14 @@ async function loadLog(){
 function showFb(on){$("fb").hidden=!on}
 $("fbCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("ans").textContent+"\n\nRead: "+lastRead);$("aiNote").textContent="Copied. Paste it in the chat."}catch(e){$("aiNote").textContent="Copy was blocked. Long-press the answer to copy it."}});
 
-const picking=()=>lsSet("qg_picking",String(Date.now()));
+const picking=()=>{setShot(null);lsSet("qg_picking",String(Date.now()))};
 $("go").addEventListener("click",()=>{picking();$("file").click()});
 // In-page camera asks for the back camera itself: Android's camera app ignores capture="environment" and reopens the last-used lens.
 let camStream=null,camIds=[],camIdx=-1;
 function camClose(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$("camBox").style.display="none"}
 async function camStart(c){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:c});$("camV").srcObject=camStream;$("camV").play().catch(()=>{})} // never await play(): it can stay pending
 const isFront=st=>{const t=st&&st.getVideoTracks()[0],f=t&&t.getSettings&&t.getSettings().facingMode,l=t?t.label:"";return f==="user"||/front|frontal|selfie|facing front/i.test(l)};
-async function camOpen(){
+async function camOpen(){setShot(null);
   const md=navigator.mediaDevices;if(!md||!md.getUserMedia){picking();$("cam").click();return}
   try{await camStart({facingMode:{exact:"environment"},width:{ideal:1920},height:{ideal:1080}})}
   catch(e){try{await camStart({facingMode:"environment"})}catch(e2){camStream=null;picking();$("cam").click();return}}
@@ -852,19 +857,19 @@ $("camX").addEventListener("click",camClose);
 $("camApp").addEventListener("click",()=>{camClose();picking();$("cam").click()});
 $("camSnap").addEventListener("click",()=>{
   const v=$("camV");if(!v.videoWidth)return;const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
-  c.getContext("2d").drawImage(v,0,0);camClose();c.toBlob(b=>{if(b)readShot(null,true,b)},"image/jpeg",0.9);
+  c.getContext("2d").drawImage(v,0,0);camClose();c.toBlob(b=>{c.width=c.height=0;if(b)readShot(null,true,b)},"image/jpeg",0.9);
 });
 $("file").addEventListener("change",()=>readShot($("file"),false));
 $("cam").addEventListener("change",()=>readShot($("cam"),true));
 async function readShot(input,isPhoto,blob){
   lsSet("qg_picking",null);
   const f=blob||(input&&input.files[0]);if(!f||busy)return;f.isPhoto=isPhoto;
-  $("shot").src=URL.createObjectURL(f);$("shot").style.display="block";showFb(false);
-  if(!sample){show("Screenshot reading is not available in this view. Use the Evolve search below.",true);return}
+  showFb(false);
+  if(!sample){setShot(f);show("Screenshot reading is not available in this view. Use the Evolve search below.",true);return}
   busy=true;$("go").disabled=true;$("goCam").disabled=true;show("Reading the screenshot...");ans.scrollIntoView({behavior:"smooth",block:"start"}); // answer sits right under the buttons, screenshot below it
   const gen=pickGen;
   try{
-    const blob=await shrink(f);
+    const blob=await shrink(f);setShot(blob); // show the small copy; the full-size photo is never kept
     // Keep the photo until it is answered: if the page reloads mid-read (a guide update, or Android reclaiming
     // memory), the next load picks it up again instead of losing it.
     if(!f.resumed)blobURL(blob).then(d=>{if(busy&&gen===pickGen)lsSet("qg_pending",JSON.stringify({t:Date.now(),photo:!!isPhoto,d}))}).catch(()=>{});

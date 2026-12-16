@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797455472-7d86; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
+**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797455857-02b8; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -166,10 +166,14 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+- 2026-12-16: Picture memory. Android closed the guide while the camera app was open ("memory" message). Found a
+  leak: every picture of the run stayed in memory (blob URLs never released; 5 pictures = 5 kept, now 1). The page now
+  shows only the small copy, frees the decoded photo and canvases right away, and drops the old picture before the
+  camera or gallery opens. Browser check: tools in uxtest/mem.cjs. Artifact 1797455857-02b8.
 - 2026-12-16: Vini cleared Dairy Plant minute 31 with Red Death (killed the Reaper) and unlocked XX Silent Old
   Sanctuary. Added to OWNED_ARC (8/22), ARC_LIST, ARC_NUM (XX) and ARC_ORDER last for every goal (it pays only for
   empty weapon slots; the engine fills 6). Ledger entry, 5 new checks (4 red on the old guide), unlock step "sos"
-  marked done in prefs/goals. Artifact 1797455472-7d86.
+  marked done in prefs/goals. Artifact 1797455857-02b8.
 
 - 2026-12-16: Audit of run f72ff92a (Red Death, Dairy Plant, r31, Wicked Season, Died 21:20 on revivals; 11 pictures, none between 09:06 and the end). Passives were Spinach, Clover, Empty Tome, Attractorb, Crown: no Armor, Hollow Heart or Pummarola, no Metaglios, no rings. Fix: r31 boost list now ends with Armor, Hollow Heart, Pummarola, so defense beats Spinach and Wicked Season's Crown (test from the 02:44 screen, red before). Results screen now opens End run filled in: time, suggested result (Cleared at 31:00+ on r31, else Died), and level/kills/gold read from the screen in the note; the answer adds how short of 31:00 and which Reaper kit items were missing. Vini still taps the result.
 
