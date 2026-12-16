@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797429297-7ae9; 147 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). NEXT: "Kill the Reaper (Red Death) goal" below; then, after Vini's next play session, run "Standing: review new runs".
+**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797429297-7ae9; 147 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). NEXT: "Kill the Reaper (Red Death) goal" below, step 1 done 2026-12-16, step 2 waits on Vini's answer; then, after Vini's next play session, run "Standing: review new runs".
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -124,7 +124,7 @@ Reaper / add HP); suggested extras Knife, Bone, Candelabrador, Duplicator (or Ma
 note where the red XP gem (merged XP) is and grab it at 30:00 to jump 100+ levels. Unverified: what "frantic mode" is;
 the 4+4 core build is only shown on screen (watch it with the watch skill to read the icons).
 Do:
-1. Watch the video with the `watch` skill; read the core build icons and the "frantic" setting; check claims against
+1. DONE 2026-12-16: notes in research/guides/yt-aGgxqDWT4po-red-death/, playbook "Unlock Red Death" bullet. Watch the video with the `watch` skill; read the core build icons and the "frantic" setting; check claims against
    the wiki (Mask of the Red Death unlock, Reaper HP scaling, red gem) and note them in research/playbook.md with sources.
 2. Ask Vini whether he wants it as a guide goal. If yes: add an OBJ entry ("Kill the Reaper (Red Death)") with want,
    avoid, kit and tip, plus a "stay low level" rule (skip XP passives, prefer Skip over levelling when allowed?) only if
@@ -255,3 +255,4 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
 - 2026-12-15: Vini had to scroll past his screenshot to see the answer. The answer now sits right under the Screenshot/Photo buttons, the screenshot (smaller) and note box below it, and the page scrolls to the answer when reading starts. Artifact 1797376221-9fb0.
 - 2026-12-15: Vini: the minute-31 goal never pointed him at Clock Lancet or the Metaglios (replay: the Next line only named evolution partners, then nothing after 10:00). r31 now has a Reaper kit (Laurel, Metaglio Left, Metaglio Right, Clock Lancet, Tiragisu): the Next line leads with the missing pieces that still fit (weapon slot free; both Metaglios only while two passive slots are free; Tiragisu with a slot left), and the run bar shows the kit with ✓/✗ from the run's picks and the latest screen. The r31 tip is rewritten as plain steps; Metaglios exist on every stage except Bat Country, Tiny Bridge and Eudaimonia Machine (wiki, edited 2026-10-19). Open: whether owned Metaglios show up on level-ups (wiki silent). Artifact 1797429297-7ae9.
 - 2026-12-16: Vini cleared minute 31 (Crimson Shroud + Infinite Corridor) and set both evolutions as the r31 goal. Engine: ingredient cards (new rings, owned kit levels) beat the main weapon; ring slots held once Clock Lancet is owned, until 20:00; other evolution passives wait for kit slots. 6 new checks, 5 red before the fix.
+- 2026-12-16: Red Death video digested. Core build read from screen: Santa Water, Runetracer, Clock Lancet, Song of Mana + Empty Tome, Spinach, Pummarola (unconfirmed icon), Spellbinder. "Frantic" = Hyper checkbox. Video is pre-1.0; wiki confirms kill-one-Reaper unlock, HP x level, red gem past 400 gems. Asked Vini whether he already owns Red Death and wants it as a guide goal.
