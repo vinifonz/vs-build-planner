@@ -352,4 +352,19 @@ chk("Might pick does not call itself last", LB.pick==="Song of Mana: Might +0.5%
  k=k31([P0("Silver Ring"),P0("Spinach")],["Song of Mana","Knife"],["Clover"],"03:00");
  chk("r31: Silver Ring taken early while Clock Lancet can still come", k.pick==="Silver Ring");}
 
+// Vini's Randomazzo, 2026-12-16: 7/22 owned, now with 0 Game Killer, IV Awake and XV Disco of Gold.
+// Awake: +3 Revivals, each one used adds Max Health, Armor, Might, Area, Duration, Speed. Game Killer stops all XP:
+// never suggested. Disco of Gold: gold heals, the gold-run Arcana.
+{const OWN7=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting","Awake","Disco of Gold","Game Killer"];
+ const s=suggestArcanas("Concetta",OWN7,[]);
+ chk("7 Arcanas: never Game Killer or Lost & Found", !s.includes("Game Killer")&&!s.includes("Lost & Found Painting"));
+ chk("7 Arcanas: Awake and Disco of Gold are suggested", s.includes("Awake")&&s.includes("Disco of Gold"));
+ chk("minute 31: Awake (3 extra lives) right after Wicked Season", suggestArcanas("Poppea",OWN7,[],"r31").slice(0,2).join()==="Wicked Season,Awake");
+ chk("gold goal: Disco of Gold first", suggestArcanas("Poppea",OWN7,[],"gold")[0]==="Disco of Gold");
+ const rz=n=>({screen:"arcana",options:n.map(x=>({name:x,level:0,isNew:true,kind:"other"}))});
+ chk("Randomazzo: Awake over Game Killer", /Awake/.test(decideArcana(rz(["0 - Game Killer","IV - Awake"])).pick||""));
+ chk("Randomazzo: Game Killer alone is not picked", !/Game Killer/.test(decideArcana(rz(["0 - Game Killer"])).pick||""));
+ chk("Randomazzo on a gold run: Disco of Gold over Wicked Season", /Disco/.test(decideArcana(rz(["XIII - Wicked Season","XV - Disco of Gold"]),"gold").pick||""));
+ chk("run log recognises Game Killer", runArcanas([{pick:"0 - Game Killer",read:J(rz(["0 - Game Killer"]))}],"").includes("Game Killer"));}
+
 process.exit(bad?1:0);

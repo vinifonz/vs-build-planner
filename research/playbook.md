@@ -298,3 +298,7 @@ from the Future. These are player claims, not tested guides. [steam-discussion-b
   confirmed from an official source.
 - The planner in this repo (`data.js`) stops at patch 1.11, so about 70 characters and 120
   weapons from these notes are missing from it. [post-1.11-changes]
+- Owned Arcanas, 2026-12-16 (7/22): XIII Wicked Season, XVIII Boogaloo, VI Sarabande, XVII Lost & Found, 0 Game Killer,
+  IV Awake, XV Disco of Gold. Awake: +3 Revivals, each one used gives +10% Max Health, +1 Armor, +5% Might, Area, Duration,
+  Speed. Game Killer: XP gain stops, gems explode, chests hold 3+ items (an Arcana for special runs only). Sources:
+  primagames.com/gaming/all-arcana-cards-in-vampire-survivors, rogueranker.com/game-killer-vampire-survivors (read 2026-12-16).

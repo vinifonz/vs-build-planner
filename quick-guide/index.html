@@ -298,29 +298,35 @@ const TIER_S_EVO=["Bloody Tear","Heaven Sword","Infinite Corridor","Death Spiral
 // Passive tiers, steam-3221409140: S Empty Tome, Torrona's Box; A Academy Badge, Duplicator, Candelabrador, Silver Ring, Spinach.
 const TIER_P={S:["Empty Tome","Torrona's Box"],A:["Academy Badge","Duplicator","Candelabrador","Silver Ring","Spinach"]};
 // Arcana order: the S Arcanas of steam-3221409140 (Wicked Season in almost every build), then Boogaloo / Sapphire Mist (playbook).
-const ARC_ORDER=["Wicked Season","Hail from the Future","Moonlight Bolero","Crystal Cries","Boogaloo of Illusions","Sapphire Mist","Sarabande of Healing"];
+// Awake (+3 Revivals, each used one adds Max Health, Armor, Might, Area, Duration, Speed) and Disco of Gold (gold heals)
+// come after (Vini owns both, 2026-12-16). Game Killer stops all XP and is never suggested.
+const ARC_ORDER=["Wicked Season","Hail from the Future","Moonlight Bolero","Crystal Cries","Boogaloo of Illusions","Sapphire Mist","Sarabande of Healing","Awake","Disco of Gold"];
+// The run goal moves one Arcana up: Awake's extra lives right after Wicked Season for minute 31, Disco of Gold first for gold.
+function arcOrder(objective){const o=ARC_ORDER.slice(),mv=(a,i)=>{o.splice(o.indexOf(a),1);o.splice(i,0,a)};
+  if(objective==="r31")mv("Awake",1);if(objective==="gold")mv("Disco of Gold",0);return o}
 // Items the game itself shows under each Arcana card (Vini's screenshots, 2026-12-14).
 const ARC_SYN={"Wicked Season":["Crown","Clover","Stone Mask","Skull O'Maniac"],"Boogaloo of Illusions":["Candelabrador"],"Sarabande of Healing":["Pummarola","Whip"]};
 // Arcana chips on the run log: the two main ones first, then the rest Vini owns (4/22 on 2026-12-14), then the S tier.
-const ARC_LIST=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting","Hail from the Future","Moonlight Bolero","Crystal Cries","Sapphire Mist"];
-const ARC_NUM={"Wicked Season":"XIII","Boogaloo of Illusions":"XVIII","Sarabande of Healing":"VI","Lost & Found Painting":"XVII"}; // numbers only for cards seen in screenshots
+const ARC_LIST=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Awake","Disco of Gold","Lost & Found Painting","Game Killer","Hail from the Future","Moonlight Bolero","Crystal Cries","Sapphire Mist"];
+const ARC_NUM={"Wicked Season":"XIII","Boogaloo of Illusions":"XVIII","Sarabande of Healing":"VI","Lost & Found Painting":"XVII","Awake":"IV","Disco of Gold":"XV","Game Killer":"0"}; // numbers only for cards seen in screenshots
 // Which Arcanas to take, in order, for this character. Lost & Found swings Duration and is never suggested.
 // Sarabande moves up when the character's starting weapon is one of its own items (shown on the card).
-function suggestArcanas(character,owned,taken){
+function suggestArcanas(character,owned,taken,objective){
   const main=charMain(character),own=new Set(owned||ARC_LIST),tk=new Set(taken||[]);
-  let order=ARC_ORDER.filter(a=>own.has(a));
-  if(main&&(ARC_SYN["Sarabande of Healing"]||[]).some(x=>norm(x)===norm(main)))order=["Wicked Season","Sarabande of Healing",...order.filter(a=>a!=="Wicked Season"&&a!=="Sarabande of Healing")].filter(a=>own.has(a));
+  const AO=arcOrder(objective);let order=AO.filter(a=>own.has(a));
+  if(main&&(ARC_SYN["Sarabande of Healing"]||[]).some(x=>norm(x)===norm(main)))order=[...(objective==="gold"&&own.has("Disco of Gold")?["Disco of Gold"]:[]),"Wicked Season","Sarabande of Healing",...order.filter(a=>!["Wicked Season","Sarabande of Healing"].includes(a)&&!(objective==="gold"&&a==="Disco of Gold"))].filter(a=>own.has(a));
   return order.filter(a=>!tk.has(a));
 }
 function sTier(w){const p=reg().P[norm(w)];return !!(p&&TIER_S_EVO.some(e=>norm(e)===norm(String(p.evo).split(",")[0])))}
-function arcOf(text){const t=norm(text);return ARC_ORDER.concat(Object.keys(ARC_SYN)).find(a=>t.includes(norm(a)))||""}
+function arcOf(text){const t=norm(text);return ARC_ORDER.concat(Object.keys(ARC_SYN),ARC_LIST).find(a=>t.includes(norm(a)))||""}
 // Arcanas this run: names seen on Arcana screens of the run, plus any named in the player's note.
 function runArcanas(picks,note){const a=new Set();for(const x of picks||[]){const r=parseRead(x&&x.read);if(r&&r.screen==="arcana"){const n=arcOf(x.pick)||cleanOpts(r).map(o=>arcOf(o.name)).find(Boolean);if(n)a.add(n)}}
   const n=arcOf(note);if(n)a.add(n);return [...a]}
 // Arcana screen: the highest card in ARC_ORDER that is on screen.
-function decideArcana(rd){const opts=cleanOpts(rd).map(o=>({o,a:arcOf(o.name)})).filter(x=>x.a).sort((x,y)=>ARC_ORDER.indexOf(x.a)-ARC_ORDER.indexOf(y.a));
-  const best=opts.find(x=>ARC_ORDER.includes(x.a));if(!best)return {pick:"",rule:"",need:[]};
-  const syn=ARC_SYN[best.a];return {pick:best.o.name,rule:`${best.a} is the highest-ranked Arcana on screen${ARC_ORDER.indexOf(best.a)<4?" (S tier in the endgame guide)":""}. Tap it, then GET.${syn?" It works best with "+syn.join(", ")+".":""}`,need:[]}}
+function decideArcana(rd,objective){const AO=arcOrder(objective),ix=a=>AO.includes(a)?AO.indexOf(a):99;
+  const opts=cleanOpts(rd).map(o=>({o,a:arcOf(o.name)})).filter(x=>x.a).sort((x,y)=>ix(x.a)-ix(y.a));
+  const best=opts.find(x=>AO.includes(x.a));if(!best)return {pick:"",rule:"",need:[]};
+  const syn=ARC_SYN[best.a];return {pick:best.o.name,rule:`${best.a} is the highest-ranked Arcana on screen${objective&&OBJ[objective]&&AO.indexOf(best.a)!==ARC_ORDER.indexOf(best.a)?" for this run's goal":""}${["Wicked Season","Hail from the Future","Moonlight Bolero","Crystal Cries"].includes(best.a)?" (S tier in the endgame guide)":""}. Tap it, then GET.${syn?" It works best with "+syn.join(", ")+".":""}`,need:[]}}
 // Weapons that are not a recipe's single base weapon, so ownership still counts them.
 const EXTRA_W=["Peachone","Ebony Wings","Phiera Der Tuphello","Eight The Sparrow","Bone","Cherry Bomb","Laurel","Carrello","Celestial Dusting","La Robba","Shadow Pinion","Vento Sacro","Flames of Misspell","Greatest Jubilee","Sharp Tongue","Bracelet","FireFall","FireBall","FireWall"];
 // "Tirajisú" is how the reader often spells Tiragisú.
@@ -666,9 +672,9 @@ function kitHtml(){
   const inv=inventory(runPicks,partners()),have=new Set([...(inv.w||[]),...(inv.p||[]),...(lastOwned?[...lastOwned.ow,...lastOwned.op]:[])]);
   return `<b>Reaper kit:</b> `+obj.kit.map(([n,,how])=>have.has(norm(n))?`✓ ${esc(n)}`:`✗ ${esc(n)} <span class="kithow">(${esc(how)})</span>`).join(" · ");
 }
-const OWNED_ARC=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting"];
-function arcBlock(character,taken){
-  const sug=suggestArcanas(character,OWNED_ARC,taken),first=sug[0];
+const OWNED_ARC=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting","Awake","Disco of Gold","Game Killer"]; // 7/22, 2026-12-16
+function arcBlock(character,taken,objective){
+  const sug=suggestArcanas(character,OWNED_ARC,taken,objective),first=sug[0];
   const tip=first?`<p class="note" style="margin:8px 0 6px"><b>${taken.length?"Take next":"Take first"}:</b> ${esc((ARC_NUM[first]?ARC_NUM[first]+" ":"")+first)}${sug[1]?` · <b>then:</b> ${esc(sug.slice(1,3).join(", "))}`:""}. Tick what you took:</p>`:`<p class="note" style="margin:8px 0 6px">Arcanas taken:</p>`;
   return tip+`<div class="chips">${ARC_LIST.map(a=>`<label><input type="checkbox" class="arcChk" value="${esc(a)}"${taken.includes(a)?" checked":""}>${esc((ARC_NUM[a]?ARC_NUM[a]+" ":"")+a)}</label>`).join("")}</div>`;
 }
@@ -687,14 +693,14 @@ function renderRun(){
     $("rObj").value=OBJ[lsGet("vsqg-lastObj")]?lsGet("vsqg-lastObj"):"strong";
     const objTip=()=>{$("rObjTip").textContent=OBJ[$("rObj").value].tip;$("rChrSug").innerHTML=charSugHtml($("rObj").value);
       document.querySelectorAll(".chrSug").forEach(b=>b.onclick=()=>{$("rChar").value=b.dataset.c;$("rChar").dispatchEvent(new Event("input"));runMsg(b.dataset.c+" selected.")})};$("rObj").addEventListener("change",()=>{lsSet("vsqg-lastObj",$("rObj").value);objTip()});objTip();
-    const pre=()=>{$("arcPre").innerHTML=$("rChar").value.trim()?arcBlock($("rChar").value,pendingArc):"";wireArc(t=>{pendingArc=t;pre()})};
-    $("rChar").addEventListener("input",pre);$("rChar").addEventListener("change",pre);pre();
+    const pre=()=>{$("arcPre").innerHTML=$("rChar").value.trim()?arcBlock($("rChar").value,pendingArc,$("rObj")&&$("rObj").value):"";wireArc(t=>{pendingArc=t;pre()})};
+    $("rChar").addEventListener("input",pre);$("rChar").addEventListener("change",pre);$("rObj").addEventListener("change",pre);pre();
     $("rStart").addEventListener("click",startRun);return}
   b.innerHTML=`<p class="runlabel"><b>Logging:</b> <span id="rLabel"></span></p>${run.objective&&run.objective!=="strong"&&OBJ[run.objective]?`<p class="note" style="margin:0 0 8px"><b>Goal:</b> ${esc(OBJ[run.objective].tip)}</p>`:""}<p class="note" id="rKit" style="margin:0 0 8px">${kitHtml()}</p><p class="note" id="runMsg" aria-live="polite"></p><details id="arcBox"><summary id="arcSum"></summary><div id="arcOn"></div></details>`;
   $("runEnd").innerHTML=`<button type="button" class="endbtn" id="rEnd" aria-expanded="false">End run</button>
   <div id="endForm" hidden><div class="row" style="margin-top:8px"><input type="text" id="eMin" placeholder="Time, e.g. 14:30 (optional)" aria-label="Time"><input type="text" id="eNote" placeholder="Note (optional)" aria-label="Note"></div><p class="note" style="margin:0 0 6px">How did it end? Tap one to save:</p><div class="endbtns"><button type="button" data-res="Died">Died</button><button type="button" data-res="Cleared">Cleared</button><button type="button" data-res="Quit">Quit</button></div></div>`;
   $("rLabel").textContent=`${run.stage||"?"} · ${run.character||"?"} · ${runPicks.length} picks`;
-  const on=()=>{const t=run.arcanas||[];$("arcSum").textContent="Arcanas: "+(t.length?t.join(", "):"none ticked");$("arcOn").innerHTML=arcBlock(run.character,t);wireArc(async t=>{run.arcanas=t;lsSet("vsqg-run",JSON.stringify(run));on();try{await db.doc("runs/"+run.id).update({arcanas:t})}catch(e){runMsg("Could not save the Arcanas. Try again.",true)}})};on();
+  const on=()=>{const t=run.arcanas||[];$("arcSum").textContent="Arcanas: "+(t.length?t.join(", "):"none ticked");$("arcOn").innerHTML=arcBlock(run.character,t,run.objective);wireArc(async t=>{run.arcanas=t;lsSet("vsqg-run",JSON.stringify(run));on();try{await db.doc("runs/"+run.id).update({arcanas:t})}catch(e){runMsg("Could not save the Arcanas. Try again.",true)}})};on();
   $("rEnd").addEventListener("click",()=>{const f=$("endForm");f.hidden=!f.hidden;$("rEnd").setAttribute("aria-expanded",String(!f.hidden));$("rEnd").textContent=f.hidden?"End run":"Keep logging";runMsg("")});
   document.querySelectorAll(".endbtns button").forEach(x=>x.addEventListener("click",()=>endRun(x.dataset.res)));
 }
@@ -806,7 +812,7 @@ ${KNOW}`;
     else{
       const seen=`Seen: ${(Array.isArray(rd.options)?rd.options:[]).filter(o=>o&&o.name).map(o=>o.name+(o.isNew?" (new)":` (lv ${o.level})`)).join(", ")} · weapons: ${(rd.ownedWeapons||[]).join(", ")||"?"} · passives: ${(rd.ownedPassives||[]).join(", ")||"none"} · ${rd.timer||""}`;
       const prevPick=runPicks.length?runPicks[runPicks.length-1]:null;inf=inferTaken(prevPick,rd);if(inf)prevPick.verdict="followed"; // count it before deciding
-      const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:inventory(runPicks,partners()),goalsDone:!!st.christine,arcanas:[...new Set([...(run&&run.arcanas||[]),...runArcanas(runPicks,$("extra").value)])]}):rd.screen==="arcana"?decideArcana(rd):rd.screen==="limitbreak"?decideLimit(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:inventory(runPicks,partners())}):{pick:"",rule:"",need:[]};
+      const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:inventory(runPicks,partners()),goalsDone:!!st.christine,arcanas:[...new Set([...(run&&run.arcanas||[]),...runArcanas(runPicks,$("extra").value)])]}):rd.screen==="arcana"?decideArcana(rd,run&&run.objective):rd.screen==="limitbreak"?decideLimit(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:inventory(runPicks,partners())}):{pick:"",rule:"",need:[]};
       if(d&&d.ow)lastOwned={ow:d.ow,op:d.op||[]};
       const mr=d.misread&&d.misread.length?`\nNote: ignored icons that did not match this run (${d.misread.join(", ")}).`:"";
       if(d.pick)text=`PICK: ${d.pick}\nWhy: ${d.rule}\nNext: ${d.need.length?"look for "+d.need.join(", "):"level your weapons to 8, then open a boss chest after 10:00"}\n${seen}${mr}`;
