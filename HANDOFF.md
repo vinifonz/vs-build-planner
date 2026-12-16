@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797435889-29c7; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
+**Status**: OPEN 2026-12-16 — quick guide live (artifact version 1797436160-02f5; 157 engine checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. NEXT: after Vini's next play session, run "Standing: review new runs".
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -166,6 +166,8 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
    update this Status.
 
 ## Decisions log
+
+- 2026-12-16: Red Death added to the "Survive to 31:00" character suggestions, second after Poppea (Poppea has the proven clear in his log). Reason: fastest character to outrun the Reaper, and his starting Death Spiral needs no Candelabrador, leaving a passive slot for the Metaglios and rings. Vini asked why he was missing; he had only been added to the gold list.
 - 2026-12-15: run log folds into a closed "Last N runs" box (stays open across reloads once opened). Goal ticks now also save to db doc prefs/goals ({done,at}); the page loads them on open (db wins, else it uploads the phone ticks). Read them with db_query collection "prefs". Browser tests: uxtest/log.cjs, gs.cjs.
 - 2026-12-15: lists collapse (Vini: "lists are too long"): Builds, Tiers, Goals, Stages cards are <details class="card">; only the next unticked goal starts open; recipe list folds under "All N recipes" until a search. Browser test: /tmp/.../uxtest/col.cjs; o.cjs now clicks Play this via JS since its card may be closed.
 - 2026-12-15: Yellow Sign route added as a Goals card before Limit Break (Moongolow eclipse with an eligible character, Hyper off, kill Moon Trinacria at 14:00, Holy Forbidden east path before 1:35). Vini believes he never played it; asked whether Moongolow is unlocked.
