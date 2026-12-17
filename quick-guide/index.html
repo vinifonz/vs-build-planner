@@ -488,8 +488,9 @@ function decide(rd,character,ctx){
   let wRank=[];
   const newWeapon=()=>{wRank=opts.filter(x=>x.isNew&&x.kind==="weapon"&&!goal(x.name)&&P[norm(x.name)]&&!P[norm(x.name)].noevo).map(wScore)
       .sort((a,b)=>(b.v-a.v)||(RECS.findIndex(r=>norm(r[0])===norm(a.o.name))-RECS.findIndex(r=>norm(r[0])===norm(b.o.name))));
-    // Two weapons already and nothing here scores above zero: better to skip than fill a slot.
-    return wRank[0]&&(wRank[0].v>0||nW<2)?wRank[0].o:undefined};
+    // Two weapons already and nothing here scores above zero: better to skip than fill a slot. With one weapon a
+    // zero score still fills a slot, but never a weapon that cannot evolve (real 2026-12-17: Axe beside Death Spiral).
+    return wRank[0]&&(wRank[0].v>0||(nW<2&&wRank[0].v>=0))?wRank[0].o:undefined};
   const wWhy=o=>{const a=wRank.find(x=>x.o===o),b=wRank.find(x=>x.o!==o);
     return `${o.name}: ${a?a.r.join("; "):"a new weapon"}.`+(b?` Second choice: ${b.o.name} (${b.r.join("; ")}).`:"")};
   // Weapons the run goal still needs (Laurel, Clock Lancet for minute 31) keep their slots free.
@@ -884,10 +885,10 @@ Items already owned this run from earlier screens (a hint for reading icons; the
 JSON fields:
 {"screen":"levelup"|"limitbreak"|"arcana"|"chest"|"merchant"|"results" (the end-of-run Results screen)|"other",
  "options":[{"name":"exact option name","level":number shown after "level:" or 0,"isNew":true if the option says New!,"kind":"weapon"|"passive"|"other","evo":true if the card shows an orange "evo:" label with an icon, else false}],
- "ownedWeapons":["names of weapon icons in the TOP row at the top left"],
- "ownedPassives":["names of passive icons in the SECOND row at the top left"],
- "weaponCount":number of filled weapon slots: count the icons in the TOP row of the larger inventory panel in the middle of the screen (above SKIP); empty slots do not count,
- "passiveCount":number of filled passive slots in that panel's BOTTOM row,
+ "ownedWeapons":["names of the weapon icons: the TOP row of the inventory panel above SKIP (or the top-left HUD if that panel is missing)"],
+ "ownedPassives":["names of the passive icons: that panel's SECOND row of icons"],
+ "weaponCount":number of icons in the TOP row of the inventory panel in the middle of the screen (above SKIP); empty slots do not count,
+ "passiveCount":number of icons in that panel's SECOND row; 0 when the panel has only one row of icons,
  "timer":"mm:ss, or empty if no timer is visible",
  "controls":{"reroll":number left or null,"skip":number left or null,"banish":number left or null} (0 when that button is missing, greyed out or shows 0 left),
  "resultLevel":the LEVEL shown on a Results screen, else 0,
@@ -896,7 +897,7 @@ JSON fields:
  "fallbackPick":"for non-levelup screens only: the best option",
  "fallbackWhy":"one sentence"}
 LIMIT BREAK: a level-up whose cards each show a weapon name, "Level:" with a number above 8, and ONE stat line such as "Area +2.5%", "Amount +1", "Might +0.5%", "Duration +100ms" (no description text), often with RANDOM once / RANDOM always buttons. Then screen is "limitbreak" and each option is {"name":"weapon name only","stat":"Amount"|"Area"|"Duration"|"Speed"|"Pierce"|"Might"|"Crit"|"Chance","value":"+1","level":number,"kind":"limit"}; two cards for the same weapon are two options.
-Read each option's level or New! label exactly; isNew is true or false, never a string. Never guess ownership from memory. Icons: King Bible is a blue book in the weapon row; Cross is a white-and-blue crossed boomerang, not a book; Empty Tome is a red-brown book in the passive row; Pummarola is a red tomato-heart. Use exact in-game names.
+Inventory panel: the small coloured blocks under an icon are its LEVEL PIPS, not a second row, and an evolved weapon (such as Death Spiral) has no pips. Passives are a separate row of full-size icons below the weapons. Name every icon you count, with your best guess when unsure. Read each option's level or New! label exactly; isNew is true or false, never a string. Never guess ownership from memory. Icons: King Bible is a blue book in the weapon row; Cross is a white-and-blue crossed boomerang, not a book; Empty Tome is a red-brown book in the passive row; Pummarola is a red tomato-heart. Use exact in-game names.
 Knowledge for the fallback pick only:
 ${KNOW}`;
     let last="";

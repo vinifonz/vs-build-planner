@@ -37,6 +37,9 @@ const cases=[
  ["character found inside a note", {options:[{name:"Song of Mana",level:3},{name:"Whip",level:6}],ownedWeapons:W,ownedPassives:[]},{char:"Poppea, 12:00"}, "Song of Mana"],
  // Red Death starts with Death Spiral; a second Axe cannot evolve into another (wiki Death_Spiral, Tips, read 2026-12-16).
  ["Red Death: new Axe gets no Death Spiral credit", {options:[{name:"Axe",isNew:true},{name:"Garlic",isNew:true}],ownedWeapons:["Death Spiral"],ownedPassives:[]},{char:"Red Death"}, "Garlic"],
+ // Real miss 2026-12-17 00:50 Gallo Tower (Red Death, r31): panel showed Death Spiral + 2 weapons, reader said 1 weapon / 2 passives.
+ ["real Gallo 12-17: misread count, Axe beside Death Spiral is not a new weapon", {options:[{name:"Wings",isNew:true,kind:"passive"},{name:"Candelabrador",isNew:true,kind:"passive"},{name:"Axe",isNew:true,kind:"weapon"}],ownedWeapons:[],ownedPassives:[],weaponCount:1,passiveCount:2},{char:"Red Death",objective:"r31",arcanas:["Wicked Season"]}, "Candelabrador"],
+ ["real Gallo 12-17: correct read, 3 weapons", {options:[{name:"Wings",isNew:true,kind:"passive"},{name:"Candelabrador",isNew:true,kind:"passive"},{name:"Axe",isNew:true,kind:"weapon"}],ownedWeapons:["Death Spiral","Santa Water"],ownedPassives:[],weaponCount:3,passiveCount:0},{char:"Red Death",objective:"r31",arcanas:["Wicked Season"]}, "Candelabrador"],
  ["Red Death: a taken Axe still fills a weapon slot", {options:[{name:"Knife",isNew:true},{name:"Garlic",isNew:true}],ownedWeapons:["Death Spiral","Axe","Whip","Cross"],ownedPassives:[]},{char:"Red Death",goalsDone:true}, "Skip"],
 ];
 let bad=0;
