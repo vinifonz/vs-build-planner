@@ -330,21 +330,31 @@ const TIER_P={S:["Empty Tome","Torrona's Box"],A:["Academy Badge","Duplicator","
 // come after (Vini owns both, 2026-12-16). Game Killer stops all XP and is never suggested.
 // Silent Old Sanctuary (+20% Might, -8% Cooldown per EMPTY weapon slot, +3 Reroll/Banish/Skip) is last: this engine
 // fills all 6 weapon slots, which leaves it nothing to give (unlocked 2026-12-16, Dairy Plant minute 31).
-const ARC_ORDER=["Wicked Season","Hail from the Future","Moonlight Bolero","Crystal Cries","Boogaloo of Illusions","Sapphire Mist","Sarabande of Healing","Awake","Disco of Gold","Silent Old Sanctuary"];
+// Slash (XVI: listed weapons can crit, crit damage doubled) and Iron Blue Will (VII: listed projectiles bounce up to 3
+// times) only help their listed weapons (wiki Slash_(XVI), Iron_Blue_Will_(VII), read 2026-12-18; owned 2026-12-18).
+// They sit low, and move up to just behind the goal's Arcanas when the character starts with a listed weapon (ARC_MAIN).
+const ARC_ORDER=["Wicked Season","Hail from the Future","Moonlight Bolero","Crystal Cries","Boogaloo of Illusions","Sapphire Mist","Sarabande of Healing","Awake","Disco of Gold","Slash","Iron Blue Will","Silent Old Sanctuary"];
+// Starting weapons that make a weapon Arcana worth taking early. Death Spiral only bounces once off the screen edge
+// with Iron Blue Will, so it is not on that list.
+const ARC_MAIN={"Slash":["Whip","Bloody Tear","Knife","Thousand Edge","Axe","Death Spiral"],"Iron Blue Will":["Knife","Thousand Edge","Axe"]};
 // The run goal moves one Arcana up: Awake's extra lives right after Wicked Season for minute 31, Disco of Gold first for gold.
 function arcOrder(objective){const o=ARC_ORDER.slice(),mv=(a,i)=>{o.splice(o.indexOf(a),1);o.splice(i,0,a)};
   if(objective==="r31")mv("Awake",1);if(objective==="gold")mv("Disco of Gold",0);return o}
 // Items the game itself shows under each Arcana card (Vini's screenshots, 2026-12-14).
-const ARC_SYN={"Wicked Season":["Crown","Clover","Stone Mask","Skull O'Maniac"],"Boogaloo of Illusions":["Candelabrador"],"Sarabande of Healing":["Pummarola","Whip"]};
+const ARC_SYN={"Wicked Season":["Crown","Clover","Stone Mask","Skull O'Maniac"],"Boogaloo of Illusions":["Candelabrador"],"Sarabande of Healing":["Pummarola","Whip"],"Slash":["Whip","Knife","Axe"],"Iron Blue Will":["Knife","Axe"]};
 // Arcana chips on the run log: the two main ones first, then the rest Vini owns (4/22 on 2026-12-14), then the S tier.
-const ARC_LIST=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Awake","Disco of Gold","Lost & Found Painting","Game Killer","Hail from the Future","Moonlight Bolero","Crystal Cries","Sapphire Mist","Silent Old Sanctuary"];
-const ARC_NUM={"Wicked Season":"XIII","Boogaloo of Illusions":"XVIII","Sarabande of Healing":"VI","Lost & Found Painting":"XVII","Awake":"IV","Disco of Gold":"XV","Game Killer":"0","Silent Old Sanctuary":"XX"}; // numbers only for cards seen in screenshots
+const ARC_LIST=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Awake","Disco of Gold","Lost & Found Painting","Game Killer","Slash","Iron Blue Will","Hail from the Future","Moonlight Bolero","Crystal Cries","Sapphire Mist","Silent Old Sanctuary"];
+const ARC_NUM={"Wicked Season":"XIII","Boogaloo of Illusions":"XVIII","Sarabande of Healing":"VI","Lost & Found Painting":"XVII","Awake":"IV","Disco of Gold":"XV","Game Killer":"0","Silent Old Sanctuary":"XX","Slash":"XVI","Iron Blue Will":"VII"}; // numbers only for cards seen in screenshots
 // Which Arcanas to take, in order, for this character. Lost & Found swings Duration and is never suggested.
 // Sarabande moves up when the character's starting weapon is one of its own items (shown on the card).
 function suggestArcanas(character,owned,taken,objective){
   const main=charMain(character),own=new Set(owned||ARC_LIST),tk=new Set(taken||[]);
   const AO=arcOrder(objective);let order=AO.filter(a=>own.has(a));
   if(main&&(ARC_SYN["Sarabande of Healing"]||[]).some(x=>norm(x)===norm(main)))order=[...(objective==="gold"&&own.has("Disco of Gold")?["Disco of Gold"]:[]),"Wicked Season","Sarabande of Healing",...order.filter(a=>!["Wicked Season","Sarabande of Healing"].includes(a)&&!(objective==="gold"&&a==="Disco of Gold"))].filter(a=>own.has(a));
+  // A weapon Arcana whose list holds the starting weapon goes right behind Wicked Season and the goal's Arcana.
+  const keep=new Set(["Wicked Season","Sarabande of Healing",...(objective==="r31"?["Awake"]:[]),...(objective==="gold"?["Disco of Gold"]:[])]);
+  for(const a of ["Iron Blue Will","Slash"])if(main&&order.includes(a)&&ARC_MAIN[a].some(x=>norm(x)===norm(main))){
+    order.splice(order.indexOf(a),1);let i=0;while(i<order.length&&keep.has(order[i]))i++;order.splice(i,0,a)}
   return order.filter(a=>!tk.has(a));
 }
 function sTier(w){const p=reg().P[norm(w)];return !!(p&&TIER_S_EVO.some(e=>norm(e)===norm(String(p.evo).split(",")[0])))}
@@ -760,7 +770,7 @@ function kitHtml(){
   const inv=inventory(runPicks,partners()),have=new Set([...(inv.w||[]),...(inv.p||[]),...(lastOwned?[...lastOwned.ow,...lastOwned.op]:[])]);
   return `<b>Reaper kit:</b> `+obj.kit.map(([n,,how])=>have.has(norm(n))?`✓ ${esc(n)}`:`✗ ${esc(n)} <span class="kithow">(${esc(how)})</span>`).join(" · ");
 }
-const OWNED_ARC=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting","Awake","Disco of Gold","Game Killer","Silent Old Sanctuary"]; // 8/22, 2026-12-16
+const OWNED_ARC=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting","Awake","Disco of Gold","Game Killer","Silent Old Sanctuary","Slash","Iron Blue Will"]; // 10/22, 2026-12-18
 function arcBlock(character,taken,objective){
   const sug=suggestArcanas(character,OWNED_ARC,taken,objective),first=sug[0];
   const tip=first?`<p class="note" style="margin:8px 0 6px"><b>${taken.length?"Take next":"Take first"}:</b> ${esc((ARC_NUM[first]?ARC_NUM[first]+" ":"")+first)}${sug[1]?` · <b>then:</b> ${esc(sug.slice(1,3).join(", "))}`:""}. Tick what you took:</p>`:`<p class="note" style="margin:8px 0 6px">Arcanas taken:</p>`;

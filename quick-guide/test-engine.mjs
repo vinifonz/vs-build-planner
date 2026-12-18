@@ -378,6 +378,21 @@ chk("Might pick does not call itself last", LB.pick==="Song of Mana: Might +0.5%
  const rz=n=>({screen:"arcana",options:n.map(x=>({name:x,level:0,isNew:true,kind:"other"}))});
  chk("Randomazzo: Awake over Silent Old Sanctuary", /Awake/.test(decideArcana(rz(["XX - Silent Old Sanctuary","IV - Awake"]),"r31").pick||""));}
 
+// Randomazzo 2026-12-18: 10/22, now with XVI Slash and VII Iron Blue Will. Both only help their listed weapons.
+{const OWN10=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting","Awake","Disco of Gold","Game Killer","Silent Old Sanctuary","Slash","Iron Blue Will"];
+ const p=suggestArcanas("Poppea",OWN10,[]);
+ chk("10 Arcanas: Poppea (Song of Mana) keeps Slash and Iron Blue Will low, SOS last", p.indexOf("Slash")>p.indexOf("Disco of Gold")&&p[p.length-1]==="Silent Old Sanctuary");
+ chk("Red Death (Death Spiral): Slash right after Wicked Season", suggestArcanas("Red Death",OWN10,[]).slice(0,2).join()==="Wicked Season,Slash");
+ chk("Red Death r31: Wicked Season, Awake, then Slash", suggestArcanas("Red Death",OWN10,[],"r31").slice(0,3).join()==="Wicked Season,Awake,Slash");
+ chk("Red Death: Iron Blue Will stays low (Death Spiral bounces once)", suggestArcanas("Red Death",OWN10,[]).indexOf("Iron Blue Will")>4);
+ chk("Antonio (Whip): Wicked Season, Sarabande, Slash", suggestArcanas("Antonio",OWN10,[]).slice(0,3).join()==="Wicked Season,Sarabande of Healing,Slash");
+ chk("Gennaro (Knife): Slash and Iron Blue Will both early", suggestArcanas("Gennaro",OWN10,[]).slice(1,3).sort().join()==="Iron Blue Will,Slash");
+ chk("gold goal: Disco of Gold still first for Red Death", suggestArcanas("Red Death",OWN10,[],"gold")[0]==="Disco of Gold");
+ const rz=n=>({screen:"arcana",options:n.map(x=>({name:x,level:0,isNew:true,kind:"other"}))});
+ chk("Randomazzo: Wicked Season over Slash", /Wicked/.test(decideArcana(rz(["XVI - Slash","XIII - Wicked Season"])).pick||""));
+ chk("Randomazzo: Slash over Silent Old Sanctuary", /Slash/.test(decideArcana(rz(["XX - Silent Old Sanctuary","XVI - Slash"])).pick||""));
+ chk("run log recognises Iron Blue Will", runArcanas([{pick:"VII - Iron Blue Will",read:J(rz(["VII - Iron Blue Will"]))}],"").includes("Iron Blue Will"));}
+
 // Real run 2026-12-16 Dairy Plant (Red Death, r31, Wicked Season): died at 21:20 on revivals, with no Armor,
 // Hollow Heart or Pummarola; Spinach and Crown took the passive slots. On a survival goal, defense comes first.
 const DP=(opts,w,p,t)=>({screen:"levelup",options:opts,ownedWeapons:w,ownedPassives:p,timer:t,weaponCount:w.length,passiveCount:p.length});

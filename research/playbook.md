@@ -308,3 +308,9 @@ from the Future. These are player claims, not tested guides. [steam-discussion-b
   IV Awake, XV Disco of Gold. Awake: +3 Revivals, each one used gives +10% Max Health, +1 Armor, +5% Might, Area, Duration,
   Speed. Game Killer: XP gain stops, gems explode, chests hold 3+ items (an Arcana for special runs only). Sources:
   primagames.com/gaming/all-arcana-cards-in-vampire-survivors, rogueranker.com/game-killer-vampire-survivors (read 2026-12-16).
+- Owned Arcanas, 2026-12-18 (10/22): the seven above plus XX Silent Old Sanctuary, XVI Slash and VII Iron Blue Will.
+  Slash: listed weapons (Whip, Knife, Axe, Heaven Sword and about 80 more) can crit, and crit damage is doubled; it likes
+  Luck, so pair it with Wicked Season. Iron Blue Will: listed projectiles (Knife, Axe, Javelin, Shuriken, Flash Arrow...)
+  bounce up to 3 times and may pass through walls; Death Spiral only bounces once off the screen edge. The guide takes
+  them early only when the starting weapon is on their list (Slash for Red Death and Antonio). Sources:
+  vampire.survivors.wiki/w/Slash_(XVI) and /w/Iron_Blue_Will_(VII) (edited 2026-06-24), read 2026-12-18.

@@ -197,6 +197,26 @@
         "gold"
       ],
       "note": "last in every goal: bonus only for empty weapon slots, and the engine fills all 6"
+    },
+    "Slash": {
+      "reviewed": "2026-12-18",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "after Disco of Gold; moves behind Wicked Season (and the goal's Arcana) when the starting weapon is Whip, Knife, Axe or their evolutions (Red Death, Antonio)"
+    },
+    "Iron Blue Will": {
+      "reviewed": "2026-12-18",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "after Slash; moves up only for a Knife or Axe starter (Death Spiral bounces once, not worth it)"
     }
   }
 }
