@@ -407,4 +407,25 @@ const asks=(rd,inv)=>decide(rd,"Cavallo",{objective:"r31",arcanas:["Wicked Seaso
 chk("real Green Acres: icons read right, Clock Lancet no longer asked for",!asks(gaGood,inventory([])),"");
 chk("real Green Acres: the misread photo alone still asks for it",asks(gaBad,inventory([])),"");
 chk("Clock Lancet marked 'I have it' stops the ask even on a misread photo",!asks(gaBad,inventory([],["Clock Lancet"])),"");
+// Real run 2026-12-24 (same run): skips and rerolls ran out with all 10 banishes unused.
+const gaCtx={objective:"r31",arcanas:["Wicked Season"],inv:inventory([])};
+const gaScreen=(names,controls)=>({...gaGood,options:names.map(n=>({name:n,isNew:true})),controls});
+let bd=decide(gaScreen(["Wings","Sharp Tongue","Bracer"],{reroll:2,skip:1,banish:10}),"Cavallo",gaCtx);
+chk("banish: junk cards named before the skip",bd.pick==="Skip"&&/First banish Wings and Sharp Tongue:/.test(bd.rule),bd);
+bd=decide(gaScreen(["Lightning Ring","Peachone","Wings"],{reroll:2,skip:null,banish:10}),"Cavallo",gaCtx);
+chk("banish: named before the reroll, never more than 2",bd.pick==="Reroll"&&/First banish Lightning Ring and Peachone:/.test(bd.rule),bd);
+bd=decide(gaScreen(["Lightning Ring","Peachone","Wings"],{reroll:2,skip:2,banish:1}),"Cavallo",gaCtx);
+chk("banish: only as many as are left",/First banish Lightning Ring:/.test(bd.rule),bd);
+bd=decide(gaScreen(["Wings","Bracer"],{reroll:2,skip:2,banish:0}),"Cavallo",gaCtx);
+chk("banish: never suggested with none left",bd.pick==="Skip"&&!/banish/i.test(bd.rule),bd);
+bd=decide(gaScreen(["Clover","Crown","King Bible"],{reroll:2,skip:2,banish:10}),"Cavallo",gaCtx);
+chk("banish: keeps this Arcana's items (Clover, Crown)",bd.pick==="Skip"&&!/banish[^:]*(Clover|Crown)/.test(bd.rule),bd);
+for(const n of ["Metaglio Left","Silver Ring","Tiragisu","Hollow Heart","Pummarola","Spellbinder","Empty Tome"]){
+  const b=decide({...gaScreen([n,"Wings"],{reroll:0,skip:2,banish:10}),ownedPassives:["Armor","Spinach","Duplicator","Attractorb"]},"Cavallo",gaCtx);
+  chk("banish: never "+n+" on a minute-31 run",!new RegExp("banish[^:]*"+n).test(b.rule),b)}
+chk("Tiramisu is read as Tiragisu",decide({...gaGood,ownedPassives:["Armor","Tiramisu"]},"Cavallo",gaCtx).op.includes("tiragisu"),"");
+chk("skip reason names the Metaglios it keeps slots for",/kept for Metaglio Left, Metaglio Right\./.test(decide(gaScreen(["Wings","Bracer"],{skip:2,reroll:2,banish:0}),"Cavallo",gaCtx).rule),"");
+const early={...gaGood,timer:"09:50"};
+chk("evolved weapon before 10:00: trusted when read with the icon sheet",decide({...early,sheet:true},"Cavallo",gaCtx).ow.includes("hellfire"),"");
+chk("evolved weapon before 10:00: taken as its base without the sheet",!decide(early,"Cavallo",gaCtx).ow.includes("hellfire"),"");
 process.exit(bad?1:0);
