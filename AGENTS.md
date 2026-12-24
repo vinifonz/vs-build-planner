@@ -23,6 +23,7 @@ Status: **POC, personal use** (spec-first exemption until it serves anyone else)
 - `research/playbook.md`: the "if you only read one thing" synthesis.
 - `HANDOFF.md`: current status, next steps, decisions log.
 - `quick-guide/index.html`: the live "VS quick guide" artifact; `quick-guide/test-engine.mjs` tests its pick rules.
+- `quick-guide/test-camera.mjs`: tests the in-page camera (focus, lens choice); run it after any camera change.
 - `quick-guide/impact.mjs` + `quick-guide/reviewed.json`: the update map and review ledger.
 
 ## Rules

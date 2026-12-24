@@ -30,7 +30,7 @@ header{background:linear-gradient(180deg,#3a0a18,var(--bg));padding-top:28px}
 .big{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;font:600 20px Inter,sans-serif;background:var(--red);color:#fff;border:0;border-radius:12px;cursor:pointer;width:100%}
 .big svg{width:28px;height:28px}
 .shots{display:flex;gap:8px}.shots .big{flex:1;font-size:17px}#goCam{background:#2a2f3a}
-#camBox{position:fixed;inset:0;background:#000;z-index:50;display:none;flex-direction:column}#camBox video{flex:1;min-height:0;width:100%;object-fit:contain}#camBox .row{display:flex;gap:8px;padding:12px}#camBox .row button{flex:1}#camBox .alt{background:#2a2f3a}
+#camBox{position:fixed;inset:0;background:#000;z-index:50;display:none;flex-direction:column}#camBox video{flex:1;min-height:0;width:100%;object-fit:contain}#camBox .row{display:flex;gap:8px;padding:12px}#camBox .row button{flex:1}#camBox .alt{background:#2a2f3a}#camHint{color:#fff;text-align:center;font-size:15px;padding:8px 12px 0;min-height:30px}
 button{font:600 16px Inter,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px;cursor:pointer}
 input[type=text],input[type=search],textarea{font:16px Inter,sans-serif;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px}
 textarea{min-height:64px;resize:vertical}
@@ -135,7 +135,7 @@ select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var
       Photo of other phone
     </button>
     </div>
-    <div id="camBox"><video id="camV" playsinline muted></video><div class="row"><button class="big alt" id="camX" type="button">Cancel</button><button class="big alt" id="camFlip" type="button" hidden>Flip</button><button class="big" id="camSnap" type="button">Take photo</button></div><button class="big alt" id="camApp" type="button" style="margin:0 12px 12px;width:auto;min-height:48px;font-size:15px">Use the phone's camera app</button></div>
+    <div id="camBox"><video id="camV" playsinline muted></video><div id="camHint" aria-live="polite"></div><div class="row"><button class="big alt" id="camX" type="button">Cancel</button><button class="big alt" id="camFlip" type="button" hidden>Flip</button><button class="big" id="camSnap" type="button">Take photo</button></div><button class="big alt" id="camApp" type="button" style="margin:0 12px 12px;width:auto;min-height:48px;font-size:15px">Use the phone's camera app</button></div>
     <div class="answer" id="ans" aria-live="polite"></div>
     <div class="fb" id="fb" hidden>
       <button type="button" id="fbCopy">Copy for Claude</button>
@@ -846,23 +846,56 @@ $("fbCopy").addEventListener("click",async()=>{try{await navigator.clipboard.wri
 const picking=()=>{setShot(null);lsSet("qg_picking",String(Date.now()))};
 $("go").addEventListener("click",()=>{picking();$("file").click()});
 // In-page camera asks for the back camera itself: Android's camera app ignores capture="environment" and reopens the last-used lens.
-let camStream=null,camIds=[],camIdx=-1;
-function camClose(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$("camBox").style.display="none"}
-async function camStart(c){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:c});$("camV").srcObject=camStream;$("camV").play().catch(()=>{})} // never await play(): it can stay pending
+// camGen changes on close, on open and on a lens change by hand, so slow lens work left over from before stops itself.
+let camStream=null,camIds=[],camIdx=-1,camGen=0,camTapT=0;
+const CAM_SIZE={width:{ideal:1920},height:{ideal:1080}},camStop=st=>{if(st)st.getTracks().forEach(t=>t.stop())};
+function camClose(){camGen++;clearTimeout(camTapT);camStop(camStream);camStream=null;$("camBox").style.display="none"}
+async function camStart(c,gen){camStop(camStream);camStream=null;const st=await navigator.mediaDevices.getUserMedia({audio:false,video:c});
+  if(gen!==camGen){camStop(st);throw new Error("closed")}
+  camStream=st;$("camV").srcObject=st;$("camV").play().catch(()=>{})} // never await play(): it can stay pending
 const isFront=st=>{const t=st&&st.getVideoTracks()[0],f=t&&t.getSettings&&t.getSettings().facingMode,l=t?t.label:"";return f==="user"||/front|frontal|selfie|facing front/i.test(l)};
+// Focus modes the open lens offers. Chrome fills this list in shortly after the camera starts, so wait up to 1 s.
+// null = this browser gives pages no focus control (iPhone): the phone focuses by itself. [] = the lens cannot focus.
+async function camModes(gen){const sup=navigator.mediaDevices.getSupportedConstraints;if(!sup||!sup.call(navigator.mediaDevices).focusMode)return null;
+  for(let i=0;i<10;i++){const t=camStream&&camStream.getVideoTracks()[0];if(gen!==camGen||!t||!t.getCapabilities)return null;
+    const m=(t.getCapabilities().focusMode||[]).filter(x=>x!=="none");if(m.length)return m;await new Promise(r=>setTimeout(r,100))}
+  return []}
+const canFocus=m=>m.includes("continuous")||m.includes("single-shot");
+const camSet=o=>camStream?camStream.getVideoTracks()[0].applyConstraints({advanced:[o]}).catch(()=>{}):Promise.resolve();
+async function camFocus(gen){const m=await camModes(gen);if(gen!==camGen)return m;
+  if(m&&m.includes("continuous"))await camSet({focusMode:"continuous"});else if(m&&m.includes("single-shot"))await camSet({focusMode:"single-shot"});
+  if(gen===camGen)$("camHint").textContent=!m?"":canFocus(m)?"Blurry? Tap the game on the picture to focus.":"This lens cannot focus. Move back a little"+(camIds.length>1?", tap Flip,":"")+" or use the phone's camera app.";
+  return m}
 async function camOpen(){setShot(null);
   const md=navigator.mediaDevices;if(!md||!md.getUserMedia){picking();$("cam").click();return}
-  try{await camStart({facingMode:{exact:"environment"},width:{ideal:1920},height:{ideal:1080}})}
-  catch(e){try{await camStart({facingMode:"environment"})}catch(e2){camStream=null;picking();$("cam").click();return}}
+  const gen=++camGen;$("camHint").textContent="";
+  try{await camStart({facingMode:{exact:"environment"},...CAM_SIZE},gen)}
+  catch(e){if(gen!==camGen)return;try{await camStart({facingMode:"environment"},gen)}catch(e2){if(gen!==camGen)return;camStream=null;picking();$("cam").click();return}}
   $("camBox").style.display="flex";
   // Some Android views ignore facingMode: after permission the lens names are readable, so pick the back one by name.
-  try{const ds=(await md.enumerateDevices()).filter(d=>d.kind==="videoinput");camIds=ds.map(d=>d.deviceId);
+  let ds=[];
+  try{ds=(await md.enumerateDevices()).filter(d=>d.kind==="videoinput");if(gen!==camGen)return;camIds=ds.map(d=>d.deviceId);
     const cur=camStream.getVideoTracks()[0].getSettings().deviceId;camIdx=Math.max(0,camIds.indexOf(cur));
     if(isFront(camStream)&&ds.length>1){const back=ds.find(d=>/back|rear|environment|traseira/i.test(d.label))||ds.find(d=>d.deviceId!==cur);
-      await camStart({deviceId:{exact:back.deviceId},width:{ideal:1920},height:{ideal:1080}});camIdx=camIds.indexOf(back.deviceId)}}catch(e){}
+      await camStart({deviceId:{exact:back.deviceId},...CAM_SIZE},gen);camIdx=camIds.indexOf(back.deviceId)}}catch(e){}
+  if(gen!==camGen)return;
   $("camFlip").hidden=camIds.length<2;
+  // Phones with several back lenses may hand over the wide or macro one, which cannot focus: try the other back lenses, else return to the first.
+  const m=await camFocus(gen);if(gen!==camGen||!m||canFocus(m))return;
+  const first=camIdx,use=async i=>{await camStart({deviceId:{exact:camIds[i]},...CAM_SIZE},gen);camIdx=i;return camFocus(gen)};
+  for(let i=0;i<ds.length;i++){if(i===first||!/back|rear|environment|traseira/i.test(ds[i].label))continue;
+    try{const n=await use(i);if(gen!==camGen||(n&&canFocus(n)))return}catch(e){if(gen!==camGen)return}}
+  if(camIdx!==first||!camStream)try{await use(first)}catch(e){}
 }
-$("camFlip").addEventListener("click",async()=>{if(camIds.length<2)return;camIdx=(camIdx+1)%camIds.length;try{await camStart({deviceId:{exact:camIds[camIdx]},width:{ideal:1920},height:{ideal:1080}})}catch(e){}});
+// Tap to focus: focus once on that spot, then go back to focusing by itself.
+$("camV").addEventListener("click",async e=>{const gen=camGen,v=$("camV"),m=await camModes(gen);if(gen!==camGen||!m||!canFocus(m)||!v.videoWidth)return;
+  const b=v.getBoundingClientRect(),k=Math.min(b.width/v.videoWidth,b.height/v.videoHeight),at=(p,o,box,len)=>Math.min(1,Math.max(0,(p-o-(box-len*k)/2)/(len*k))); // the picture is letterboxed inside the video box
+  const poi=[{x:at(e.clientX,b.left,b.width,v.videoWidth),y:at(e.clientY,b.top,b.height,v.videoHeight)}];
+  $("camHint").textContent="Focusing...";clearTimeout(camTapT);
+  await camSet({pointsOfInterest:poi,focusMode:m.includes("single-shot")?"single-shot":"continuous"});if(gen!==camGen)return;
+  camTapT=setTimeout(()=>{if(gen!==camGen)return;$("camHint").textContent="Blurry? Tap the game on the picture to focus.";if(m.includes("continuous"))camSet({focusMode:"continuous"})},4000)});
+$("camFlip").addEventListener("click",async()=>{if(camIds.length<2)return;const gen=++camGen;clearTimeout(camTapT);camIdx=(camIdx+1)%camIds.length;$("camHint").textContent="";
+  try{await camStart({deviceId:{exact:camIds[camIdx]},...CAM_SIZE},gen);await camFocus(gen)}catch(e){}});
 $("goCam").addEventListener("click",camOpen);
 $("camX").addEventListener("click",camClose);
 $("camApp").addEventListener("click",()=>{camClose();picking();$("cam").click()});
