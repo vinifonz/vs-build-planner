@@ -399,4 +399,12 @@ const DP=(opts,w,p,t)=>({screen:"levelup",options:opts,ownedWeapons:w,ownedPassi
 chk("real Dairy 02:44: Hollow Heart over owned Spinach on r31", decide(DP([{name:"Spinach",level:3,kind:"passive"},{name:"Fire Wand",isNew:true,kind:"weapon",evo:true},{name:"Garlic",isNew:true,kind:"weapon"},{name:"Hollow Heart",isNew:true,kind:"passive"}],["Death Spiral","Cross","Clock Lancet"],["Spinach","Empty Tome","Clover"],"02:44"),"Red Death",{objective:"r31",arcanas:["Wicked Season"]}).pick==="Hollow Heart");
 chk("r31: Armor over a Wicked Season Crown", decide(DP([{name:"Crown",isNew:true,kind:"passive"},{name:"Armor",isNew:true,kind:"passive"},{name:"Whip",isNew:true,kind:"weapon"}],["Death Spiral","Cross","Clock Lancet"],["Spinach","Empty Tome","Clover"],"05:30"),"Red Death",{objective:"r31",arcanas:["Wicked Season"]}).pick==="Armor");
 chk("r31: Empty Tome still beats Armor", decide(DP([{name:"Spinach",level:2,kind:"passive"},{name:"Empty Tome",isNew:true,kind:"passive"},{name:"Armor",isNew:true,kind:"passive"}],["Death Spiral","Cross"],["Spinach","Clover"],"01:13"),"Red Death",{objective:"r31",arcanas:["Wicked Season"]}).pick==="Empty Tome");
+// Real run 2026-12-24 Green Acres (Cavallo, r31): the reader took Clock Lancet for a Cross and the guide kept asking for it.
+const GA={screen:"levelup",options:[{name:"King Bible",isNew:true},{name:"Clover",isNew:true},{name:"Attractorb",isNew:true}],controls:{reroll:2,skip:2,banish:10}};
+const gaGood={...GA,ownedWeapons:["Cherry Bomb","Holy Wand","Laurel","Clock Lancet","Hellfire"],ownedPassives:["Armor","Empty Tome","Spinach","Tiragisu"],weaponCount:5,passiveCount:4};
+const gaBad={...GA,ownedWeapons:["Cherry Bomb","Magic Wand","Laurel","Cross","Garlic"],ownedPassives:["Armor","Crown","Spinach","Pummarola"],weaponCount:5,passiveCount:4};
+const asks=(rd,inv)=>decide(rd,"Cavallo",{objective:"r31",arcanas:["Wicked Season"],inv}).need.some(x=>x.startsWith("Clock Lancet"));
+chk("real Green Acres: icons read right, Clock Lancet no longer asked for",!asks(gaGood,inventory([])),"");
+chk("real Green Acres: the misread photo alone still asks for it",asks(gaBad,inventory([])),"");
+chk("Clock Lancet marked 'I have it' stops the ask even on a misread photo",!asks(gaBad,inventory([],["Clock Lancet"])),"");
 process.exit(bad?1:0);
