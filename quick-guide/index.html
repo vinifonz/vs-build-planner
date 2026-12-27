@@ -715,6 +715,7 @@ function show(text,isErr){ans.style.display="block";ans.className="answer"+(isEr
 // Memory: a 4000px phone photo is ~36 MB once decoded. Free the decoded bitmap and the canvas as soon as the
 // small copy exists, so Android is less likely to close the page when the camera app opens next.
 async function shrink(file){
+  if(file.small)return file;
   const img=await createImageBitmap(file,{imageOrientation:"from-image"});const s=Math.min(1,(file.isPhoto?1800:1280)/Math.max(img.width,img.height));
   const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
   c.getContext("2d").drawImage(img,0,0,c.width,c.height);if(img.close)img.close();
@@ -872,13 +873,17 @@ async function loadLog(){
 function showFb(on){$("fb").hidden=!on}
 $("fbCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("ans").textContent+"\n\nRead: "+lastRead);$("aiNote").textContent="Copied. Paste it in the chat."}catch(e){$("aiNote").textContent="Copy was blocked. Long-press the answer to copy it."}});
 
-const picking=()=>{setShot(null);lsSet("qg_picking",String(Date.now()))};
-$("go").addEventListener("click",()=>{picking();$("file").click()});
+const picking=why=>{setShot(null);lsSet("qg_picking",String(Date.now()));lsSet("qg_why",why||null)};
+$("go").addEventListener("click",()=>{picking("gallery");$("file").click()});
 // In-page camera asks for the back camera itself: Android's camera app ignores capture="environment" and reopens the last-used lens.
 // camGen changes on close, on open and on a lens change by hand, so slow lens work left over from before stops itself.
 let camStream=null,camIds=[],camIdx=-1,camGen=0,camTapT=0;
-const CAM_SIZE={width:{ideal:1920},height:{ideal:1080}},camStop=st=>{if(st)st.getTracks().forEach(t=>t.stop())};
-function camClose(){camGen++;clearTimeout(camTapT);camStop(camStream);camStream=null;$("camBox").style.display="none"}
+// If the phone closed the page with the camera on (2026-12-27, "memory issues"), the next day of photos uses a smaller picture.
+const camLow=()=>Date.now()-Number(lsGet("qg_camlow")||0)<864e5,camSize=()=>camLow()?{width:{ideal:1280},height:{ideal:720}}:{width:{ideal:1920},height:{ideal:1080}};
+// Where the camera was: still set at the next load only when the page was closed under it. A normal reload clears it (pagehide).
+const camMark=stage=>lsSet("qg_cam",stage?JSON.stringify({t:Date.now(),stage,low:camLow()}):null);
+const camStop=st=>{if(st)st.getTracks().forEach(t=>t.stop())};
+function camClose(){camGen++;clearTimeout(camTapT);camStop(camStream);camStream=null;$("camV").srcObject=null;camMark(null);$("camBox").style.display="none"}
 async function camStart(c,gen){camStop(camStream);camStream=null;const st=await navigator.mediaDevices.getUserMedia({audio:false,video:c});
   if(gen!==camGen){camStop(st);throw new Error("closed")}
   camStream=st;$("camV").srcObject=st;$("camV").play().catch(()=>{})} // never await play(): it can stay pending
@@ -896,22 +901,22 @@ async function camFocus(gen){const m=await camModes(gen);if(gen!==camGen)return 
   if(gen===camGen)$("camHint").textContent=!m?"":canFocus(m)?"Blurry? Tap the game on the picture to focus.":"This lens cannot focus. Move back a little"+(camIds.length>1?", tap Flip,":"")+" or use the phone's camera app.";
   return m}
 async function camOpen(){setShot(null);
-  const md=navigator.mediaDevices;if(!md||!md.getUserMedia){picking();$("cam").click();return}
-  const gen=++camGen;$("camHint").textContent="";
-  try{await camStart({facingMode:{exact:"environment"},...CAM_SIZE},gen)}
-  catch(e){if(gen!==camGen)return;try{await camStart({facingMode:"environment"},gen)}catch(e2){if(gen!==camGen)return;camStream=null;picking();$("cam").click();return}}
-  $("camBox").style.display="flex";
+  const md=navigator.mediaDevices;if(!md||!md.getUserMedia){picking("camera app: no in-page camera");$("cam").click();return}
+  const gen=++camGen;$("camHint").textContent="";camMark("opening");
+  try{await camStart({facingMode:{exact:"environment"},...camSize()},gen)}
+  catch(e){if(gen!==camGen)return;try{await camStart({facingMode:"environment"},gen)}catch(e2){if(gen!==camGen)return;camStream=null;camMark(null);picking("camera app: "+(e2&&e2.name||"in-page camera failed"));$("cam").click();return}}
+  $("camBox").style.display="flex";camMark("viewfinder");
   // Some Android views ignore facingMode: after permission the lens names are readable, so pick the back one by name.
   let ds=[];
   try{ds=(await md.enumerateDevices()).filter(d=>d.kind==="videoinput");if(gen!==camGen)return;camIds=ds.map(d=>d.deviceId);
     const cur=camStream.getVideoTracks()[0].getSettings().deviceId;camIdx=Math.max(0,camIds.indexOf(cur));
     if(isFront(camStream)&&ds.length>1){const back=ds.find(d=>/back|rear|environment|traseira/i.test(d.label))||ds.find(d=>d.deviceId!==cur);
-      await camStart({deviceId:{exact:back.deviceId},...CAM_SIZE},gen);camIdx=camIds.indexOf(back.deviceId)}}catch(e){}
+      await camStart({deviceId:{exact:back.deviceId},...camSize()},gen);camIdx=camIds.indexOf(back.deviceId)}}catch(e){}
   if(gen!==camGen)return;
   $("camFlip").hidden=camIds.length<2;
   // Phones with several back lenses may hand over the wide or macro one, which cannot focus: try the other back lenses, else return to the first.
   const m=await camFocus(gen);if(gen!==camGen||!m||canFocus(m))return;
-  const first=camIdx,use=async i=>{await camStart({deviceId:{exact:camIds[i]},...CAM_SIZE},gen);camIdx=i;return camFocus(gen)};
+  const first=camIdx,use=async i=>{await camStart({deviceId:{exact:camIds[i]},...camSize()},gen);camIdx=i;return camFocus(gen)};
   for(let i=0;i<ds.length;i++){if(i===first||!/back|rear|environment|traseira/i.test(ds[i].label))continue;
     try{const n=await use(i);if(gen!==camGen||(n&&canFocus(n)))return}catch(e){if(gen!==camGen)return}}
   if(camIdx!==first||!camStream)try{await use(first)}catch(e){}
@@ -924,14 +929,18 @@ $("camV").addEventListener("click",async e=>{const gen=camGen,v=$("camV"),m=awai
   await camSet({pointsOfInterest:poi,focusMode:m.includes("single-shot")?"single-shot":"continuous"});if(gen!==camGen)return;
   camTapT=setTimeout(()=>{if(gen!==camGen)return;$("camHint").textContent="Blurry? Tap the game on the picture to focus.";if(m.includes("continuous"))camSet({focusMode:"continuous"})},4000)});
 $("camFlip").addEventListener("click",async()=>{if(camIds.length<2)return;const gen=++camGen;clearTimeout(camTapT);camIdx=(camIdx+1)%camIds.length;$("camHint").textContent="";
-  try{await camStart({deviceId:{exact:camIds[camIdx]},...CAM_SIZE},gen);await camFocus(gen)}catch(e){}});
+  try{await camStart({deviceId:{exact:camIds[camIdx]},...camSize()},gen);await camFocus(gen)}catch(e){}});
 $("goCam").addEventListener("click",camOpen);
 $("camX").addEventListener("click",camClose);
-$("camApp").addEventListener("click",()=>{camClose();picking();$("cam").click()});
+$("camApp").addEventListener("click",()=>{camClose();picking("camera app: chosen");$("cam").click()});
 $("camSnap").addEventListener("click",()=>{
-  const v=$("camV");if(!v.videoWidth)return;const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
-  c.getContext("2d").drawImage(v,0,0);camClose();c.toBlob(b=>{c.width=c.height=0;if(b)readShot(null,true,b)},"image/jpeg",0.9);
+  const v=$("camV");if(!v.videoWidth)return;const c=document.createElement("canvas");const k=Math.min(1,1800/Math.max(v.videoWidth,v.videoHeight));c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
+  // Already the size the reader wants: b.small skips a second decode and copy.
+  c.getContext("2d").drawImage(v,0,0,c.width,c.height);camClose();camMark("photo");c.toBlob(b=>{c.width=c.height=0;camMark(null);if(b){b.small=true;readShot(null,true,b)}},"image/jpeg",0.85);
 });
+// Leaving the page turns the camera off, so it does not hold memory in the background.
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&camStream)camClose()});
+window.addEventListener("pagehide",()=>camMark(null));
 $("file").addEventListener("change",()=>readShot($("file"),false));
 $("cam").addEventListener("change",()=>readShot($("cam"),true));
 // Reference sheet: the real icons with their names, sent beside the photo so the reader matches pictures instead of
@@ -1035,9 +1044,13 @@ const dbReady=(async()=>{
 // After a reload: finish a photo that was still being read (once), or show the answer given just before.
 (async()=>{
   const get=k=>{try{return JSON.parse(lsGet(k)||"null")}catch(e){return null}},fresh=x=>x&&Date.now()-x.t<180000;
-  const pend=get("qg_pending"),last=get("qg_last"),pk=Number(lsGet("qg_picking")||0);lsSet("qg_pending",null);lsSet("qg_picking",null);
+  const pend=get("qg_pending"),last=get("qg_last"),pk=Number(lsGet("qg_picking")||0),cam=get("qg_cam"),why=lsGet("qg_why");lsSet("qg_cam",null);lsSet("qg_why",null);
+  const died=cam&&Date.now()-cam.t<900000?cam:null;if(died)lsSet("qg_camlow",String(Date.now()));lsSet("qg_pending",null);lsSet("qg_picking",null);
   await Promise.all([sampleReady,dbReady]);
+  // One note for the next review: which step the phone closed the page at.
+  if(db&&(died||(pk&&Date.now()-pk<900000)))db.doc("prefs/cam").set({at:Date.now(),stage:died?died.stage:why||"camera app or gallery",low:!!(died&&died.low)}).catch(()=>{});
   if(fresh(pend)&&sample&&!busy){try{const [h,b64]=pend.d.split(","),bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const b=new Blob([u],{type:(h.match(/data:([^;]+)/)||[])[1]||"image/jpeg"});b.resumed=true;show("The page reloaded while reading your photo. Reading it again...");readShot(null,pend.photo,b);return}catch(e){}}
+  if(died&&!busy){show("Your phone closed the page while the camera was on, most likely to free memory. The camera now uses a smaller picture until tomorrow. Close other apps and try again. If it happens again, take the photo with your camera first, then send it with the Screenshot button.",true);return}
   if(pk&&Date.now()-pk<180000&&!busy){show("The page restarted while you were choosing the picture, so it never reached the guide. Your phone closes the page to free memory when the gallery or camera app opens. Tap the button again; closing other apps helps. For photos, the in-page camera avoids this.",true);return}
   if(fresh(last)&&!busy&&!$("ans").textContent)show(last.text+"\n\n(Shown again: the page reloaded.)");
 })();
