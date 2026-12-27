@@ -47,13 +47,14 @@
       ]
     },
     "Clerici": {
-      "reviewed": "2026-12-16",
+      "reviewed": "2026-12-27",
       "goals": [
         "strong",
         "r31",
         "lvl",
         "gold"
-      ]
+      ],
+      "note": "not suggested: one cleared level run (Green Acres 2026-12-27); her Arcana is unlocked"
     },
     "Krochi": {
       "reviewed": "2026-12-16",
@@ -150,6 +151,16 @@
         "gold"
       ],
       "note": "not suggested: no run in the log; ownership inferred from Jail of Crystal (level 50 with her)"
+    },
+    "Pugnala": {
+      "reviewed": "2026-12-27",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "strong 4th: tier lists and +1% Might per level, no run in the log; ownership from the Unlocks screen (10 minutes with her is done)"
     }
   },
   "arcanas": {
@@ -267,6 +278,26 @@
         "gold"
       ],
       "note": "low; behind Wicked Season for Magic Wand and Runetracer starters (Imelda, Pasqualina); never freezes the Reaper"
+    },
+    "Mad Groove": {
+      "reviewed": "2026-12-27",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "gold 2nd (pulls chests and pickups), r31 5th (pulls the kit's floor items), mid elsewhere"
+    },
+    "Divine Bloodline": {
+      "reviewed": "2026-12-27",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "r31 4th (Armor, Hollow Heart, Crimson Shroud); low elsewhere: its weapon bonus needs Armor, and the engine only builds Armor on r31"
     }
   }
 }

@@ -328,3 +328,19 @@ from the Future. These are player claims, not tested guides. [steam-discussion-b
 - Sketamari (Bone Zone, due south, drops the Scrolls once you own the Yellow Sign): 10,800 HP, grows by absorbing enemies
   it touches, not while you are over a map tile away. Infinite Corridor halves its current health; avoid Curse and Hurry.
   Source: /w/Guide:Defeating_the_Sketamari, read 2026-12-27.
+- Owned Arcanas, 2026-12-27 later the same day (14/22): VIII Mad Groove and IX Divine Bloodline added. Source: his Unlocks
+  screen (Hide Completed on) no longer lists them. Eight are left, all level 50: I Pugnala, II Dommario, III Porta,
+  V Giovanna, X Antonio, XI Imelda, XIX Arca, XXI Poe.
+  Mad Groove: when taken, then at every even minute, moves all stage items, chests, gems and pickups (not relics) into a circle
+  around you; the guardians of the rings and Metaglios still appear when you pick those up. Divine Bloodline: touching enemies
+  take 10 damage per Armor; retaliation kills (Crimson Shroud counts) give +0.5 Max Health; Cross, King Bible, Garlic, Santa
+  Water, Lightning Ring, Song of Mana and Vento Sacro gain +5 damage per Armor; all weapons gain damage per missing health.
+  Sources: /w/Mad_Groove_(VIII), /w/Divine_Bloodline_(IX), read 2026-12-27.
+- Unlocks screen, 2026-12-27: 233 left. Version 1.0 has 25 left (all seen): Pugnala 15 min (Eight The Sparrow), Zi'Assunta 15 min
+  (Vento Sacro), Gallo or Divano 30 min (Bracelet), Scrolls, all standard relics, Gracia's Mirror, Seventh Trumpet, 6,000 Stage
+  Killers, the eight level-50 Arcanas, O'Sole level 80 (Reroll), 30 min in Green Acres and in The Bone Zone (a Skip each),
+  Collection 1.0 (Sigma), final fireworks, evolve Gatti Amari, Vento Sacro + Bloody Tear, Bracelet evolutions, every evolution.
+  Not on the list, so done: every base-game coffin, Pugnala 10 min, Infinite Corridor (unlocks Gallo) and Crimson Shroud
+  (unlocks Divano), O'Sole, Dommario, Porta, Arca, Poe. Whether he BOUGHT those is not shown. Gold: 551,144.
+  Extra 26, Moonspell 25, Bloodmoon 23, Foscari 9, Emergency Meeting 11, Operation Guns 30; later sections not photographed.
+  The coffins of Mt.Moonspell and Red Moon Manor are still closed. Source for the rules: /w/Achievements, read 2026-12-27.

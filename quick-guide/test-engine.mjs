@@ -410,6 +410,17 @@ chk("Might pick does not call itself last", LB.pick==="Song of Mana: Might +0.5%
  chk("Arcana screen names the starting weapon as the reason", /Magic Wand/.test(decideArcana(J2,"strong","Imelda").rule||""));
  chk("run log recognises Out of Bounds", runArcanas([{pick:"XII - Out of Bounds",read:J(rz(["XII - Out of Bounds"]))}],"").includes("Out of Bounds"));}
 
+// 14/22 on 2026-12-27 (Unlocks screen photos: VIII and IX are no longer on the to-do list).
+{const O14=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting","Awake","Disco of Gold","Game Killer","Silent Old Sanctuary","Slash","Iron Blue Will","Out of Bounds","Jail of Crystal","Mad Groove","Divine Bloodline"];
+ const s=(c,o)=>suggestArcanas(c,O14,[],o);
+ chk("Poppea r31: Divine Bloodline and Mad Groove come right after Out of Bounds", s("Poppea","r31").slice(0,5).join()==="Wicked Season,Awake,Out of Bounds,Divine Bloodline,Mad Groove",s("Poppea","r31"));
+ chk("gold: Mad Groove second, behind Disco of Gold", s("Poppea","gold").slice(0,2).join()==="Disco of Gold,Mad Groove",s("Poppea","gold"));
+ chk("strong: the two new Arcanas stay behind Boogaloo and Sarabande", ["Mad Groove","Divine Bloodline"].every(a=>s("Poppea","strong").indexOf(a)>s("Poppea","strong").indexOf("Sarabande of Healing")));
+ chk("Silent Old Sanctuary still last with 14", s("Poppea","strong").at(-1)==="Silent Old Sanctuary");
+ const g=decideArcana({screen:"arcana",options:["VIII - Mad Groove","XVIII - Boogaloo of Illusions"].map(x=>({name:x,level:0,isNew:true,kind:"other"}))},"gold","Poppea");
+ chk("Arcana screen: Mad Groove over Boogaloo on a gold run", /Mad Groove/.test(g.pick||""),g);
+ chk("run log recognises Divine Bloodline", runArcanas([],"IX Divine Bloodline").includes("Divine Bloodline"));}
+
 // Real run 2026-12-16 Dairy Plant (Red Death, r31, Wicked Season): died at 21:20 on revivals, with no Armor,
 // Hollow Heart or Pummarola; Spinach and Crown took the passive slots. On a survival goal, defense comes first.
 const DP=(opts,w,p,t)=>({screen:"levelup",options:opts,ownedWeapons:w,ownedPassives:p,timer:t,weaponCount:w.length,passiveCount:p.length});
