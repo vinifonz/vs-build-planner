@@ -393,6 +393,23 @@ chk("Might pick does not call itself last", LB.pick==="Song of Mana: Might +0.5%
  chk("Randomazzo: Slash over Silent Old Sanctuary", /Slash/.test(decideArcana(rz(["XX - Silent Old Sanctuary","XVI - Slash"])).pick||""));
  chk("run log recognises Iron Blue Will", runArcanas([{pick:"VII - Iron Blue Will",read:J(rz(["VII - Iron Blue Will"]))}],"").includes("Iron Blue Will"));}
 
+// Collection photos 2026-12-27: 12/22, now with XII Out of Bounds and XIV Jail of Crystal (both about freezing).
+{const OWN12=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting","Awake","Disco of Gold","Game Killer","Silent Old Sanctuary","Slash","Iron Blue Will","Out of Bounds","Jail of Crystal"];
+ const top=(c,o,n)=>suggestArcanas(c,OWN12,[],o).slice(0,n).join();
+ chk("Poppea r31: Out of Bounds third (the kit has Clock Lancet)", top("Poppea","r31",3)==="Wicked Season,Awake,Out of Bounds");
+ chk("Poppea strong: both freeze Arcanas stay behind Boogaloo and Sarabande", ["Out of Bounds","Jail of Crystal"].every(a=>{const s=suggestArcanas("Poppea",OWN12,[],"strong");return s.includes(a)&&s.indexOf(a)>s.indexOf("Sarabande of Healing")}));
+ chk("Pasqualina (Runetracer): Jail of Crystal, then Out of Bounds", top("Pasqualina","strong",3)==="Wicked Season,Jail of Crystal,Out of Bounds");
+ chk("Imelda (Magic Wand) r31: Awake stays second", top("Imelda","r31",4)==="Wicked Season,Awake,Jail of Crystal,Out of Bounds");
+ chk("Silent Old Sanctuary still last with 12", suggestArcanas("Poppea",OWN12,[],"strong").at(-1)==="Silent Old Sanctuary");
+ chk("Lama (Axe): Slash still early", suggestArcanas("Lama",OWN12,[]).indexOf("Slash")<3);
+ const rz=n=>({screen:"arcana",options:n.map(x=>({name:x,level:0,isNew:true,kind:"other"}))});
+ const J2=rz(["XVIII - Boogaloo of Illusions","XIV - Jail of Crystal"]);
+ chk("Arcana screen agrees with the run board: Imelda takes Jail of Crystal", /Jail/.test(decideArcana(J2,"strong","Imelda").pick||""));
+ chk("Arcana screen: Poppea takes Boogaloo over Jail of Crystal", /Boogaloo/.test(decideArcana(J2,"strong","Poppea").pick||""));
+ chk("Arcana screen: no character still works", /Boogaloo/.test(decideArcana(J2,"strong").pick||""));
+ chk("Arcana screen names the starting weapon as the reason", /Magic Wand/.test(decideArcana(J2,"strong","Imelda").rule||""));
+ chk("run log recognises Out of Bounds", runArcanas([{pick:"XII - Out of Bounds",read:J(rz(["XII - Out of Bounds"]))}],"").includes("Out of Bounds"));}
+
 // Real run 2026-12-16 Dairy Plant (Red Death, r31, Wicked Season): died at 21:20 on revivals, with no Armor,
 // Hollow Heart or Pummarola; Spinach and Crown took the passive slots. On a survival goal, defense comes first.
 const DP=(opts,w,p,t)=>({screen:"levelup",options:opts,ownedWeapons:w,ownedPassives:p,timer:t,weaponCount:w.length,passiveCount:p.length});

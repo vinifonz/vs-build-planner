@@ -314,3 +314,17 @@ from the Future. These are player claims, not tested guides. [steam-discussion-b
   bounce up to 3 times and may pass through walls; Death Spiral only bounces once off the screen edge. The guide takes
   them early only when the starting weapon is on their list (Slash for Red Death and Antonio). Sources:
   vampire.survivors.wiki/w/Slash_(XVI) and /w/Iron_Blue_Will_(VII) (edited 2026-06-24), read 2026-12-18.
+- Owned Arcanas, 2026-12-27 (12/22, Collection photos): the ten above plus XII Out of Bounds and XIV Jail of Crystal.
+  Out of Bounds: freezing an enemy sets off an explosion (damage grows about +2 per minute), Orologions are twice as
+  common; its list includes Clock Lancet and Infinite Corridor, so it fits the minute-31 kit. Jail of Crystal: listed
+  weapons (Magic Wand, Runetracer, Eight The Sparrow, Bracelet, Prismatic Missile and more) freeze at 25% x Luck, never
+  the Reaper; with Out of Bounds each of those freezes also explodes. Sources: vampire.survivors.wiki/w/Out_of_Bounds_(XII),
+  /w/Jail_of_Crystal_(XIV), read 2026-12-27.
+- Collection, 2026-12-27: 123 of 427. Base-game relics missing: Forbidden Scrolls of Morbane, Gracia's Mirror, Seventh
+  Trumpet. Eudaimonia Machine needs the Scrolls plus nine relics he has. Base weapons missing, by the wiki's Collection
+  order: Phiera, Eight, Phieraggi, Vicious Hunger, Fuwalafuwaloo, Celestial Dusting, La Robba, Greatest Jubilee, the three
+  Bracelets, Candybox. Five more gaps after Torrona's Box do not match the wiki order (probably the five items Queen Sigma
+  does not need). Sources: /w/Collection, /w/Eudaimonia_Machine, /w/Relics, read 2026-12-27.
+- Sketamari (Bone Zone, due south, drops the Scrolls once you own the Yellow Sign): 10,800 HP, grows by absorbing enemies
+  it touches, not while you are over a map tile away. Infinite Corridor halves its current health; avoid Curse and Hurry.
+  Source: /w/Guide:Defeating_the_Sketamari, read 2026-12-27.

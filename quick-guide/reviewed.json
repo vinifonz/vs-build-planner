@@ -120,6 +120,36 @@
         "gold"
       ],
       "note": "r31 #2 and strong #2 added 2026-12-16; cleared minute 31 in Inlaid Library (Wicked Season) 2026-12-16, died in Dairy Plant the same day"
+    },
+    "Gennaro": {
+      "reviewed": "2026-12-27",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "strong last: cleared Mad Forest 2026-12-17 (Knife, +1 Amount); no evidence for the other goals"
+    },
+    "Lama": {
+      "reviewed": "2026-12-27",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "not suggested: only unfinished runs in the log, and she gains Curse every 10 levels"
+    },
+    "Pasqualina": {
+      "reviewed": "2026-12-27",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "not suggested: no run in the log; ownership inferred from Jail of Crystal (level 50 with her)"
     }
   },
   "arcanas": {
@@ -217,6 +247,26 @@
         "gold"
       ],
       "note": "after Slash; moves up only for a Knife or Axe starter (Death Spiral bounces once, not worth it)"
+    },
+    "Out of Bounds": {
+      "reviewed": "2026-12-27",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "r31 third (the kit has Clock Lancet, a freeze source); low elsewhere, up with a Jail of Crystal starter"
+    },
+    "Jail of Crystal": {
+      "reviewed": "2026-12-27",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "low; behind Wicked Season for Magic Wand and Runetracer starters (Imelda, Pasqualina); never freezes the Reaper"
     }
   }
 }

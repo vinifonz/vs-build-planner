@@ -162,7 +162,7 @@ select{font:16px Inter,sans-serif;min-height:44px;background:var(--bg);color:var
 <section class="band" id="goals">
 <div class="wrap">
   <h2>Next goals</h2>
-  <p class="note">Best order for your save (14 Dec 2026). Tick a goal when it's done; this phone remembers.</p>
+  <p class="note">Best order for your save (27 Dec 2026). Tick a goal when it's done; this phone remembers.</p>
   <div id="gnext"></div>
   <div class="cards" id="glist"></div>
   <p class="note" style="margin-top:14px">Each character you buy raises the price of the others by 10%, so buy only ones you'll play. Sources: vampire.survivors.wiki pages (Krochi, Clerici, Arcanas, Cappella Magna, Limit Break, Gracia's Mirror, Eudaimonia Machine, Sammy, Mask of the Red Death, Queen Sigma), read 2026-12-14; order from the endgame Steam guide 3221409140.</p>
@@ -332,19 +332,23 @@ const TIER_P={S:["Empty Tome","Torrona's Box"],A:["Academy Badge","Duplicator","
 // fills all 6 weapon slots, which leaves it nothing to give (unlocked 2026-12-16, Dairy Plant minute 31).
 // Slash (XVI: listed weapons can crit, crit damage doubled) and Iron Blue Will (VII: listed projectiles bounce up to 3
 // times) only help their listed weapons (wiki Slash_(XVI), Iron_Blue_Will_(VII), read 2026-12-18; owned 2026-12-18).
+// Out of Bounds (XII: freezing an enemy sets off an explosion that grows with time, Orologions twice as common) needs a
+// freeze source, and the minute-31 kit has one (Clock Lancet). Jail of Crystal (XIV: 25% x Luck chance to freeze) only
+// works for its listed weapons and never freezes the Reaper (wiki Out_of_Bounds_(XII), Jail_of_Crystal_(XIV), read
+// 2026-12-27; owned 2026-12-27). A starter on Jail's list gets both: each freeze then also explodes.
 // They sit low, and move up to just behind the goal's Arcanas when the character starts with a listed weapon (ARC_MAIN).
-const ARC_ORDER=["Wicked Season","Hail from the Future","Moonlight Bolero","Crystal Cries","Boogaloo of Illusions","Sapphire Mist","Sarabande of Healing","Awake","Disco of Gold","Slash","Iron Blue Will","Silent Old Sanctuary"];
+const ARC_ORDER=["Wicked Season","Hail from the Future","Moonlight Bolero","Crystal Cries","Boogaloo of Illusions","Sapphire Mist","Sarabande of Healing","Awake","Disco of Gold","Slash","Iron Blue Will","Out of Bounds","Jail of Crystal","Silent Old Sanctuary"];
 // Starting weapons that make a weapon Arcana worth taking early. Death Spiral only bounces once off the screen edge
 // with Iron Blue Will, so it is not on that list.
-const ARC_MAIN={"Slash":["Whip","Bloody Tear","Knife","Thousand Edge","Axe","Death Spiral"],"Iron Blue Will":["Knife","Thousand Edge","Axe"]};
-// The run goal moves one Arcana up: Awake's extra lives right after Wicked Season for minute 31, Disco of Gold first for gold.
+const ARC_MAIN={"Slash":["Whip","Bloody Tear","Knife","Thousand Edge","Axe","Death Spiral"],"Iron Blue Will":["Knife","Thousand Edge","Axe"],"Jail of Crystal":["Magic Wand","Holy Wand","Runetracer","NO FUTURE","Eight The Sparrow","Bracelet","Prismatic Missile"],"Out of Bounds":["Magic Wand","Holy Wand","Runetracer","NO FUTURE","Eight The Sparrow","Bracelet","Prismatic Missile","Clock Lancet"]};
+// The run goal moves Arcanas up: Awake's extra lives, then Out of Bounds, right after Wicked Season for minute 31, Disco of Gold first for gold.
 function arcOrder(objective){const o=ARC_ORDER.slice(),mv=(a,i)=>{o.splice(o.indexOf(a),1);o.splice(i,0,a)};
-  if(objective==="r31")mv("Awake",1);if(objective==="gold")mv("Disco of Gold",0);return o}
+  if(objective==="r31"){mv("Awake",1);mv("Out of Bounds",2)}if(objective==="gold")mv("Disco of Gold",0);return o}
 // Items the game itself shows under each Arcana card (Vini's screenshots, 2026-12-14).
-const ARC_SYN={"Wicked Season":["Crown","Clover","Stone Mask","Skull O'Maniac"],"Boogaloo of Illusions":["Candelabrador"],"Sarabande of Healing":["Pummarola","Whip"],"Slash":["Whip","Knife","Axe"],"Iron Blue Will":["Knife","Axe"]};
+const ARC_SYN={"Wicked Season":["Crown","Clover","Stone Mask","Skull O'Maniac"],"Boogaloo of Illusions":["Candelabrador"],"Sarabande of Healing":["Pummarola","Whip"],"Slash":["Whip","Knife","Axe"],"Iron Blue Will":["Knife","Axe"],"Out of Bounds":["Clock Lancet"],"Jail of Crystal":["Magic Wand","Runetracer","Clover"]};
 // Arcana chips on the run log: the two main ones first, then the rest Vini owns (4/22 on 2026-12-14), then the S tier.
-const ARC_LIST=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Awake","Disco of Gold","Lost & Found Painting","Game Killer","Slash","Iron Blue Will","Hail from the Future","Moonlight Bolero","Crystal Cries","Sapphire Mist","Silent Old Sanctuary"];
-const ARC_NUM={"Wicked Season":"XIII","Boogaloo of Illusions":"XVIII","Sarabande of Healing":"VI","Lost & Found Painting":"XVII","Awake":"IV","Disco of Gold":"XV","Game Killer":"0","Silent Old Sanctuary":"XX","Slash":"XVI","Iron Blue Will":"VII"}; // numbers only for cards seen in screenshots
+const ARC_LIST=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Awake","Disco of Gold","Lost & Found Painting","Game Killer","Slash","Iron Blue Will","Out of Bounds","Jail of Crystal","Hail from the Future","Moonlight Bolero","Crystal Cries","Sapphire Mist","Silent Old Sanctuary"];
+const ARC_NUM={"Wicked Season":"XIII","Boogaloo of Illusions":"XVIII","Sarabande of Healing":"VI","Lost & Found Painting":"XVII","Awake":"IV","Disco of Gold":"XV","Game Killer":"0","Silent Old Sanctuary":"XX","Slash":"XVI","Iron Blue Will":"VII","Out of Bounds":"XII","Jail of Crystal":"XIV"}; // numbers only for cards seen in screenshots
 // Which Arcanas to take, in order, for this character. Lost & Found swings Duration and is never suggested.
 // Sarabande moves up when the character's starting weapon is one of its own items (shown on the card).
 function suggestArcanas(character,owned,taken,objective){
@@ -353,7 +357,7 @@ function suggestArcanas(character,owned,taken,objective){
   if(main&&(ARC_SYN["Sarabande of Healing"]||[]).some(x=>norm(x)===norm(main)))order=[...(objective==="gold"&&own.has("Disco of Gold")?["Disco of Gold"]:[]),"Wicked Season","Sarabande of Healing",...order.filter(a=>!["Wicked Season","Sarabande of Healing"].includes(a)&&!(objective==="gold"&&a==="Disco of Gold"))].filter(a=>own.has(a));
   // A weapon Arcana whose list holds the starting weapon goes right behind Wicked Season and the goal's Arcana.
   const keep=new Set(["Wicked Season","Sarabande of Healing",...(objective==="r31"?["Awake"]:[]),...(objective==="gold"?["Disco of Gold"]:[])]);
-  for(const a of ["Iron Blue Will","Slash"])if(main&&order.includes(a)&&ARC_MAIN[a].some(x=>norm(x)===norm(main))){
+  for(const a of ["Iron Blue Will","Slash","Out of Bounds","Jail of Crystal"])if(main&&order.includes(a)&&ARC_MAIN[a].some(x=>norm(x)===norm(main))){
     order.splice(order.indexOf(a),1);let i=0;while(i<order.length&&keep.has(order[i]))i++;order.splice(i,0,a)}
   return order.filter(a=>!tk.has(a));
 }
@@ -362,11 +366,11 @@ function arcOf(text){const t=norm(text);return ARC_ORDER.concat(Object.keys(ARC_
 // Arcanas this run: names seen on Arcana screens of the run, plus any named in the player's note.
 function runArcanas(picks,note){const a=new Set();for(const x of picks||[]){const r=parseRead(x&&x.read);if(r&&r.screen==="arcana"){const n=arcOf(x.pick)||cleanOpts(r).map(o=>arcOf(o.name)).find(Boolean);if(n)a.add(n)}}
   const n=arcOf(note);if(n)a.add(n);return [...a]}
-// Arcana screen: the highest card in ARC_ORDER that is on screen.
-function decideArcana(rd,objective){const AO=arcOrder(objective),ix=a=>AO.includes(a)?AO.indexOf(a):99;
+// Arcana screen: the highest card on screen, in the same order the run board suggests for this character.
+function decideArcana(rd,objective,character){const main=charMain(character),AO=suggestArcanas(character,ARC_ORDER,[],objective),ix=a=>AO.includes(a)?AO.indexOf(a):99;
   const opts=cleanOpts(rd).map(o=>({o,a:arcOf(o.name)})).filter(x=>x.a).sort((x,y)=>ix(x.a)-ix(y.a));
   const best=opts.find(x=>AO.includes(x.a));if(!best)return {pick:"",rule:"",need:[]};
-  const syn=ARC_SYN[best.a];return {pick:best.o.name,rule:`${best.a} is the highest-ranked Arcana on screen${objective&&OBJ[objective]&&AO.indexOf(best.a)!==ARC_ORDER.indexOf(best.a)?" for this run's goal":""}${["Wicked Season","Hail from the Future","Moonlight Bolero","Crystal Cries"].includes(best.a)?" (S tier in the endgame guide)":""}. Tap it, then GET.${syn?" It works best with "+syn.join(", ")+".":""}`,need:[]}}
+  const syn=ARC_SYN[best.a];return {pick:best.o.name,rule:`${best.a} is the highest-ranked Arcana on screen${main&&(ARC_MAIN[best.a]||[]).some(x=>norm(x)===norm(main))?` for a ${main} start`:objective&&OBJ[objective]&&arcOrder(objective).indexOf(best.a)<ARC_ORDER.indexOf(best.a)?" for this run's goal":""}${["Wicked Season","Hail from the Future","Moonlight Bolero","Crystal Cries"].includes(best.a)?" (S tier in the endgame guide)":""}. Tap it, then GET.${syn?" It works best with "+syn.join(", ")+".":""}`,need:[]}}
 // Weapons that are not a recipe's single base weapon, so ownership still counts them.
 const EXTRA_W=["Peachone","Ebony Wings","Phiera Der Tuphello","Eight The Sparrow","Bone","Cherry Bomb","Laurel","Carrello","Celestial Dusting","La Robba","Shadow Pinion","Vento Sacro","Flames of Misspell","Greatest Jubilee","Sharp Tongue","Bracelet","FireFall","FireBall","FireWall"];
 // "Tirajisú" is how the reader often spells Tiragisú.
@@ -640,24 +644,27 @@ const UNLOCKS=[
  ["oob","Reach minute 31 in Gallo Tower","Unlocks Out of Bounds (XII). Same Poppea build as above."],
  ["yellow","Get the Yellow Sign (Moongolow eclipse)","Play Moongolow with Christine, Poppea, Concetta, Clerici, Giovanna or Krochi (blood moon on the stage card), Hyper OFF. At 14:00 kill the angel boss (Moon Trinacria): you are teleported to Holy Forbidden. There you keep only your starting weapon, cannot level up or pause: run east, take the Rosary, then the Yellow Sign, before 1:35. Needs Moongolow unlocked (Hyper on four stages)."],
  ["cappella","Limit Break: beat The Ender in Cappella Magna","Needs the Yellow Sign relic first (Holy Forbidden). Survive to 30:00: five reapers fuse into The Ender, whose shield soaks all damage for its first 90 seconds. Kill it and pick up the Great Gospel it drops. Limit Break lets weapons keep levelling past 8."],
+ ["l50","Level 50 with Antonio, Imelda and Giovanna (one run each)","You already own all three. Antonio unlocks Beginning (X), the first Arcana on the gold guide's list. Imelda unlocks Waltz of Pearls (XI), Giovanna unlocks Chaos in the Dark Night (V). Clerici's is goal 2."],
+ ["scrolls","Get the Forbidden Scrolls: beat the Sketamari in The Bone Zone","The only relic you still need for Eudaimonia Machine. Build first and stay away from it: it grows by swallowing the enemies it touches, but not while you are more than one map tile away. Hyper ON, Hurry OFF, and no Curse (turn off the Curse PowerUp, skip Skull O'Maniac, banish the last level of Torrona's Box). Best weapon: Infinite Corridor, which takes half of its current health each time; La Borra, Death Spiral and Holy Wand also work. When the build is done, walk straight south from the start to the \"?\" on the map, kill it and pick up the scrolls."],
  ["sammy","Kill 6,000 Sammies in Lake Foscari, then buy Sammy (50,000 gold)","Kills add up across runs. Sammy is the best gold farmer, which pays for everything else."],
  ["reddeath","Kill the Reaper once","Unlocks Mask of the Red Death, the fastest character and a top pick. Needs a very strong build, so aim for it after Limit Break."],
- ["inverse","Collect all 10 stage relics, then talk to The Directer","The relics open Eudaimonia Machine. Answer \"Too Easy\" to The Directer there to get Gracia's Mirror: Inverse mode (an extra Arcana, more gold) on every stage."],
- ["sigma","Complete the base-game Collection","Unlocks Queen Sigma, the top character in every list. A long-term goal: almost every base-game item must be found."]
+ ["inverse","Talk to The Directer in Eudaimonia Machine","Opens once you have the Forbidden Scrolls: your Collection already shows the other nine relics. Answer \"Too Easy\" to The Directer there to get Gracia's Mirror: Inverse mode (an extra Arcana, more gold) on every stage. Go back in later for the Seventh Trumpet (Endless mode)."],
+ ["sigma","Complete the base-game Collection","Unlocks Queen Sigma, the top character in every list. Still missing on 27 Dec 2026. You can make now: Vicious Hunger (Gatti Amari + Stone Mask) and Fuwalafuwaloo (Vento Sacro at max level + Bloody Tear). Need Pugnala: Phiera Der Tuphello (10 minutes), Eight The Sparrow (15 minutes), then Phieraggi. Need Gallo or Divano: Bracelet and its two evolutions (clear a 30-minute stage). Later: Celestial Dusting (O'Sole), La Robba (Ambrojoe), Greatest Jubilee (beat The Directer), Candybox (every standard evolution and union), three relics and ten Arcanas."]
 ];
-// Characters Vini owns (character screen, 2026-12-15). Update when he buys more.
-const OWNED_CHR=["Poppea","Christine","Concetta","Giovanna","Cavallo","Clerici","Krochi","Crewmate","Impostor","Antonio","Imelda","Zi'Assunta Belpaese","Red Death"];
+// Characters Vini owns (character screen, 2026-12-15; Gennaro, Lama and Pasqualina from his runs and the Arcanas they
+// unlock at level 50, 2026-12-27). Update when he buys more.
+const OWNED_CHR=["Poppea","Christine","Concetta","Giovanna","Cavallo","Clerici","Krochi","Crewmate","Impostor","Antonio","Imelda","Zi'Assunta Belpaese","Red Death","Gennaro","Lama","Pasqualina"];
 // Suggested characters per goal, best first; only owned ones are shown. Reasons: his run log and the wiki.
 const OBJ_CHR={
  r31:[["Poppea","+1% Duration every level: Laurel's shield and Clock Lancet's freeze last longer; players report her lasting past 31:00"],["Red Death","fastest character (+100% speed) to outrun the Reaper, and he starts with Death Spiral already evolved, so no Candelabrador is needed and a passive slot stays free for the Metaglios and rings"],["Imelda","starts with Empty Tome level 5, so Laurel and Clock Lancet come back faster"]],
  lvl:[["Imelda","Magic Wand plus a level-5 Empty Tome: a fast, safe start"],["Christine","your best clear: Inlaid Library to minute 30 at level 145+"]],
  gold:[["Red Death","fastest character (+100% speed, +20% Might), so you reach chests and coins first; a gold guide uses him for 5-minute Eudaimonia Machine clears"],["Christine","your best clear so far, and long runs earn the most gold"],["Poppea","cleared Gallo Tower in your log"]],
- strong:[["Christine","your best clear: Inlaid Library to minute 30 at level 145+"],["Red Death","top tier in every character list (+100% speed, +20% Might), and he starts with Death Spiral already evolved"],["Poppea","cleared Gallo Tower in your log"],["Concetta","reached about 30:00 in Inlaid Library"]]
+ strong:[["Christine","your best clear: Inlaid Library to minute 30 at level 145+"],["Red Death","top tier in every character list (+100% speed, +20% Might), and he starts with Death Spiral already evolved"],["Poppea","cleared Gallo Tower in your log"],["Concetta","reached about 30:00 in Inlaid Library"],["Gennaro","cleared Mad Forest in your log (+1 Amount: one extra projectile on every weapon)"]]
 };
 function charSugHtml(ob){const l=(OBJ_CHR[ob]||[]).filter(([c])=>OWNED_CHR.includes(c));
   return l.length?`<p class="note" style="margin:0 0 6px"><b>Suggested characters:</b></p><div class="chips" style="margin-bottom:8px">${l.map(([c,w])=>`<button type="button" class="chrSug" data-c="${esc(c)}" title="${esc(w)}">${esc(c)}</button>`).join("")}</div><p class="note" style="margin:0 0 8px">${l.map(([c,w])=>`<b>${esc(c)}</b>: ${esc(w)}.`).join(" ")}</p>`:""}
 // "Play this": goal -> [objective, stage, character] for the run form.
-const PLAY={clerici:["lvl","","Clerici"],groove:["r31","Mad Forest","Poppea"],sos:["r31","Dairy Plant","Poppea"],disco:["r31","Inlaid Library","Poppea"],oob:["r31","Gallo Tower","Poppea"],yellow:["strong","Moongolow","Christine"],cappella:["strong","Cappella Magna","Christine"],sammy:["strong","Lake Foscari",""]};
+const PLAY={clerici:["lvl","","Clerici"],groove:["r31","Mad Forest","Poppea"],sos:["r31","Dairy Plant","Poppea"],disco:["r31","Inlaid Library","Poppea"],oob:["r31","Gallo Tower","Poppea"],yellow:["strong","Moongolow","Christine"],cappella:["strong","Cappella Magna","Christine"],sammy:["strong","Lake Foscari",""],l50:["lvl","","Antonio"],scrolls:["strong","The Bone Zone","Poppea"]};
 function playGoal(id){
   const [ob,stg,ch]=PLAY[id];
   if(run){location.hash="pick";runMsg("End the current run first, then tap Play this again.",true);return}
@@ -787,7 +794,7 @@ async function toggleHave(n){const r=run;if(!r)return;const h=r.have||[],on=!h.i
   lsSet("vsqg-run",JSON.stringify(r));renderRun();runMsg(on?`${n} marked as owned. The next picture counts it.`:`${n} unmarked.`);
   try{await db.doc("runs/"+r.id).update({have:r.have})}catch(e){runMsg("Marked on this phone, but not saved to the log.",true)}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".kitbtn");if(b)toggleHave(b.dataset.kit)});
-const OWNED_ARC=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting","Awake","Disco of Gold","Game Killer","Silent Old Sanctuary","Slash","Iron Blue Will"]; // 10/22, 2026-12-18
+const OWNED_ARC=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting","Awake","Disco of Gold","Game Killer","Silent Old Sanctuary","Slash","Iron Blue Will","Out of Bounds","Jail of Crystal"]; // 12/22, 2026-12-27
 function arcBlock(character,taken,objective){
   const sug=suggestArcanas(character,OWNED_ARC,taken,objective),first=sug[0];
   const tip=first?`<p class="note" style="margin:8px 0 6px"><b>${taken.length?"Take next":"Take first"}:</b> ${esc((ARC_NUM[first]?ARC_NUM[first]+" ":"")+first)}${sug[1]?` · <b>then:</b> ${esc(sug.slice(1,3).join(", "))}`:""}. Tick what you took:</p>`:`<p class="note" style="margin:8px 0 6px">Arcanas taken:</p>`;
@@ -986,7 +993,7 @@ ${KNOW}`;
     else{
       const seen=`Seen: ${(Array.isArray(rd.options)?rd.options:[]).filter(o=>o&&o.name).map(o=>o.name+(o.isNew?" (new)":` (lv ${o.level})`)).join(", ")} · weapons: ${(rd.ownedWeapons||[]).join(", ")||"?"} · passives: ${(rd.ownedPassives||[]).join(", ")||"none"} · ${rd.timer||""}`;
       const prevPick=runPicks.length?runPicks[runPicks.length-1]:null;inf=inferTaken(prevPick,rd);if(inf)prevPick.verdict="followed"; // count it before deciding
-      const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:curInv(),goalsDone:!!st.christine,arcanas:[...new Set([...(run&&run.arcanas||[]),...runArcanas(runPicks,$("extra").value)])]}):rd.screen==="arcana"?decideArcana(rd,run&&run.objective):rd.screen==="results"?{pick:"Run over",rule:run?"This is the Results screen. Tap End run below and choose how it ended.":"This is the Results screen.",need:[]}:rd.screen==="limitbreak"?decideLimit(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:curInv()}):{pick:"",rule:"",need:[]};
+      const d=rd.screen==="levelup"?decide(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:curInv(),goalsDone:!!st.christine,arcanas:[...new Set([...(run&&run.arcanas||[]),...runArcanas(runPicks,$("extra").value)])]}):rd.screen==="arcana"?decideArcana(rd,run&&run.objective,run?run.character:$("extra").value):rd.screen==="results"?{pick:"Run over",rule:run?"This is the Results screen. Tap End run below and choose how it ended.":"This is the Results screen.",need:[]}:rd.screen==="limitbreak"?decideLimit(rd,run?run.character:$("extra").value,{objective:run&&run.objective,inv:curInv()}):{pick:"",rule:"",need:[]};
       if(d&&d.ow)lastOwned={ow:d.ow,op:d.op||[]};
       const mr=d.misread&&d.misread.length?`\nNote: ignored icons that did not match this run (${d.misread.join(", ")}).`:"";
       if(d.pick)text=`PICK: ${d.pick}\nWhy: ${d.rule}\n${d.need.length?"Next: look for "+d.need.join(", ")+"\n":rd.screen==="levelup"?"Next: level your weapons to 8, then open a boss chest after 10:00\n":""}${seen}${mr}`;
