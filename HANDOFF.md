@@ -1,6 +1,6 @@
 # HANDOFF — vs-build-planner research
 
-**Status**: OPEN 2026-12-27 — 12/22 Arcanas owned (Out of Bounds, Jail of Crystal added). quick guide live (artifact version 1798371201-841e; 208 engine checks, 12 camera checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. Dairy Plant minute 31 cleared with Red Death; Silent Old Sanctuary owned (8 Arcanas). NEXT: after Vini's next play session, run "Standing: review new runs".
+**Status**: OPEN 2026-12-27 — 12/22 Arcanas owned (Out of Bounds, Jail of Crystal added). quick guide live (artifact version 1798371201-841e; 208 engine checks, 12 camera checks). Yellow Sign and Limit Break are owned. The Poppea Mad Forest r31 audit is done (see "Done: audit" below). Red Death is owned (2026-12-16), so the Red Death goal is closed. Dairy Plant minute 31 cleared with Red Death; Silent Old Sanctuary owned (8 Arcanas). NEXT: "Next: own Mad Groove and Divine Bloodline" below.
 Folder: `/home/vinifonz/Projects/vs-build-planner` (laptop). Read `AGENTS.md` first.
 
 ## Research kickoff
@@ -129,6 +129,19 @@ Do:
 2. Ask Vini whether he wants it as a guide goal. If yes: add an OBJ entry ("Kill the Reaper (Red Death)") with want,
    avoid, kit and tip, plus a "stay low level" rule (skip XP passives, prefer Skip over levelling when allowed?) only if
    the engine can express it; failing tests first, then fix, browser tests, publish, handoff status, commit, wt done.
+
+## Next: own Mad Groove and Divine Bloodline (from 2026-12-27)
+
+After the Collection update, Vini logged two more runs on 2026-12-27, both Cleared: Clerici in Green Acres
+(c7830704, goal "level 50") and Poppea in Mad Forest (7ee7d306, minute 31). He then ticked `clerici` and
+`groove` again by hand (the page never ticks goals itself). So IX and VIII are probably owned now
+(14/22), but no Collection photo or word from him confirms it.
+
+1. Get his confirmation or a Collection photo.
+2. Run `node quick-guide/impact.mjs` for both Arcanas (and Clerici, who is now played) and update every place it lists,
+   `OWNED_ARC` included. The guide still says 12/22.
+3. Neither run has any `picks` rows, so there are no picks to audit. Ask if the camera/screenshot reading failed
+   or he just did not use it.
 
 ## Standing: review new runs (after every play session)
 
@@ -289,3 +302,4 @@ improved system". Scope is `quick-guide/index.html` (prompt + `/*ENGINE*/` block
 - 2026-12-24: Vini: the guide kept asking for Clock Lancet he already had (Cavallo, Green Acres, r31). Cause: the reader named icons from memory and got them wrong (Clock Lancet read as Cross, Empty Tome as Crown, Tiragisu as Pummarola). Now a labelled icon sheet, built in the page from icons.css, goes with every photo. Check on the two real photos with Claude Sonnet via the CLI (not the page's own reader): 4 of 4 reads fully right with the sheet, 0 of 2 without. Each missing Reaper kit piece also has an "I have it" button (saved as `have` on the run, with Undo). Three engine tests added (181). The 11:43 UTC photos taken after the camera fix are sharp. Artifact 1798112789-608f.
 - 2026-12-24: Reviewed the runs since 2026-12-18 (Cavallo Green Acres r31, died, no time noted, last picture ~11:54 UTC; Red Death Lake Foscari died; three quit early). Two fixes. (1) Banish: he ran out of skips and rerolls with all 10 banishes unused, then had to fill a slot meant for a Metaglio. When the answer is Skip or Reroll, the guide now first names up to 2 cards to banish (never goal pieces, evolution partners or Arcana items); since 1.16.100 the menu stays open after a banish (research/guides/post-1.11-changes.md; wiki Banish). (2) Icons: the first icon-sheet version still read Holy Wand as Magic Wand and Hellfire as Garlic, because the prompt said nothing evolves before 10:00. That line is gone; his 09:22 photo shows a Holy Wand, so early evolutions are trusted when the sheet was used. Check with the page's full prompt on 4 real photos through Claude Sonnet in the CLI: 7 of 8 inventory reads right; the miss was a photo with the top row cut off. Not yet confirmed with the page's own reader: each saved read now carries `sheet: true/false`, so the next review can tell. The earlier "4 of 4" check used a shortened prompt and hid problem (2): test reads with the page's real prompt. 197 engine checks. Camera focus: his photos from 11:43 UTC on are sharp. Artifact 1798115252-aab4.
 - 2026-12-27: Vini sent his Collection (7 photos, 123/427). Added XII Out of Bounds (third for r31: the kit has Clock Lancet) and XIV Jail of Crystal (early only for Magic Wand / Runetracer starters) to every Arcana table; Gennaro, Lama and Pasqualina to OWNED_CHR (inferred from runs and level-50 Arcanas). The Arcana screen now uses the same per-character order as the run board (before, it ignored the character). New goals: "l50" (Antonio, Imelda, Giovanna) and "scrolls" (Sketamari); "inverse" and "sigma" now say what is still missing. Goal ticks "groove" and "clerici" were removed from prefs/goals: Mad Groove (VIII) and Divine Bloodline (IX) are not in the Collection photo, although his 2026-12-16 Mad Forest run is logged as cleared at 31. Ask him if he disagrees. 11 new checks, 7 red before. Artifact 1798371201-841e.
+- 2026-12-27 (wrap-up): goal ticks `groove` and `clerici` are back in prefs/goals, set by Vini after two new cleared runs. Leave them. Owned tables not changed yet; see "Next: own Mad Groove and Divine Bloodline".
