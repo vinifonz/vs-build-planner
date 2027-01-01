@@ -358,3 +358,4 @@ from the Future. These are player claims, not tested guides. [steam-discussion-b
   Gallo or Divano plus Skip is one way the wiki gives. Seal I/II/III/All: banish 10/20/40/80 in one run, passives count; Engineer has +20.
   Sources: vampire.survivors.wiki /w/Version_history, /w/Gemini_(I), /w/The_Coop, /w/Seal, /w/Gallo, /w/Divano, /w/Ghost_Lino,
   /w/Maruto_Cuts, /w/Eleanor_Uziron, /w/Leon_Belmont, /w/Achievements, read 2027-01-01.
+- Later on 2027-01-01 Vini bought Dommario, Porta, Arca, Poe, O'Sole and Ambrojoe (his word). Only Random is left to buy among the unlocked ones seen.

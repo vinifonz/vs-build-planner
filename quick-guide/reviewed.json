@@ -311,6 +311,66 @@
         "gold"
       ],
       "note": "not suggested: Hats cannot evolve; bought per the character screen, 2027-01-01"
+    },
+    "Porta": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "lvl 4th: owes Arcana III; bought 2027-01-01 (Vini)"
+    },
+    "Arca": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "lvl 5th: owes Arcana XIX; bought 2027-01-01 (Vini)"
+    },
+    "Dommario": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "lvl 6th: owes Arcana II; slow; bought 2027-01-01 (Vini)"
+    },
+    "Poe": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "lvl 7th: owes Arcana XXI; low Health; bought 2027-01-01 (Vini)"
+    },
+    "O'Sole": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "goal 'lvl80' only; bought 2027-01-01 (Vini)"
+    },
+    "Ambrojoe": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "goal 'lvl80' only; bought 2027-01-01 (Vini)"
     }
   },
   "arcanas": {
