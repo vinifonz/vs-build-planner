@@ -153,14 +153,164 @@
       "note": "not suggested: no run in the log; ownership inferred from Jail of Crystal (level 50 with her)"
     },
     "Pugnala": {
-      "reviewed": "2026-12-27",
+      "reviewed": "2027-01-01",
       "goals": [
         "strong",
         "r31",
         "lvl",
         "gold"
       ],
-      "note": "strong 4th: tier lists and +1% Might per level, no run in the log; ownership from the Unlocks screen (10 minutes with her is done)"
+      "note": "strong 4th: tier lists, +1% Might per level, cleared Mad Forest 2026-12-27; reviewed 2027-01-01"
+    },
+    "Gallo": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "r31 2nd (starts with Clock Lancet, +5 Reroll and Skip), lvl 4th (Growth up to +50%); bought per the character screen, 2027-01-01"
+    },
+    "Divano": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "r31 3rd (starts with Laurel, Armor, +10 Banish); bought per the character screen, 2027-01-01"
+    },
+    "Eleanor": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "lvl 5th (+25% Growth, free spells at 10 and 20); bought per the character screen, 2027-01-01"
+    },
+    "Maruto": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "strong 5th (Might, Legionnaire); own goal 'maruto'; bought per the character screen, 2027-01-01"
+    },
+    "Engineer": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "not suggested for run goals; used by goal 'seals' (+20 Banish); bought per the character screen, 2027-01-01"
+    },
+    "Ghost": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "not suggested: -100% Might; goal 'ghost' only; bought per the character screen, 2027-01-01"
+    },
+    "Leon": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "not suggested for run goals; goal 'leon'; bought per the character screen, 2027-01-01"
+    },
+    "Santa": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "not suggested: no run in the log; early cooldown bonus only, and Clover spoils her hidden evolutions; bought per the character screen, 2027-01-01"
+    },
+    "She-Moon": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "not suggested: no run in the log, no fit with a run goal; bought per the character screen, 2027-01-01"
+    },
+    "Mortaccio": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "not suggested: level 80 is done, nothing left to unlock with him; bought per the character screen, 2027-01-01"
+    },
+    "Ramba": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "not suggested: level 80 is done; bought per the character screen, 2027-01-01"
+    },
+    "Marrabbio": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "not suggested: no run in the log; bought per the character screen, 2027-01-01"
+    },
+    "Shapeshifter": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "not suggested: no run in the log; bought per the character screen, 2027-01-01"
+    },
+    "Scientist": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "not suggested: loses Luck every 10 levels; bought per the character screen, 2027-01-01"
+    },
+    "Horse": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "not suggested: Hats cannot evolve; bought per the character screen, 2027-01-01"
     }
   },
   "arcanas": {
@@ -298,6 +448,16 @@
         "gold"
       ],
       "note": "r31 4th (Armor, Hollow Heart, Crimson Shroud); low elsewhere: its weapon bonus needs Armor, and the engine only builds Armor on r31"
+    },
+    "Gemini": {
+      "reviewed": "2027-01-01",
+      "goals": [
+        "strong",
+        "r31",
+        "lvl",
+        "gold"
+      ],
+      "note": "low; behind Wicked Season for starters on its list (Pugnala, Giovanna, Santa, Impostor); most twins never evolve"
     }
   }
 }

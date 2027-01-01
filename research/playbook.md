@@ -344,3 +344,17 @@ from the Future. These are player claims, not tested guides. [steam-discussion-b
   (unlocks Divano), O'Sole, Dommario, Porta, Arca, Poe. Whether he BOUGHT those is not shown. Gold: 551,144.
   Extra 26, Moonspell 25, Bloodmoon 23, Foscari 9, Emergency Meeting 11, Operation Guns 30; later sections not photographed.
   The coffins of Mt.Moonspell and Red Moon Manor are still closed. Source for the rules: /w/Achievements, read 2026-12-27.
+- Save state, 2027-01-01 (22 photos: character screen and Unlocks with Hide Completed on): 217 unlocks left, 961,602 gold.
+  Arcanas 15/22: I Gemini added (Pugnala level 50 is gone from the list). Left, all level 50: II Dommario, III Porta,
+  V Giovanna, X Antonio, XI Imelda, XIX Arca, XXI Poe. Bought since December: Gallo, Divano, Mortaccio, Ramba, Marrabbio,
+  She-Moon, Santa, Eleanor, Maruto, Engineer, Ghost, Shapeshifter, Scientist, Horse, Leon. Unlocked, not bought: Dommario
+  (1,650), Porta, Arca, Poe, O'Sole, Ambrojoe, Random. Done since 2026-12-27: Pugnala 15 min, Zi'Assunta 15 min, Bracelet
+  and both evolutions, Green Acres 30 min, 6,000 Stage Killers. Left per section: 1.0 19, Extra 30, Moonspell 25, Bloodmoon 23,
+  Foscari 5, Emergency Meeting 4, Operation Guns 30, Emerald Diorama 14, Ante Chamber 10, Castlevania the rest (57 by subtraction).
+- Game 1.17 "Biggus Discus" (wiki: 15 December 2026, labelled FINAL UPDATE): Amberborne, Cannone Ladonna, Mart-Hello, Garneton,
+  Vergamena, 3 Darkanas, one stage. His list shows its entries, so his phone has 1.17; exact build not seen.
+- Gemini: listed weapons (Peachone, Ebony Wings, Phiera, Eight, Gatti Amari, Santa Javelin, Sharp Tongue...) get a twin that
+  levels with them; most twins never evolve. The Coop: kill nothing for a minute and the run ends and unlocks Gaze of Gaea;
+  Gallo or Divano plus Skip is one way the wiki gives. Seal I/II/III/All: banish 10/20/40/80 in one run, passives count; Engineer has +20.
+  Sources: vampire.survivors.wiki /w/Version_history, /w/Gemini_(I), /w/The_Coop, /w/Seal, /w/Gallo, /w/Divano, /w/Ghost_Lino,
+  /w/Maruto_Cuts, /w/Eleanor_Uziron, /w/Leon_Belmont, /w/Achievements, read 2027-01-01.

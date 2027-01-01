@@ -421,6 +421,23 @@ chk("Might pick does not call itself last", LB.pick==="Song of Mana: Might +0.5%
  chk("Arcana screen: Mad Groove over Boogaloo on a gold run", /Mad Groove/.test(g.pick||""),g);
  chk("run log recognises Divine Bloodline", runArcanas([],"IX Divine Bloodline").includes("Divine Bloodline"));}
 
+// 15/22 on 2027-01-01 (Unlocks and character screens): Gemini, and characters whose starting weapon was unknown before.
+{const O15=["Wicked Season","Boogaloo of Illusions","Sarabande of Healing","Lost & Found Painting","Awake","Disco of Gold","Game Killer","Silent Old Sanctuary","Slash","Iron Blue Will","Out of Bounds","Jail of Crystal","Mad Groove","Divine Bloodline","Gemini"];
+ const s=(c,o)=>suggestArcanas(c,O15,[],o);
+ chk("Gemini: Pugnala and Giovanna take it right after Wicked Season", ["Pugnala","Giovanna"].every(c=>s(c,"strong").slice(0,2).join()==="Wicked Season,Gemini"),s("Pugnala","strong"));
+ chk("Gemini stays low for Poppea", s("Poppea","strong").indexOf("Gemini")>s("Poppea","strong").indexOf("Boogaloo of Illusions"),s("Poppea","strong"));
+ chk("Gallo r31: Awake before Out of Bounds, no Gemini early", s("Gallo","r31").slice(0,3).join()==="Wicked Season,Awake,Out of Bounds",s("Gallo","r31"));
+ chk("run log recognises Gemini", runArcanas([],"I Gemini").includes("Gemini"));
+ const sc=(opts,w)=>({screen:"levelup",options:opts,ownedWeapons:[w],ownedPassives:[],timer:"02:00",weaponCount:1,passiveCount:0});
+ const nw=(name,kind)=>({name,level:0,isNew:true,kind,evo:false});
+ const own=(name,level)=>({name,level,isNew:false,kind:"weapon",evo:false});
+ for(const [c,w] of [["Maruto","Eskizzibur"],["Leon","Alchemy Whip"],["Eleanor","SpellString"]]){
+  const d=decide(sc([own(w,2),nw("Wings","passive"),nw("Bone","weapon")],w),c,{objective:"strong"});
+  chk(`${c}: starting weapon ${w} is known and levelled first`, d.pick===w,d);}
+ for(const [w,p] of [["eskizzibur","Armor"],["alchemywhip","Tiragis\u00fa"],["glassfandango","Wings"]])chk(`${w} evolves with ${p}`, (partners()[w]||{}).passive===p,partners()[w]);
+ const g=decide(sc([nw("Laurel","weapon"),nw("Silver Ring","passive"),nw("Bone","weapon")],"Clock Lancet"),"Gallo",{objective:"r31"});
+ chk("Gallo r31: a kit piece beats a random weapon", ["Laurel","Silver Ring"].includes(g.pick),g);}
+
 // Real run 2026-12-16 Dairy Plant (Red Death, r31, Wicked Season): died at 21:20 on revivals, with no Armor,
 // Hollow Heart or Pummarola; Spinach and Crown took the passive slots. On a survival goal, defense comes first.
 const DP=(opts,w,p,t)=>({screen:"levelup",options:opts,ownedWeapons:w,ownedPassives:p,timer:t,weaponCount:w.length,passiveCount:p.length});
